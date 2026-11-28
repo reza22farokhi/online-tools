@@ -89,3 +89,13 @@ test('CSV and JSON converter transforms both directions', async ({ page }) => {
   await expect(page.locator('#cjc-out')).toHaveValue(/name,age/);
   await expect(page.locator('#cjc-copy')).toBeEnabled();
 });
+test('image resizer clears prior preview resources after an invalid replacement', async ({ page }) => {
+  await page.goto('/tools/image-resizer/?lang=en');
+  await page.locator('#ir-file').setInputFiles({ name: 'tiny.png', mimeType: 'image/png', buffer: tinyPng });
+  await expect(page.locator('#ir-workspace')).toBeVisible();
+  await page.locator('#ir-file').setInputFiles({ name: 'not-image.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+  await expect(page.locator('#ir-error')).toBeVisible();
+  await expect(page.locator('#ir-workspace')).toBeHidden();
+  await expect(page.locator('#ir-preview')).not.toHaveAttribute('src', /blob:/);
+  await expect(page.locator('#ir-download')).not.toHaveAttribute('href', /blob:/);
+});
