@@ -3,7 +3,7 @@ export interface ValidationResult { valid: boolean; issues: ValidationIssue[]; c
 const MAX_INPUT = 100_000;
 const MAX_DEPTH = 30;
 const MAX_ISSUES = 100;
-const MAX_VALIDATION_WORK = 20_000;
+const MAX_VALIDATION_WORK = 5_000;
 export const MAX_JSON_NODES = 20_000;
 export const MAX_JSON_TREE_DEPTH = 100;
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -54,7 +54,7 @@ export function validateJsonSchema(dataText: string, schemaText: string): Valida
   const add = (path: string, message: string) => { if (issues.length < MAX_ISSUES) issues.push({ path, message }); };
   const visit = (value: Json, rule: Json, path: string, depth: number): void => {
     validationWork++;
-    if (validationWork > MAX_VALIDATION_WORK) throw new Error('تعداد عملیات اعتبارسنجی از سقف ۲۰٬۰۰۰ عبور کرد.');
+    if (validationWork > MAX_VALIDATION_WORK) throw new Error('تعداد عملیات اعتبارسنجی از سقف ۵٬۰۰۰ عبور کرد.');
     checked++;
     if (depth > MAX_DEPTH) { add(path, 'حداکثر عمق بررسی مجاز رد شد.'); return; }
     if (rule === true || rule === null) return;
