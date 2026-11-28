@@ -31,6 +31,10 @@ describe('validateJsonSchema', () => {
     expect(() => validateJsonSchema(nestedData, '{}')).toThrow(/عمق/);
     expect(() => validateJsonSchema('null', nestedSchema)).toThrow(/عمق/);
   });
+  it('bounds validation work for large anyOf schemas', () => {
+    const schema = JSON.stringify({ anyOf: Array.from({ length: 5_001 }, () => false) });
+    expect(() => validateJsonSchema('null', schema)).toThrow(/سقف ۵٬۰۰۰/);
+  });
   it('supports additionalProperties false', () => {
     const result = validateJsonSchema('{"ok":true,"extra":1}', '{"type":"object","properties":{"ok":{"type":"boolean"}},"additionalProperties":false}');
     expect(result.issues.some(x => x.path === '$/extra')).toBe(true);
