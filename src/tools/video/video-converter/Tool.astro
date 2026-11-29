@@ -239,8 +239,10 @@
         const data = await engine.readFile(activeOutput);
         if (!(data instanceof Uint8Array) || data.byteLength === 0) throw new Error('Empty output');
         const mime = format === 'mp4' ? 'video/mp4' : format === 'webm' ? 'video/webm' : 'audio/mpeg';
-        // Avoid an explicit full-size copy of FFmpeg's output before Blob creation.
-        outputUrl = URL.createObjectURL(new Blob([data], { type: mime }));
+        // BlobPart requires an ArrayBuffer-backed view; copy into a typed ArrayBuffer.
+        const outputBuffer = new ArrayBuffer(data.byteLength);
+        new Uint8Array(outputBuffer).set(data);
+        outputUrl = URL.createObjectURL(new Blob([outputBuffer], { type: mime }));
         if (downloadLink) {
           downloadLink.href = outputUrl;
           downloadLink.download = outputFilename(inputFile.name, format);
