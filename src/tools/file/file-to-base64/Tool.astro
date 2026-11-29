@@ -32,7 +32,11 @@
   const outputEl = document.getElementById('fb-output') as HTMLTextAreaElement | null;
   const copyBtn = document.getElementById('fb-copy') as HTMLButtonElement | null;
   let isProcessing = false;
+  let generation = 0;
   function showError(msg: string) {
+    generation += 1;
+    if (outputEl) outputEl.value = '';
+    if (copyBtn) copyBtn.disabled = true;
     if (errorEl) { errorEl.hidden = false; errorEl.textContent = msg; }
     if (uploadZone) uploadZone.hidden = false;
     if (workspace) workspace.hidden = true;
@@ -45,6 +49,7 @@
     if (isProcessing) { showError('یک پردازش در حال انجام است.'); return; }
     const v = validateFileSize(file.size, MAX_FILE_TO_BASE64_SIZE, MAX_FILE_TO_BASE64_SIZE_LABEL);
     if (!v.ok) { showError(v.error ?? 'خطای نامشخص'); return; }
+    const requestId = ++generation;
     isProcessing = true;
     if (uploadZone) uploadZone.hidden = true;
     if (workspace) workspace.hidden = false;
@@ -53,14 +58,21 @@
     if (copyBtn) copyBtn.disabled = true;
     try {
       const base64 = await fileToBase64(file);
+      if (requestId !== generation) return;
       if (outputEl) outputEl.value = base64;
       if (copyBtn) copyBtn.disabled = false;
     } catch (e) {
-      showError('خطا در تبدیل فایل: ' + (e instanceof Error ? e.message : 'نامشخص'));
+      if (requestId === generation) showError('خطا در تبدیل فایل: ' + (e instanceof Error ? e.message : 'نامشخص'));
     } finally {
-      isProcessing = false;
+      if (requestId === generation) isProcessing = false;
     }
   }
+  window.addEventListener('pagehide', () => {
+    generation += 1;
+    isProcessing = false;
+    if (outputEl) outputEl.value = '';
+    if (copyBtn) copyBtn.disabled = true;
+  });
   fileInput?.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
     if (t.files && t.files.length > 0) handleFile(t.files[0]);
