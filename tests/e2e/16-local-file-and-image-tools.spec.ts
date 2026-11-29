@@ -189,3 +189,24 @@ test('file info ignores a pending hash after an invalid replacement', async ({ p
   await expect(page.locator('#fi-name')).toHaveText('-');
 });
 
+
+
+test('image resizer ignores a pending canvas export after an invalid replacement', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as any).__finishPendingCanvasExport = undefined;
+    HTMLCanvasElement.prototype.toBlob = function (callback) {
+      (window as any).__finishPendingCanvasExport = () => callback(new Blob(['stale-image'], { type: 'image/jpeg' }));
+    };
+  });
+  await page.goto('/tools/image-resizer/?lang=en');
+  await page.locator('#ir-file').setInputFiles({ name: 'tiny.png', mimeType: 'image/png', buffer: tinyPng });
+  await expect(page.locator('#ir-workspace')).toBeVisible();
+  await page.locator('#ir-process').click();
+  await expect.poll(() => page.evaluate(() => typeof (window as any).__finishPendingCanvasExport)).toBe('function');
+  await page.locator('#ir-file').setInputFiles({ name: 'not-image.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+  await expect(page.locator('#ir-error')).toBeVisible();
+  await page.evaluate(() => (window as any).__finishPendingCanvasExport?.());
+  await expect(page.locator('#ir-workspace')).toBeHidden();
+  await expect(page.locator('#ir-download')).toBeHidden();
+  await expect(page.locator('#ir-download')).not.toHaveAttribute('href', /blob:/);
+});
