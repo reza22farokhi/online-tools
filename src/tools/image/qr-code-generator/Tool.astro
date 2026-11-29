@@ -33,6 +33,17 @@
   const errorEl = document.getElementById('qr-error') as HTMLDivElement;
   const MAX_QR_BYTES = 2000;
   let currentError: 'empty' | 'tooLarge' | 'generation' | null = null;
+  let generation = 0;
+
+  function invalidateResult() {
+    generation++;
+    resultEl.classList.add('hidden');
+    downloadEl.removeAttribute('href');
+    if (btnEl) btnEl.disabled = false;
+  }
+
+  inputEl.addEventListener('input', invalidateResult);
+  sizeEl.addEventListener('input', invalidateResult);
 
   const isEnglish = () => document.documentElement.lang === 'en';
   const errorMessages = {
@@ -62,6 +73,7 @@
 
   if (btnEl && canvasEl && resultEl && errorEl) {
     btnEl.addEventListener('click', async () => {
+      const requestId = ++generation;
       const text = inputEl.value.trim();
       const requestedSize = Number.parseInt(sizeEl.value, 10);
       const size = Number.isFinite(requestedSize) ? Math.max(100, Math.min(1000, requestedSize)) : 300;
@@ -83,18 +95,26 @@
 
       btnEl.disabled = true;
       try {
-        await QRCode.toCanvas(canvasEl, text, {
+        const generatedCanvas = document.createElement('canvas');
+        await QRCode.toCanvas(generatedCanvas, text, {
           width: size,
           margin: 2,
           color: { dark: '#000000', light: '#ffffff' }
         });
+        if (requestId !== generation) return;
+        canvasEl.width = generatedCanvas.width;
+        canvasEl.height = generatedCanvas.height;
+        const context = canvasEl.getContext('2d');
+        if (!context) throw new Error('Canvas context unavailable');
+        context.drawImage(generatedCanvas, 0, 0);
         downloadEl.href = canvasEl.toDataURL('image/png');
         resultEl.classList.remove('hidden');
       } catch {
+        if (requestId !== generation) return;
         currentError = 'generation';
         renderError();
       } finally {
-        btnEl.disabled = false;
+        if (requestId === generation) btnEl.disabled = false;
       }
     });
   }
