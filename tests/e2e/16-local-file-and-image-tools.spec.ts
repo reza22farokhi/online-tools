@@ -156,3 +156,36 @@ test('image compressor clears stale preview and download after invalid replaceme
   await expect(page.locator('#ic-download')).not.toHaveAttribute('href', /blob:/);
   await expect(page.locator('#ic-download')).toBeHidden();
 });
+
+test('file info ignores a pending hash after an invalid replacement', async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalDigest = crypto.subtle.digest.bind(crypto.subtle);
+    (window as any).__finishPendingDigest = undefined;
+    crypto.subtle.digest = ((algorithm: AlgorithmIdentifier, data: BufferSource) =>
+      new Promise((resolve) => {
+        (window as any).__finishPendingDigest = () => originalDigest(algorithm, data).then(resolve);
+      })) as typeof crypto.subtle.digest;
+  });
+  await page.goto('/tools/file-info/?lang=en');
+  await page.locator('#fi-file').setInputFiles({
+    name: 'pending.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('original file content')
+  });
+  await expect(page.locator('#fi-hash')).toHaveValue('Calculating hash...');
+  await page.locator('#fi-file').setInputFiles({
+    name: 'empty.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.alloc(0)
+  });
+  await expect(page.locator('#fi-error')).toBeVisible();
+  await expect(page.locator('#fi-hash')).toHaveValue('');
+  await expect(page.locator('#fi-copy-hash')).toBeDisabled();
+  await page.evaluate(async () => {
+    await (window as any).__finishPendingDigest?.();
+  });
+  await expect(page.locator('#fi-hash')).toHaveValue('');
+  await expect(page.locator('#fi-copy-hash')).toBeDisabled();
+  await expect(page.locator('#fi-name')).toHaveText('-');
+});
+
