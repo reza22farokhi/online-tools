@@ -99,3 +99,23 @@ test('image resizer clears prior preview resources after an invalid replacement'
   await expect(page.locator('#ir-preview')).not.toHaveAttribute('src', /blob:/);
   await expect(page.locator('#ir-download')).not.toHaveAttribute('href', /blob:/);
 });
+
+
+test('file to Base64 clears previous output and disables copy after an invalid replacement', async ({ page }) => {
+  await page.goto('/tools/file-to-base64/?lang=en');
+  await page.locator('#fb-file').setInputFiles({
+    name: 'valid.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('sensitive-output')
+  });
+  await expect(page.locator('#fb-output')).toHaveValue(/^data:text\/plain;base64,/);
+  await expect(page.locator('#fb-copy')).toBeEnabled();
+  await page.locator('#fb-file').setInputFiles({
+    name: 'empty.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.alloc(0)
+  });
+  await expect(page.locator('#fb-error')).toBeVisible();
+  await expect(page.locator('#fb-output')).toHaveValue('');
+  await expect(page.locator('#fb-copy')).toBeDisabled();
+});
