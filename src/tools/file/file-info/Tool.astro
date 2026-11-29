@@ -40,7 +40,7 @@
   const copyBtn = document.getElementById('fi-copy-hash') as HTMLButtonElement | null;
 
   const t = (fa: string, en: string) => document.documentElement.lang === 'en' ? en : fa;
-  let isProcessing = false;
+  let fileGeneration = 0;
   let currentFile: File | null = null;
   function renderFileInfo(file: File) {
     const isEnglish = document.documentElement.lang === 'en';
@@ -71,38 +71,41 @@
     if (workspace) workspace.hidden = true;
     if (fileInput) fileInput.value = '';
     if (copyBtn) copyBtn.disabled = true;
-    isProcessing = false;
+    currentFile = null;
+    if (nameEl) nameEl.textContent = '-';
+    if (sizeEl) sizeEl.textContent = '-';
+    if (typeEl) typeEl.textContent = '-';
+    if (extEl) extEl.textContent = '-';
+    if (hashEl) hashEl.value = '';
   }
   function clearError() {
     if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
   }
 
   async function handleFile(file: File) {
+    const requestId = ++fileGeneration;
     clearError();
-    if (isProcessing) {
-      showError(t('یک پردازش در حال انجام است. لطفاً کمی صبر کنید.', 'A file is already being processed. Please wait.'));
-      return;
-    }
+    currentFile = null;
+    if (copyBtn) copyBtn.disabled = true;
+    if (hashEl) hashEl.value = '';
     const validation = validateFileSize(file.size);
     if (!validation.ok) {
       showError(validation.error ?? t('خطای نامشخص در فایل.', 'Unknown file error.'));
       return;
     }
-    isProcessing = true;
     if (uploadZone) uploadZone.hidden = true;
     if (workspace) workspace.hidden = false;
-    if (copyBtn) copyBtn.disabled = true;
     currentFile = file;
     renderFileInfo(file);
     if (hashEl) hashEl.value = t('در حال محاسبه هش...', 'Calculating hash...');
     try {
       const hash = await calculateFileSha256(file);
+      if (requestId !== fileGeneration || currentFile !== file) return;
       if (hashEl) hashEl.value = hash;
       if (copyBtn) copyBtn.disabled = false;
     } catch (e) {
+      if (requestId !== fileGeneration || currentFile !== file) return;
       showError(t('خطا در محاسبه هش: ', 'Hash calculation failed: ') + (e instanceof Error ? e.message : t('نامشخص', 'Unknown')));
-    } finally {
-      isProcessing = false;
     }
   }
 
@@ -118,7 +121,7 @@
     if (e.dataTransfer?.files && e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
   });
   copyBtn?.addEventListener('click', async () => {
-    if (!hashEl?.value) return;
+    if (!currentFile || !hashEl?.value || copyBtn?.disabled) return;
     const ok = await copyText(hashEl.value);
     if (ok) toast(t('هش کپی شد', 'Hash copied'), 'success'); else toast(t('کپی نشد', 'Copy failed'), 'error');
   });
