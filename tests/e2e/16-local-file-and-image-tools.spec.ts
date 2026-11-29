@@ -141,3 +141,18 @@ test('image format converter clears prior preview and download after an invalid 
   await expect(page.locator('#fc-download')).not.toHaveAttribute('href', /blob:/);
   await expect(page.locator('#fc-download')).toBeHidden();
 });
+
+
+test('image compressor clears stale preview and download after invalid replacement', async ({ page }) => {
+  await page.goto('/tools/image-compressor/?lang=en');
+  await page.locator('#ic-file').setInputFiles({ name: 'tiny.png', mimeType: 'image/png', buffer: tinyPng });
+  await expect(page.locator('#ic-workspace')).toBeVisible();
+  await page.locator('#ic-process').click();
+  await expect(page.locator('#ic-download')).toBeVisible();
+  await page.locator('#ic-file').setInputFiles({ name: 'not-image.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+  await expect(page.locator('#ic-error')).toBeVisible();
+  await expect(page.locator('#ic-workspace')).toBeHidden();
+  await expect(page.locator('#ic-preview')).not.toHaveAttribute('src', /blob:/);
+  await expect(page.locator('#ic-download')).not.toHaveAttribute('href', /blob:/);
+  await expect(page.locator('#ic-download')).toBeHidden();
+});
