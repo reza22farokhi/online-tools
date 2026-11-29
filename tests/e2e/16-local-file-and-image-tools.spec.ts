@@ -245,3 +245,36 @@ test('background remover cancels stale processing when a replacement file is sel
   await expect(page.locator('#br-before')).not.toHaveAttribute('src', /blob:/);
   await expect(page.locator('#br-after')).not.toHaveAttribute('src', /blob:/);
 });
+
+
+test('color picker ignores a pending image load after an invalid replacement', async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeImage = window.Image;
+    let firstImage: HTMLImageElement | undefined;
+    class ControlledImage extends NativeImage {
+      set src(value: string) {
+        if (!firstImage) {
+          firstImage = this;
+          (window as any).__finishPendingColorImage = () => {
+            Object.defineProperty(firstImage, 'naturalWidth', { configurable: true, value: 2 });
+            Object.defineProperty(firstImage, 'naturalHeight', { configurable: true, value: 2 });
+            firstImage?.dispatchEvent(new Event('load'));
+          };
+          return;
+        }
+        super.src = value;
+      }
+      get src() { return super.src; }
+    }
+    window.Image = ControlledImage as typeof Image;
+  });
+  await page.goto('/tools/color-picker/?lang=en');
+  await page.locator('#cp-file').setInputFiles({ name: 'pending.png', mimeType: 'image/png', buffer: tinyPng });
+  await expect.poll(() => page.evaluate(() => typeof (window as any).__finishPendingColorImage)).toBe('function');
+  await page.locator('#cp-file').setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+  await expect(page.locator('#cp-error')).toBeVisible();
+  await page.evaluate(() => (window as any).__finishPendingColorImage?.());
+  await expect(page.locator('#cp-workspace')).toBeHidden();
+  await expect(page.locator('#cp-upload-zone')).toBeVisible();
+  await expect(page.locator('#cp-error')).toBeVisible();
+});
