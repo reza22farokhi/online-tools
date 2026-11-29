@@ -54,12 +54,19 @@
   const MAX_PIXELS = 20_000_000;
 
   let ctx: CanvasRenderingContext2D | null = null;
+  let imageLoadGeneration = 0;
+  let pendingObjectUrl: string | null = null;
 
   function showError(message: string) {
     if (errorEl) { errorEl.textContent = message; errorEl.hidden = false; }
   }
 
   function handleFile(file: File) {
+    const generation = ++imageLoadGeneration;
+    if (pendingObjectUrl) {
+      URL.revokeObjectURL(pendingObjectUrl);
+      pendingObjectUrl = null;
+    }
     if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
     const supportedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif', 'image/bmp'];
     if (!supportedTypes.includes(file.type)) {
@@ -72,8 +79,14 @@
     }
 
     const objectUrl = URL.createObjectURL(file);
+    pendingObjectUrl = objectUrl;
     const img = new Image();
     img.onload = () => {
+      if (generation !== imageLoadGeneration) {
+        URL.revokeObjectURL(objectUrl);
+        return;
+      }
+      if (pendingObjectUrl === objectUrl) pendingObjectUrl = null;
       if (!canvas) {
         URL.revokeObjectURL(objectUrl);
         showError('بوم تصویر در دسترس نیست.');
@@ -101,6 +114,8 @@
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
+      if (generation !== imageLoadGeneration) return;
+      if (pendingObjectUrl === objectUrl) pendingObjectUrl = null;
       showError('خواندن تصویر ناموفق بود. یک فایل تصویری معتبر انتخاب کنید.');
     };
     img.src = objectUrl;
