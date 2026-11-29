@@ -119,3 +119,25 @@ test('file to Base64 clears previous output and disables copy after an invalid r
   await expect(page.locator('#fb-output')).toHaveValue('');
   await expect(page.locator('#fb-copy')).toBeDisabled();
 });
+
+test('image format converter clears prior preview and download after an invalid replacement', async ({ page }) => {
+  await page.goto('/tools/format-converter/?lang=en');
+  await page.locator('#fc-file').setInputFiles({
+    name: 'tiny.png',
+    mimeType: 'image/png',
+    buffer: tinyPng
+  });
+  await expect(page.locator('#fc-workspace')).toBeVisible();
+  await page.locator('#fc-process').click();
+  await expect(page.locator('#fc-download')).toBeVisible();
+  await page.locator('#fc-file').setInputFiles({
+    name: 'not-image.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('not an image')
+  });
+  await expect(page.locator('#fc-error')).toBeVisible();
+  await expect(page.locator('#fc-workspace')).toBeHidden();
+  await expect(page.locator('#fc-preview')).not.toHaveAttribute('src', /blob:/);
+  await expect(page.locator('#fc-download')).not.toHaveAttribute('href', /blob:/);
+  await expect(page.locator('#fc-download')).toBeHidden();
+});
