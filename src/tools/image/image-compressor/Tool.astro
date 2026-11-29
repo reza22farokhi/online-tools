@@ -70,15 +70,41 @@
   let objectUrl: string | null = null;
   let isProcessing = false;
   let downloadUrl: string | null = null;
+  let fileGeneration = 0;
+  let processGeneration = 0;
+  function clearDownload() {
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = null;
+    if (downloadBtn) {
+      downloadBtn.removeAttribute('href');
+      downloadBtn.removeAttribute('download');
+      downloadBtn.hidden = true;
+      downloadBtn.style.display = 'none';
+    }
+  }
+  function clearCurrentImage() {
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    originalImage = null;
+    originalSize = 0;
+    if (previewImg) previewImg.removeAttribute('src');
+    if (origSizeEl) origSizeEl.textContent = '-';
+    if (newSizeEl) newSizeEl.textContent = '-';
+    if (reductionWrap) reductionWrap.hidden = true;
+    lastReduction = null;
+    clearDownload();
+  }
   const MAX_IMAGE_PIXELS = 16_000_000;
   const SUPPORTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
   function showError(msg: string) {
+    fileGeneration++;
+    processGeneration++;
+    clearCurrentImage();
+    if (processBtn) processBtn.disabled = false;
     if (errorEl) { errorEl.hidden = false; errorEl.textContent = msg; }
     if (uploadZone) uploadZone.hidden = false;
     if (workspace) workspace.hidden = true;
     if (fileInput) fileInput.value = '';
-    if (downloadBtn) downloadBtn.style.display = 'none';
-    if (reductionWrap) reductionWrap.hidden = true;
     isProcessing = false;
   }
   function clearError() { if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; } }
@@ -89,34 +115,38 @@
   }
   function handleFile(file: File) {
     clearError();
-    if (isProcessing) { showError('یک پردازش در حال انجام است.'); return; }
+    const generation = ++fileGeneration;
+    processGeneration++;
+    isProcessing = true;
+    if (processBtn) processBtn.disabled = false;
+    clearCurrentImage();
     if (!SUPPORTED_TYPES.includes(file.type)) { showError('فرمت تصویر پشتیبانی نمی‌شود. JPG، PNG یا WebP انتخاب کنید.'); return; }
     const v = validateFileSize(file.size, MAX_IMAGE_SIZE, MAX_IMAGE_SIZE_LABEL);
     if (!v.ok) { showError(v.error ?? 'خطای نامشخص'); return; }
-    isProcessing = true;
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     originalSize = file.size;
+    const imageUrl = objectUrl;
     const img = new Image();
     img.onload = () => {
+      if (generation !== fileGeneration) return;
       if (img.naturalWidth * img.naturalHeight > MAX_IMAGE_PIXELS) {
-        URL.revokeObjectURL(objectUrl!); objectUrl = null;
-        isProcessing = false;
         showError('ابعاد تصویر بیش از حد مجاز است (حداکثر ۱۶ مگاپیکسل).');
         return;
       }
       originalImage = img;
-      if (previewImg) previewImg.src = objectUrl!;
+      if (previewImg) previewImg.src = imageUrl;
       if (origSizeEl) origSizeEl.textContent = formatBytes(originalSize);
       if (uploadZone) uploadZone.hidden = true;
       if (workspace) workspace.hidden = false;
-      if (downloadBtn) downloadBtn.style.display = 'none';
       if (reductionWrap) reductionWrap.hidden = true;
       if (newSizeEl) newSizeEl.textContent = '-';
       isProcessing = false;
     };
-    img.onerror = () => { if (objectUrl) URL.revokeObjectURL(objectUrl); objectUrl = null; isProcessing = false; showError('فایل تصویری معتبر نیست.'); };
-    img.src = objectUrl;
+    img.onerror = () => {
+      if (generation !== fileGeneration) return;
+      showError('فایل تصویری معتبر نیست.');
+    };
+    img.src = imageUrl;
   }
   fileInput?.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
@@ -136,10 +166,11 @@
     if (!originalImage || !qualityInput || !formatSelect || !processBtn) return;
     const quality = Number(qualityInput.value) / 100;
     const format = formatSelect.value;
+    const sourceGeneration = fileGeneration;
+    const generation = ++processGeneration;
     clearError();
     processBtn.disabled = true;
-    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-    if (downloadBtn) downloadBtn.hidden = true;
+    clearDownload();
     const canvas = document.createElement('canvas');
     canvas.width = originalImage.naturalWidth;
     canvas.height = originalImage.naturalHeight;
@@ -151,6 +182,7 @@
     }
     ctx.drawImage(originalImage, 0, 0);
     canvas.toBlob((blob) => {
+      if (generation !== processGeneration || sourceGeneration !== fileGeneration) return;
       processBtn.disabled = false;
       if (!blob || !downloadBtn || !newSizeEl || !reductionWrap || !reductionEl) { showProcessError('ساخت تصویر خروجی ناموفق بود.'); return; }
       const url = URL.createObjectURL(blob);
@@ -168,6 +200,13 @@
       reductionWrap.hidden = false;
     }, format, quality);
   });
+  window.addEventListener('pagehide', () => {
+    fileGeneration++;
+    processGeneration++;
+    isProcessing = false;
+    clearCurrentImage();
+    if (processBtn) processBtn.disabled = false;
+  }, { once: true });
 </script>
 <style>
   .ic-tool { display: flex; flex-direction: column; gap: var(--space-4); }
