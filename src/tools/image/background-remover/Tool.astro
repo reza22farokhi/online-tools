@@ -92,6 +92,7 @@
     let outputUrl: string | null = null;
     let outputBlob: Blob | null = null;
     let busy = false;
+    let generation = 0;
 
     function revokeUrls(): void {
       if (originalUrl) URL.revokeObjectURL(originalUrl);
@@ -117,7 +118,10 @@
       download.disabled = !outputBlob;
     }
     function resetView(): void {
+      generation += 1;
       revokeUrls();
+      before.removeAttribute('src');
+      after.removeAttribute('src');
       error.hidden = true;
       error.textContent = '';
       progress.hidden = true;
@@ -134,7 +138,11 @@
       divider.style.left = value + '%';
     }
     async function processFile(file: File): Promise<void> {
-      if (busy) return;
+      const requestId = ++generation;
+      busy = false;
+      revokeUrls();
+      before.removeAttribute('src');
+      after.removeAttribute('src');
       error.hidden = true;
       if (!file || !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type)) {
         fail(msg('invalid'));
@@ -145,11 +153,11 @@
         return;
       }
       busy = true;
-      revokeUrls();
       originalUrl = URL.createObjectURL(file);
       const sourceUrl = originalUrl;
       const probe = new Image();
       probe.onload = async (): Promise<void> => {
+        if (requestId !== generation) return;
         if (probe.naturalWidth * probe.naturalHeight > 20_000_000) {
           URL.revokeObjectURL(sourceUrl);
           originalUrl = null;
@@ -166,17 +174,20 @@
         try {
           const moduleUrl = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
           const module = await import(/* @vite-ignore */ moduleUrl) as BackgroundRemovalModule;
+          if (requestId !== generation) return;
           setProgress(8, msg('processing'), isEn() ? 'The image is being processed on your device.' : 'تصویر مستقیماً روی دستگاه شما پردازش می‌شود.');
           const blob = await module.removeBackground(file, {
             model: 'isnet_fp16',
             output: { format: 'image/png', quality: 1 },
             progress: (key: string, current: number, total: number): void => {
+              if (requestId !== generation) return;
               if (total > 0) {
                 const ratio = Math.max(0, Math.min(1, current / total));
                 setProgress(8 + ratio * 88, msg('processing'), key || (isEn() ? 'Processing locally…' : 'پردازش محلی…'));
               }
             }
           });
+          if (requestId !== generation) return;
           if (!(blob instanceof Blob) || blob.type !== 'image/png') throw new Error('PNG output unavailable');
           outputBlob = blob;
           outputUrl = URL.createObjectURL(blob);
@@ -189,11 +200,13 @@
           busy = false;
           updateSlider();
         } catch (err) {
+          if (requestId !== generation) return;
           console.error('[background-remover] processing failed', err);
           fail(msg('failed'));
         }
       };
       probe.onerror = (): void => {
+        if (requestId !== generation) return;
         if (originalUrl) URL.revokeObjectURL(originalUrl);
         originalUrl = null;
         fail(msg('invalid'));
