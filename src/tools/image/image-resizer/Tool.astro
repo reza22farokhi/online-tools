@@ -72,6 +72,8 @@
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     downloadUrl = null;
     originalImage = null;
+    isProcessing = false;
+    if (processBtn) processBtn.disabled = false;
     if (previewImg) previewImg.removeAttribute('src');
     if (downloadBtn) { downloadBtn.removeAttribute('href'); downloadBtn.hidden = true; downloadBtn.style.display = 'none'; }
   }
@@ -156,6 +158,8 @@
     const dims = calculateDimensions(originalWidth, originalHeight, tW, tH, maintainCb?.checked ?? true);
     if (!dims.width || !dims.height || dims.width * dims.height > MAX_IMAGE_PIXELS) { showProcessError('ابعاد خروجی بیش از حد مجاز است (حداکثر ۱۶ مگاپیکسل).'); return; }
     processBtn && (processBtn.disabled = true);
+    const processingGeneration = loadGeneration;
+    const processingImage = originalImage;
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
     if (downloadBtn) downloadBtn.hidden = true;
     const canvas = document.createElement('canvas');
@@ -165,6 +169,7 @@
     if (!ctx) { if (processBtn) processBtn.disabled = false; showProcessError('مرورگر از Canvas پشتیبانی نمی‌کند.'); return; }
     ctx.drawImage(originalImage, 0, 0, dims.width, dims.height);
     canvas.toBlob((blob) => {
+      if (processingGeneration !== loadGeneration || processingImage !== originalImage) return;
       if (processBtn) processBtn.disabled = false;
       if (!blob || !downloadBtn) { showProcessError('ساخت تصویر خروجی ناموفق بود.'); return; }
       const url = URL.createObjectURL(blob);
