@@ -210,3 +210,38 @@ test('image resizer ignores a pending canvas export after an invalid replacement
   await expect(page.locator('#ir-download')).toBeHidden();
   await expect(page.locator('#ir-download')).not.toHaveAttribute('href', /blob:/);
 });
+
+
+test('background remover cancels stale processing when a replacement file is selected', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      headers: { 'access-control-allow-origin': '*' },
+      body: `export async function removeBackground() {
+        return new Promise(resolve => {
+          (window).__resolveBackgroundRemoval = () => resolve(new Blob(['stale-output'], { type: 'image/png' }));
+        });
+      }`
+    });
+  });
+  await page.goto('/tools/background-remover/?lang=en');
+  await page.locator('#br-file').setInputFiles({
+    name: 'source.png',
+    mimeType: 'image/png',
+    buffer: tinyPng
+  });
+  await expect.poll(() => page.evaluate(() => typeof (window as any).__resolveBackgroundRemoval)).toBe('function');
+  await page.locator('#br-file').setInputFiles({
+    name: 'invalid.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('not an image')
+  });
+  await expect(page.locator('#br-error')).toBeVisible();
+  await expect(page.locator('#br-result')).toBeHidden();
+  await page.evaluate(() => (window as any).__resolveBackgroundRemoval?.());
+  await expect(page.locator('#br-result')).toBeHidden();
+  await expect(page.locator('#br-download')).toBeDisabled();
+  await expect(page.locator('#br-before')).not.toHaveAttribute('src', /blob:/);
+  await expect(page.locator('#br-after')).not.toHaveAttribute('src', /blob:/);
+});
