@@ -19,6 +19,8 @@ const year = new Date().getFullYear();
         <p class="footer-owner"><span data-lang-fa="مالک و توسعه‌دهنده: رضا فرخی" data-lang-en="Owner and Developer: Reza Farokhi">مالک و توسعه‌دهنده: رضا فرخی</span> · <a href="mailto:reza22farokhi@gmail.com">reza22farokhi@gmail.com</a></p>
       </div>
       <nav aria-label="Footer" class="footer-nav">
+        <button type="button" class="ad-preferences-open" id="ad-preferences-open" data-lang-fa="تنظیمات تبلیغات" data-lang-en="Ad preferences">تنظیمات تبلیغات</button>
+
         <a href={base} data-i18n="nav.home">خانه</a>
         <a href={base + 'tools/'} data-i18n="nav.tools">ابزارها</a>
         <a href={base + 'blog/'} data-i18n="nav.blog">وبلاگ</a>
@@ -87,4 +89,5 @@ const year = new Date().getFullYear();
   .footer-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
   .footer-nav a { color: var(--color-text-muted); text-decoration: none; }
   .footer-nav a:hover { color: var(--color-primary); text-decoration: underline; }
+  .ad-preferences-open { border: 0; padding: 0; background: transparent; color: var(--color-text-muted); text-decoration: underline; cursor: pointer; font: inherit; }
 </style>
