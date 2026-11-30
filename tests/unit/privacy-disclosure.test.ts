@@ -6,9 +6,9 @@ const about = readFileSync('src/pages/about.astro', 'utf8');
 const toolLayout = readFileSync('src/layouts/ToolLayout.astro', 'utf8');
 
 describe('privacy disclosures', () => {
-  it('explains local tool-input processing without advertising disclosures', () => {
+  it('explains local tool-input processing and separately discloses advertising', () => {
     expect(privacy).toContain('محتوای واردشده در ابزارها');
-    expect(privacy).not.toMatch(/یکتانت|Yektanet|تپسل|Tapsell|MediaAd|تبلیغ/i);
+    expect(privacy).toMatch(/یکتانت|Yektanet/);\n    expect(privacy).toMatch(/نشانی IP/);\n    expect(privacy).toMatch(/cookie or device identifiers/);\n    expect(privacy).toMatch(/سیاست حریم خصوصی یکتانت/);
   });
 
   it('discloses the limited advertising funding model in the platform charter', () => {
@@ -16,7 +16,7 @@ describe('privacy disclosures', () => {
     expect(about).toMatch(/نمایش محدود و کنترل‌شده تبلیغات/);
     expect(about).toMatch(/Hosting, maintenance, security, and development costs/);
     expect(about).toMatch(/limited, carefully placed advertising/i);
-    expect(about).toMatch(/یکتانت|Yektanet/);
+    expect(about).toMatch(/یکتانت|Yektanet/);\n    expect(about).not.toContain('این وب‌سایت تبلیغات نمایشی یا تبلیغات شبکه‌ای نمایش نمی‌دهد');
   });
 
   it('keeps tool privacy statements accurate and advertising-free', () => {
