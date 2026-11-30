@@ -14,25 +14,28 @@ function collectTextFiles(directory: string): string[] {
   });
 }
 
-describe('retired third-party integrations', () => {
+describe('third-party integrations', () => {
   it('leaves no retired advertising provider or visitor-counter code in shipped source and assets', () => {
     const matches = roots.flatMap(root => collectTextFiles(root)).flatMap(path => {
       const content = readFileSync(path, 'utf8');
       return retiredThirdPartyMarkers.test(content) ? [path] : [];
     });
-
     expect(matches).toEqual([]);
   });
 
-  it('allows only required first-party and non-ad utility endpoints', () => {
+  it('allows the consent-gated Yektanet bootstrap only in script-src', () => {
     const headers = readFileSync('public/_headers', 'utf8');
     const policy = headers.match(/Content-Security-Policy:\s*([^\r\n]+)/)?.[1] ?? '';
-    const connectSources = policy.match(/(?:^|;\s*)connect-src\s+([^;]+)/)?.[1]?.trim();
+    const directive = (name: string) => policy.match(new RegExp('(?:^|;)\\s*' + name + '\\s+([^;]+)'))?.[1]?.trim() ?? '';
 
-    expect(connectSources).toBe("'self' https://staticimgly.com https://cdn.jsdelivr.net");
-    expect(connectSources).not.toMatch(/yektanet|tapsell|mediaad|triboon|counterapi|\*/i);
-    expect(policy).toContain('frame-src blob:');
-    expect(policy).not.toMatch(/yektanet|tapsell|mediaad|triboon/i);
+    expect(directive('script-src')).toContain('https://cdn.yektanet.ir');
+    expect(directive('script-src')).not.toContain('*');
+    expect(directive('connect-src')).toBe("'self' https://staticimgly.com https://cdn.jsdelivr.net");
+    expect(directive('connect-src')).not.toMatch(/yektanet|tapsell|mediaad|triboon|counterapi|\\*/i);
+    expect(directive('img-src')).toBe("'self' data: blob:");
+    expect(directive('font-src')).toBe("'self' data:");
+    expect(directive('frame-src')).toBe('blob:');
+    expect(policy).not.toMatch(/tapsell|mediaad|triboon/i);
     expect(policy).not.toContain('*');
   });
 
