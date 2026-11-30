@@ -55,19 +55,18 @@ test('explicitly rejected ad consent never requests an advertising provider', as
   expect(adNetworkRequests).toEqual([]);
 });
 
-test('English and Persian layouts remain usable without advertising placements', async ({ page }) => {
+test('English and Persian layouts remain usable with consent-gated ad slots', async ({ page }) => {
   await page.goto('/?lang=en');
   await expect(page.locator('body')).toBeVisible();
   await expect(page.locator('[data-lang-toggle]').first()).toBeVisible();
   await expect(page.locator('#ynpos-21471')).toBeAttached();
-  await expect(page.locator('#ynpos-21471')).toBeEmpty();
+  await expect(page.locator('#ynpos-21471')).toHaveAttribute('aria-label', 'Advertisement');
 
   await page.locator('[data-lang-toggle]').first().click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
   await expect(page.locator('#ynpos-21471')).toBeAttached();
-  await expect(page.locator('#ynpos-21471')).toBeEmpty();
+  await expect(page.locator('#ynpos-21471')).toHaveAttribute('data-lang-fa', 'تبلیغ');
 });
-
 
 test('explicit acceptance requests the Yektanet bootstrap exactly once', async ({ page }) => {
   const providerRequests: string[] = [];
