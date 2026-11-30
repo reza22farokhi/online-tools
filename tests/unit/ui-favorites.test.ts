@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 
 const store: Record<string, string> = {};
-(globalThis as any).localStorage = {
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
   getItem: (k: string) => store[k] ?? null,
   setItem: (k: string, v: string) => { store[k] = v; },
   removeItem: (k: string) => { delete store[k]; },
   clear: () => { for (const k in store) delete store[k]; },
-};
+} });
 
 import { getFavorites, isFavorite, toggleFavorite, getRecent, pushRecent, populateHomeSections } from '../../src/lib/ui';
 
