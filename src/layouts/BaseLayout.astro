@@ -56,9 +56,7 @@ const dicts = getDicts();
     <link rel="alternate" hreflang="fa" href={localeUrls.fa} />
     <link rel="alternate" hreflang="en" href={localeUrls.en} />
     <link rel="alternate" hreflang="x-default" href={localeUrls.xDefault} />
-
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} data-lang-fa={title} data-lang-en={titleEn ?? title} />
     <meta property="og:description" content={description} data-lang-fa={description} data-lang-en={descriptionEn ?? description} />
@@ -66,23 +64,14 @@ const dicts = getDicts();
     <meta property="og:image" content={ogImage} />
     <meta property="og:site_name" content={SITE_NAME_FA} data-lang-fa={SITE_NAME_FA} data-lang-en="Online Tools" />
     <meta property="og:locale" content={lang === 'fa' ? 'fa_IR' : 'en_US'} data-lang-fa="fa_IR" data-lang-en="en_US" />
-
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} data-lang-fa={title} data-lang-en={titleEn ?? title} />
     <meta name="twitter:description" content={description} data-lang-fa={description} data-lang-en={descriptionEn ?? description} />
     <meta name="twitter:image" content={ogImage} />
-
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
-
     <script is:inline src="/scripts/site-bootstrap.js"></script>
-
-    {jsonLdList.map(obj => (
-      <script type="application/ld+json" data-jsonld-lang="fa" set:html={JSON.stringify(obj)}></script>
-    ))}
-    {jsonLdEnList.map(obj => (
-      <script type="application/ld+json" data-jsonld-lang="en" set:html={JSON.stringify(obj)}></script>
-    ))}
-
+    {jsonLdList.map(obj => (<script type="application/ld+json" data-jsonld-lang="fa" set:html={JSON.stringify(obj)}></script>))}
+    {jsonLdEnList.map(obj => (<script type="application/ld+json" data-jsonld-lang="en" set:html={JSON.stringify(obj)}></script>))}
     <link rel="manifest" href={import.meta.env.BASE_URL + "manifest.json"} />
     <meta name="theme-color" content="#4f46e5" />
     <link rel="apple-touch-icon" sizes="192x192" href={import.meta.env.BASE_URL + "icons/icon-192.png"} />
@@ -90,9 +79,7 @@ const dicts = getDicts();
   <body>
     <a href="#main" class="skip-link" data-i18n="accessibility.skip">پرش به محتوا</a>
     <Header />
-    <main id="main">
-      <slot />
-    </main>
+    <main id="main"><slot /></main>
     <Footer />
     <aside id="ad-consent" class="ad-consent" role="region" aria-labelledby="ad-consent-title" hidden>
       <div class="ad-consent-content">
@@ -106,24 +93,19 @@ const dicts = getDicts();
       </div>
     </aside>
     <script src={import.meta.env.BASE_URL + "scripts/ad-consent.js"} defer></script>
-
+    <script src={import.meta.env.BASE_URL + "scripts/yektanet-loader.js"} defer></script>
     <script type="application/json" id="i18n-data" set:html={JSON.stringify(dicts)}></script>
     <script src={import.meta.env.BASE_URL + "scripts/global-errors.js"} defer></script>
-
     <script>
       import { initUI, populateHomeSections } from '../lib/ui';
       const dataEl = document.getElementById('i18n-data');
       const data = JSON.parse(dataEl?.textContent || '{}') as Record<'fa' | 'en', Record<string, string>>;
       initUI(data);
       populateHomeSections();
-      window.addEventListener('pageshow', function (e) {
-        if (e.persisted) populateHomeSections();
-      });
+      window.addEventListener('pageshow', function (e) { if (e.persisted) populateHomeSections(); });
     </script>
-
     <script src={import.meta.env.BASE_URL + "scripts/recent-tool-tracker.js"} defer></script>
     <!-- data-tool-slug-tracker -->
-
     <script>
       if ('serviceWorker' in navigator && window.isSecureContext) {
         window.addEventListener('load', () => {
@@ -135,32 +117,13 @@ const dicts = getDicts();
     </script>
   </body>
 </html>
-
 <style>
-  .ad-consent {
-    position: fixed;
-    inset-inline: max(1rem, calc((100vw - 1100px) / 2));
-    inset-block-end: 1rem;
-    z-index: 900;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-2);
-  }
+  .ad-consent { position: fixed; inset-inline: max(1rem, calc((100vw - 1100px) / 2)); inset-block-end: 1rem; z-index: 900; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-2); }
   .ad-consent[hidden] { display: none !important; }
   .ad-consent-content { min-width: 0; }
   .ad-consent h2 { font-size: 1rem; margin: 0 0 .35rem; }
   .ad-consent p { font-size: .9rem; margin: 0 0 .35rem; }
   .ad-consent a { font-size: .85rem; }
   .ad-consent-actions { display: flex; flex-wrap: wrap; gap: .5rem; flex-shrink: 0; }
-  @media (max-width: 680px) {
-    .ad-consent { inset-inline: .5rem; inset-block-end: .5rem; flex-direction: column; align-items: stretch; max-height: 70vh; overflow-y: auto; }
-    .ad-consent-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  }
+  @media (max-width: 680px) { .ad-consent { inset-inline: .5rem; inset-block-end: .5rem; flex-direction: column; align-items: stretch; max-height: 70vh; overflow-y: auto; } .ad-consent-actions { display: grid; grid-template-columns: 1fr 1fr; } }
 </style>
