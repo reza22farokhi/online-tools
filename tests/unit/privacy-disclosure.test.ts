@@ -11,10 +11,12 @@ describe('privacy disclosures', () => {
     expect(privacy).not.toMatch(/یکتانت|Yektanet|تپسل|Tapsell|MediaAd|تبلیغ/i);
   });
 
-  it('states the no-ad policy without naming advertising providers', () => {
-    expect(about).toMatch(/بدون نمایش تبلیغات/);
-    expect(about).toMatch(/does not display advertisements/i);
-    expect(about).not.toMatch(/یکتانت|Yektanet|تپسل|Tapsell|MediaAd/i);
+  it('discloses the limited advertising funding model in the platform charter', () => {
+    expect(about).toMatch(/هزینه‌های میزبانی، نگهداری، امنیت و توسعه پلتفرم/);
+    expect(about).toMatch(/نمایش محدود و کنترل‌شده تبلیغات/);
+    expect(about).toMatch(/Hosting, maintenance, security, and development costs/);
+    expect(about).toMatch(/limited, carefully placed advertising/i);
+    expect(about).toMatch(/یکتانت|Yektanet/);
   });
 
   it('keeps tool privacy statements accurate and advertising-free', () => {
