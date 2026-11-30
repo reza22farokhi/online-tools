@@ -102,6 +102,8 @@ const jsonLdList: object[] = [articleLd, breadcrumbLd];
       </div>
     </header>
 
+    <div id="pos-article-display-card-124132" class="yektanet-slot yektanet-slot--article-card" aria-label="تبلیغ"></div>
+
     <div class="post-content card" data-lang-only="fa">
       <slot />
     </div>
@@ -113,6 +115,8 @@ const jsonLdList: object[] = [articleLd, breadcrumbLd];
     )}
 
     {(faqs.length > 0 || (translation?.faqs.length ?? 0) > 0) && <BlogFAQ faqs={faqs} faqsEn={translation?.faqs} />}
+
+    <div id="pos-article-text-124135" class="yektanet-slot yektanet-slot--article-text" aria-label="تبلیغ"></div>
   </article>
 
 <script>
@@ -122,6 +126,9 @@ const jsonLdList: object[] = [articleLd, breadcrumbLd];
 </BaseLayout>
 
 <style>
+  .yektanet-slot--article-card { min-height: 120px; margin: 1.5rem 0; }
+  .yektanet-slot--article-text { min-height: 50px; margin: 1rem 0; }
+
   .article-translation-note { max-width: 800px; margin: 1rem auto; padding: 1rem; border-inline-start: 3px solid var(--color-primary); background: var(--color-surface-2); color: var(--color-text-muted); border-radius: var(--radius-sm); }
   .blog-post { padding-block: var(--space-5); max-width: 800px; }
   .breadcrumb ol { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: 0.875rem; color: var(--color-text-muted); }
