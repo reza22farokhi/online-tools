@@ -14,16 +14,21 @@ export function buildSiteDoctorReport(results, generatedAt = new Date().toISOStr
 }
 
 export default class SiteDoctorReporter {
-  constructor() { this.finalResults = new Map(); }
+  constructor() {
+    this.finalResults = new Map();
+  }
 
   onTestEnd(test, result) {
     const titlePath = test.titlePath().join(' › ');
     const tool = titlePath.match(/\[tool:([a-z0-9-]+)\]/i)?.[1];
+    const category = titlePath.match(/\[category:([a-z0-9-]+)\]/i)?.[1];
     const file = test.location?.file?.split('/').pop()?.replace(/^\d+-/, '').replace(/\.spec\.[^.]+$/, '');
+
     this.finalResults.set(test.id, {
       status: result.status,
-      scope: tool ? 'tool' : 'site',
-      tool,
+      scope: tool ? 'tool' : category ? 'category' : 'site',
+      tool: tool || undefined,
+      category: category || undefined,
       title: titlePath,
       file: test.location?.file ?? '',
       line: test.location?.line ?? null,
@@ -35,9 +40,6 @@ export default class SiteDoctorReporter {
   async onEnd() {
     const report = buildSiteDoctorReport([...this.finalResults.values()]);
     await writeFile('site-doctor-report.json', JSON.stringify(report, null, 2) + '\n');
-    console.log('SITE_DOCTOR_SUMMARY ' + JSON.stringify({
-      total: report.total, passed: report.passed, failed: report.failed,
-      skipped: report.skipped, interrupted: report.interrupted
-    }));
+    console.log('SITE_DOCTOR_SUMMARY ' + JSON.stringify({total: report.total, passed: report.passed, failed: report.failed, skipped: report.skipped, interrupted: report.interrupted}));
   }
 }
