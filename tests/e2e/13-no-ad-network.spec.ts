@@ -18,17 +18,14 @@ test('site loads without ad consent and makes no third-party advertising request
   await page.goto('/?lang=fa');
   await expect(page.locator('body')).toBeVisible();
 
-  // The local consent-gated loader is expected; provider scripts and placements are not.
+  // Local placement containers are allowed; provider resources must remain absent until consent.
   await expect(page.locator(`script[src="${LOCAL_CONSENT_LOADER}"]`)).toHaveCount(1);
-  const providerOrPlacementReferences = await page.locator(
-    'script[src], iframe[src], [id], [class]'
-  ).evaluateAll((nodes, localLoader) => nodes.flatMap(node =>
-    ['src', 'id', 'class'].map(attribute => node.getAttribute(attribute) ?? '')
-  ).filter(value =>
-    /tapsell|mediaad|ynpos-/i.test(value) ||
-    (/yektanet/i.test(value) && !value.endsWith(localLoader))
-  ), LOCAL_CONSENT_LOADER);
-  expect(providerOrPlacementReferences).toEqual([]);
+  const providerResourceReferences = await page.locator('script[src], iframe[src]').evaluateAll(nodes =>
+    nodes.map(node => (node as HTMLScriptElement | HTMLIFrameElement).src)
+      .filter(src => /yektanet|tapsell|mediaad/i.test(src) && !src.includes(LOCAL_CONSENT_LOADER))
+  );
+  expect(providerResourceReferences).toEqual([]);
+  await expect(page.locator('#ynpos-21471')).toHaveCount(1);
   expect(adNetworkRequests).toEqual([]);
 
   const dimensions = await page.evaluate(() => ({
@@ -62,11 +59,13 @@ test('English and Persian layouts remain usable without advertising placements',
   await page.goto('/?lang=en');
   await expect(page.locator('body')).toBeVisible();
   await expect(page.locator('[data-lang-toggle]').first()).toBeVisible();
-  await expect(page.locator('[id*="ynpos"], [class*="yektanet"], [class*="tapsell"], [class*="mediaad"]')).toHaveCount(0);
+  await expect(page.locator('#ynpos-21471')).toBeAttached();
+  await expect(page.locator('#ynpos-21471')).toBeEmpty();
 
   await page.locator('[data-lang-toggle]').first().click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
-  await expect(page.locator('[id*="ynpos"], [class*="yektanet"], [class*="tapsell"], [class*="mediaad"]')).toHaveCount(0);
+  await expect(page.locator('#ynpos-21471')).toBeAttached();
+  await expect(page.locator('#ynpos-21471')).toBeEmpty();
 });
 
 
