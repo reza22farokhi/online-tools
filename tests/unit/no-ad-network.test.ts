@@ -31,7 +31,7 @@ describe('third-party integrations', () => {
     expect(directive('script-src')).toContain('https://cdn.yektanet.ir');
     expect(directive('script-src')).not.toContain('*');
     expect(directive('connect-src')).toBe("'self' https://staticimgly.com https://cdn.jsdelivr.net");
-    expect(directive('connect-src')).not.toMatch(/yektanet|tapsell|mediaad|triboon|counterapi|\\*/i);
+    expect(directive('connect-src')).not.toMatch(/yektanet|tapsell|mediaad|triboon|counterapi|\*/i);
     expect(directive('img-src')).toBe("'self' data: blob:");
     expect(directive('font-src')).toBe("'self' data:");
     expect(directive('frame-src')).toBe('blob:');
