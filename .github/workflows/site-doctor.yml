@@ -1,6 +1,9 @@
 name: Autonomous Site Doctor
 
 on:
+  push:
+    branches:
+      - main
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
@@ -35,6 +38,9 @@ jobs:
         run: npm ci
       - name: Build production site
         run: npm run build
+      - name: Allow Cloudflare Pages deployment to finish
+        if: github.event_name == 'push'
+        run: sleep 90
       - name: Verify tool registry and run functional E2E
         env:
           SITE_DOCTOR_LIVE: '1'
