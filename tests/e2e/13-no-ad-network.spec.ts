@@ -22,7 +22,7 @@ test('site loads without ad consent and makes no third-party advertising request
   await expect(page.locator(`script[src="${LOCAL_CONSENT_LOADER}"]`)).toHaveCount(1);
   const providerResourceReferences = await page.locator('script[src], iframe[src]').evaluateAll(nodes =>
     nodes.map(node => (node as HTMLScriptElement | HTMLIFrameElement).src)
-      .filter(src => /yektanet|tapsell|mediaad/i.test(src) && !src.includes(LOCAL_CONSENT_LOADER))
+      .filter(src => /yektanet|tapsell|mediaad/i.test(src) && !src.includes('/scripts/yektanet-loader.js'))
   );
   expect(providerResourceReferences).toEqual([]);
   await expect(page.locator('#ynpos-21471')).toHaveCount(1);
