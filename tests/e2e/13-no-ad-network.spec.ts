@@ -1,26 +1,32 @@
 import { test, expect } from '@playwright/test';
 
 const AD_NETWORK_MARKERS = /yektanet|tapsell|mediaad|ynpos-/i;
+const LOCAL_CONSENT_LOADER = '/scripts/yektanet-loader.js';
+
+function isThirdPartyAdRequest(url: string): boolean {
+  const parsed = new URL(url);
+  return AD_NETWORK_MARKERS.test(url) && parsed.pathname !== LOCAL_CONSENT_LOADER;
+}
 
 test('site loads without ad consent and makes no third-party advertising requests', async ({ page }) => {
   const adNetworkRequests: string[] = [];
   page.on('request', request => {
-    if (AD_NETWORK_MARKERS.test(request.url())) adNetworkRequests.push(request.url());
+    if (isThirdPartyAdRequest(request.url())) adNetworkRequests.push(request.url());
   });
 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/?lang=fa');
   await expect(page.locator('body')).toBeVisible();
 
-  // The consent-gated local loader is expected; provider scripts and placements are not.
-  await expect(page.locator('script[src="/scripts/yektanet-loader.js"]')).toHaveCount(1);
+  // The local consent-gated loader is expected; provider scripts and placements are not.
+  await expect(page.locator(`script[src="${LOCAL_CONSENT_LOADER}"]`)).toHaveCount(1);
   const providerOrPlacementReferences = await page.locator(
     'script[src], iframe[src], [id], [class]'
   ).evaluateAll(nodes => nodes.flatMap(node =>
     ['src', 'id', 'class'].map(attribute => node.getAttribute(attribute) ?? '')
   ).filter(value =>
     /tapsell|mediaad|ynpos-/i.test(value) ||
-    (/yektanet/i.test(value) && !value.endsWith('/scripts/yektanet-loader.js'))
+    (/yektanet/i.test(value) && !value.endsWith(LOCAL_CONSENT_LOADER))
   ));
   expect(providerOrPlacementReferences).toEqual([]);
   expect(adNetworkRequests).toEqual([]);
@@ -43,12 +49,12 @@ test('explicitly rejected ad consent never requests an advertising provider', as
 
   const adNetworkRequests: string[] = [];
   page.on('request', request => {
-    if (AD_NETWORK_MARKERS.test(request.url())) adNetworkRequests.push(request.url());
+    if (isThirdPartyAdRequest(request.url())) adNetworkRequests.push(request.url());
   });
 
   await page.goto('/?lang=en');
   await expect(page.locator('body')).toBeVisible();
-  await expect(page.locator('script[src="/scripts/yektanet-loader.js"]')).toHaveCount(1);
+  await expect(page.locator(`script[src="${LOCAL_CONSENT_LOADER}"]`)).toHaveCount(1);
   expect(adNetworkRequests).toEqual([]);
 });
 
