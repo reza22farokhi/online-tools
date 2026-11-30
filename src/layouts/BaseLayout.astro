@@ -94,6 +94,18 @@ const dicts = getDicts();
       <slot />
     </main>
     <Footer />
+    <aside id="ad-consent" class="ad-consent" role="region" aria-labelledby="ad-consent-title" hidden>
+      <div class="ad-consent-content">
+        <h2 id="ad-consent-title" data-lang-fa="تنظیمات تبلیغات" data-lang-en="Advertising preferences">تنظیمات تبلیغات</h2>
+        <p data-lang-fa="برای کمک به تأمین هزینه‌های سایت، ممکن است تبلیغات یکتانت نمایش داده شود. با پذیرش، اجازه می‌دهید سرویس تبلیغاتی بارگذاری شود و داده‌های فنی لازم را پردازش کند. می‌توانید تبلیغات را رد کنید؛ ابزارها همچنان رایگان می‌مانند." data-lang-en="Ads from Yektanet help support the site's operating costs. If you accept, the advertising service may load and process the technical data needed to deliver ads. You can reject ads; the tools remain free.">برای کمک به تأمین هزینه‌های سایت، ممکن است تبلیغات یکتانت نمایش داده شود. با پذیرش، اجازه می‌دهید سرویس تبلیغاتی بارگذاری شود و داده‌های فنی لازم را پردازش کند. می‌توانید تبلیغات را رد کنید؛ ابزارها همچنان رایگان می‌مانند.</p>
+        <a href={import.meta.env.BASE_URL + "privacy/"} data-lang-fa="جزئیات در سیاست حریم خصوصی" data-lang-en="Details in the privacy policy">جزئیات در سیاست حریم خصوصی</a>
+      </div>
+      <div class="ad-consent-actions">
+        <button type="button" class="btn btn-primary" id="ad-consent-accept" data-lang-fa="پذیرش تبلیغات" data-lang-en="Accept ads">پذیرش تبلیغات</button>
+        <button type="button" class="btn" id="ad-consent-reject" data-lang-fa="رد تبلیغات" data-lang-en="Reject ads">رد تبلیغات</button>
+      </div>
+    </aside>
+    <script src={import.meta.env.BASE_URL + "scripts/ad-consent.js"} defer></script>
 
     <script type="application/json" id="i18n-data" set:html={JSON.stringify(dicts)}></script>
     <script src={import.meta.env.BASE_URL + "scripts/global-errors.js"} defer></script>
@@ -123,3 +135,32 @@ const dicts = getDicts();
     </script>
   </body>
 </html>
+
+<style>
+  .ad-consent {
+    position: fixed;
+    inset-inline: max(1rem, calc((100vw - 1100px) / 2));
+    inset-block-end: 1rem;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-2);
+  }
+  .ad-consent[hidden] { display: none !important; }
+  .ad-consent-content { min-width: 0; }
+  .ad-consent h2 { font-size: 1rem; margin: 0 0 .35rem; }
+  .ad-consent p { font-size: .9rem; margin: 0 0 .35rem; }
+  .ad-consent a { font-size: .85rem; }
+  .ad-consent-actions { display: flex; flex-wrap: wrap; gap: .5rem; flex-shrink: 0; }
+  @media (max-width: 680px) {
+    .ad-consent { inset-inline: .5rem; inset-block-end: .5rem; flex-direction: column; align-items: stretch; max-height: 70vh; overflow-y: auto; }
+    .ad-consent-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+</style>
