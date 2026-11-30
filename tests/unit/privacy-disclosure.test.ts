@@ -30,6 +30,14 @@ describe('privacy disclosures', () => {
   it('visually distinguishes privacy links within explanatory text', () => {
     expect(toolLayout).toContain('.tool-privacy a { text-decoration: underline;');
   });
+  it('documents explicit Yektanet consent and stored preference', () => {
+    expect(privacy).toContain('پذیرش تبلیغات');
+    expect(privacy).toContain('پیش از انتخاب شما');
+    expect(privacy).toContain('pot.ad-consent');
+    expect(privacy).toContain('You can change your choice');
+    expect(privacy).toContain('no ad-provider request is made before your choice');
+  });
+
   it('discloses local Cache Storage use and excludes tool inputs from the cache', () => {
     expect(privacy).toContain('Cache Storage');
     expect(privacy).toContain('پارامتر پرس‌وجو (query string)');
