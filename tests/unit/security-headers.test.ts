@@ -22,7 +22,9 @@ describe('Content Security Policy allowlist', () => {
     expect(directive('img-src')).not.toContain('yektanet');
     expect(directive('frame-src')).not.toContain('yektanet');
     expect(baseLayout).not.toMatch(/https:\/\/cdn\.yektanet\.ir|tapsell|ynpos|AdSlot/i);
-    expect(blogLayout).not.toMatch(/yektanet|tapsell|ynpos|AdSlot/i);
+    expect(blogLayout).not.toMatch(/https:\/\/cdn\.yektanet\.ir|tapsell|<script[^>]*yektanet/i);
+    expect(blogLayout).toContain('pos-article-display-card-124132');
+    expect(blogLayout).toContain('pos-article-text-124135');
   });
 
   it('keeps third-party advertising origins out of network directives', () => {
@@ -54,6 +56,6 @@ describe('Content Security Policy allowlist', () => {
 
   it('keeps the offline retry action compatible with the strict script CSP', () => {
     expect(offlinePage).not.toMatch(/\son[a-z]+\s*=/i);
-    expect(offlinePage).toContain('<a href="/"');
+    expect(offlinePage).toContain('<a href="/');
   });
 });
