@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 
 const productionBase = (process.env.SITE_DOCTOR_PRODUCTION_URL || 'https://abzar-tools.ir').replace(/\/$/, '');
 
-test.skip(process.env.SITE_DOCTOR_LIVE !== '1', 'Live production checks run only in the scheduled Site Doctor workflow.');
-
 test('site doctor [production] checks live domain and sitemap routes', async ({ request }) => {
+  test.skip(process.env.SITE_DOCTOR_LIVE !== '1', 'Live production checks run only in the scheduled Site Doctor workflow.');
+
   for (const route of ['/', '/en/', '/robots.txt', '/sitemap-index.xml']) {
     const response = await request.get(`${productionBase}${route}`, { timeout: 30_000 });
     expect(response.status(), `production route ${route}`).toBe(200);
