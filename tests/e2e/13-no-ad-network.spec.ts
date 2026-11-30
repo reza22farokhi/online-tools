@@ -2,29 +2,28 @@ import { test, expect } from '@playwright/test';
 
 const AD_NETWORK_MARKERS = /yektanet|tapsell|mediaad|ynpos-/i;
 
-test('site loads without advertising placements, loaders, or third-party ad requests', async ({ page }) => {
-  const externalScripts: string[] = [];
+test('site loads without ad consent and makes no third-party advertising requests', async ({ page }) => {
+  const adNetworkRequests: string[] = [];
   page.on('request', request => {
-    if (request.resourceType() !== 'script') return;
-    try {
-      if (new URL(request.url()).origin !== 'http://localhost:4321') {
-        externalScripts.push(request.url());
-      }
-    } catch {
-      externalScripts.push(request.url());
-    }
+    if (AD_NETWORK_MARKERS.test(request.url())) adNetworkRequests.push(request.url());
   });
 
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/?lang=fa');
   await expect(page.locator('body')).toBeVisible();
 
-  const adNetworkReferences = await page.locator('script[src], iframe[src], [id], [class]').evaluateAll(nodes =>
-    nodes.flatMap(node => ['src', 'id', 'class'].map(attribute => node.getAttribute(attribute) ?? ''))
-      .filter(value => /yektanet|tapsell|mediaad|ynpos-/i.test(value))
-  );
-  expect(adNetworkReferences).toEqual([]);
-  expect(externalScripts.filter(url => AD_NETWORK_MARKERS.test(url))).toEqual([]);
+  // The consent-gated local loader is expected; provider scripts and placements are not.
+  await expect(page.locator('script[src="/scripts/yektanet-loader.js"]')).toHaveCount(1);
+  const providerOrPlacementReferences = await page.locator(
+    'script[src], iframe[src], [id], [class]'
+  ).evaluateAll(nodes => nodes.flatMap(node =>
+    ['src', 'id', 'class'].map(attribute => node.getAttribute(attribute) ?? '')
+  ).filter(value =>
+    /tapsell|mediaad|ynpos-/i.test(value) ||
+    (/yektanet/i.test(value) && !value.endsWith('/scripts/yektanet-loader.js'))
+  ));
+  expect(providerOrPlacementReferences).toEqual([]);
+  expect(adNetworkRequests).toEqual([]);
 
   const dimensions = await page.evaluate(() => ({
     viewportWidth: document.documentElement.clientWidth,
@@ -33,7 +32,27 @@ test('site loads without advertising placements, loaders, or third-party ad requ
   expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
 });
 
-test('English and Persian layouts remain usable without advertising integrations', async ({ page }) => {
+test('explicitly rejected ad consent never requests an advertising provider', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('pot.ad-consent', JSON.stringify({
+      version: 1,
+      choice: 'rejected',
+      timestamp: Date.now()
+    }));
+  });
+
+  const adNetworkRequests: string[] = [];
+  page.on('request', request => {
+    if (AD_NETWORK_MARKERS.test(request.url())) adNetworkRequests.push(request.url());
+  });
+
+  await page.goto('/?lang=en');
+  await expect(page.locator('body')).toBeVisible();
+  await expect(page.locator('script[src="/scripts/yektanet-loader.js"]')).toHaveCount(1);
+  expect(adNetworkRequests).toEqual([]);
+});
+
+test('English and Persian layouts remain usable without advertising placements', async ({ page }) => {
   await page.goto('/?lang=en');
   await expect(page.locator('body')).toBeVisible();
   await expect(page.locator('[data-lang-toggle]').first()).toBeVisible();
