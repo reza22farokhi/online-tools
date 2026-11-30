@@ -68,3 +68,25 @@ test('English and Persian layouts remain usable without advertising placements',
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
   await expect(page.locator('[id*="ynpos"], [class*="yektanet"], [class*="tapsell"], [class*="mediaad"]')).toHaveCount(0);
 });
+
+
+test('explicit acceptance requests the Yektanet bootstrap exactly once', async ({ page }) => {
+  const providerRequests: string[] = [];
+  await page.route('https://cdn.yektanet.ir/**', route => route.abort());
+  page.on('request', request => {
+    if (request.url().startsWith('https://cdn.yektanet.ir/superscript-v2/Cg1anVr4/')) {
+      providerRequests.push(request.url());
+    }
+  });
+
+  await page.goto('/?lang=en');
+  await expect(page.locator('#ad-consent')).toBeVisible();
+  await page.locator('#ad-consent-accept').click();
+
+  await expect.poll(() => providerRequests.length).toBe(1);
+  expect(providerRequests[0]).toContain('/native-49280/yn_pub.js');
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('ad-consent-change', {
+    detail: { choice: 'accepted' }
+  })));
+  expect(providerRequests).toHaveLength(1);
+});
