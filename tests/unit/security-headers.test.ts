@@ -19,7 +19,8 @@ describe('Content Security Policy allowlist', () => {
       "'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'sha256-feMt1N4YpWxmeS0EtHyuyChvwWkgbfB5LJvGAma7jzo=' 'sha256-PaqSNyGFkkCfhNK7zr4Zdw/6ul3MbCJFJwnC2lSES7A='"
     );
     expect(csp).not.toMatch(/yektanet|tapsell|mediaad|triboon/i);
-    expect(baseLayout).not.toMatch(/yektanet|tapsell|ynpos|AdSlot/i);
+    // Consent copy may name the provider; forbid actual provider URLs and ad markup.
+    expect(baseLayout).not.toMatch(/cdn\.yektanet\.ir|tapsell|ynpos|AdSlot/i);
     expect(blogLayout).not.toMatch(/yektanet|tapsell|ynpos|AdSlot/i);
   });
 
