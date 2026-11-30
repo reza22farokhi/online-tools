@@ -19,7 +19,7 @@ describe('advertising consent controls', () => {
     expect(consentScript).toContain("'pot.ad-consent'");
     expect(consentScript).toContain("saveChoice('accepted')");
     expect(consentScript).toContain("saveChoice('rejected')");
-    expect(consentScript).toContain("addEventListener('ad-consent-change'");
+    expect(consentScript).toContain("dispatchEvent(new CustomEvent('ad-consent-change'");
     expect(footer).toContain('id="ad-preferences-open"');
   });
 
