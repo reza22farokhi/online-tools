@@ -30,4 +30,22 @@ for (const pagePath of ['/ai-assistant/', '/en/ai-assistant/']) {
     await expect(assistant.locator('.user-message')).toHaveCount(0);
     await expect(assistant.locator('.assistant-message')).toHaveCount(1);
   });
+
+  test(`AI assistant displays a clear rate-limit message on ${pagePath}`, async ({ page }) => {
+    await page.route('**/api/ai', async (route) => {
+      await route.fulfill({
+        status: 429,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'Too many requests. Please wait and try again.' }),
+      });
+    });
+
+    await page.goto(pagePath);
+    const assistant = page.locator('[data-ai-assistant]');
+    await assistant.locator('[name="message"]').fill('Rate limit test');
+    await assistant.locator('[data-send-button]').click();
+
+    await expect(assistant.locator('[data-chat-status]')).toContainText('Too many requests. Please wait and try again.');
+    await expect(assistant.locator('[data-chat-status]')).toHaveAttribute('data-error', 'true');
+  });
 }
