@@ -70,7 +70,10 @@ const { lang = 'fa' } = Astro.props;
     function setBusy(busy: boolean) {
       if (sendButton) sendButton.disabled = busy;
       if (input) input.disabled = busy;
-      if (status) status.textContent = busy ? copy('در حال دریافت پاسخ...', 'Generating a response...') : '';
+      if (status) {
+        delete status.dataset.error;
+        status.textContent = busy ? copy('در حال دریافت پاسخ...', 'Generating a response...') : '';
+      }
     }
 
     clearButton?.addEventListener('click', () => {
@@ -87,7 +90,10 @@ const { lang = 'fa' } = Astro.props;
         article.append(label, paragraph);
         log.appendChild(article);
       }
-      if (status) status.textContent = '';
+      if (status) {
+        status.textContent = '';
+        delete status.dataset.error;
+      }
       input?.focus();
     });
 
@@ -132,7 +138,6 @@ const { lang = 'fa' } = Astro.props;
         if (input) input.disabled = false;
         if (sendButton) sendButton.disabled = false;
         if (status && !status.dataset.error) status.textContent = '';
-        if (status) delete status.dataset.error;
         input?.focus();
       }
     });
