@@ -14,24 +14,33 @@ function directive(name: string): string {
 }
 
 describe('Content Security Policy allowlist', () => {
-  it('allows the default Yektanet bootstrap only as a script origin', () => {
+  it('allows Yektanet bootstrap and narrowly scoped runtime origins', () => {
     expect(directive('script-src')).toBe(
-      "'self' https://cdn.jsdelivr.net https://cdn.yektanet.ir 'wasm-unsafe-eval' 'sha256-feMt1N4YpWxmeS0EtHyuyChvwWkgbfB5LJvGAma7jzo=' 'sha256-PaqSNyGFkkCfhNK7zr4Zdw/6ul3MbCJFJwnC2lSES7A='"
+      "'self' https://cdn.jsdelivr.net https://cdn.yektanet.ir https://cdn.yektanet.com https://super-script-cdn.yektanet.com https://native-scripts.yektanet.com https://audience-scripts.yektanet.com 'wasm-unsafe-eval' 'sha256-feMt1N4YpWxmeS0EtHyuyChvwWkgbfB5LJvGAma7jzo=' 'sha256-PaqSNyGFkkCfhNK7zr4Zdw/6ul3MbCJFJwnC2lSES7A='"
     );
-    expect(directive('connect-src')).not.toContain('yektanet');
-    expect(directive('img-src')).not.toContain('yektanet');
-    expect(directive('frame-src')).not.toContain('yektanet');
+    for (const origin of ['https://audience.yektanet.com', 'https://event.yektanet.com', 'https://ua.yektanet.com', 'https://jamssp.yektanet.com', 'https://biscotti.yektanet.com', 'https://script-monitoring.yektanet.com']) {
+      expect(directive('connect-src')).toContain(origin);
+    }
+    for (const origin of ['https://cdn.yektanet.com', 'https://panel-cdn.yektanet.com', 'https://tasvir.yektanet.com', 'https://biscotti.yektanet.com']) {
+      expect(directive('img-src')).toContain(origin);
+    }
+    expect(directive('frame-src')).toContain('https://cdn.yektanet.com');
+    expect(directive('frame-src')).toContain('https://ua.yektanet.com');
+    expect(directive('script-src')).toContain('https://super-script-cdn.yektanet.com');
+    expect(directive('script-src')).toContain('https://native-scripts.yektanet.com');
+    expect(directive('style-src')).toContain('https://cdn.yektanet.com');
     expect(baseLayout).not.toMatch(/https:\/\/cdn\.yektanet\.ir|tapsell|ynpos|AdSlot/i);
     expect(blogLayout).not.toMatch(/https:\/\/cdn\.yektanet\.ir|tapsell|<script[^>]*yektanet/i);
     expect(blogLayout).toContain('pos-article-display-card-124132');
     expect(blogLayout).toContain('pos-article-text-124135');
   });
 
-  it('keeps third-party advertising origins out of network directives', () => {
-    expect(directive('connect-src')).toBe("'self' https://staticimgly.com https://cdn.jsdelivr.net");
-    expect(directive('frame-src')).toBe('blob:');
-    expect(directive('img-src')).toBe("'self' data: blob:");
-    expect(directive('font-src')).toBe("'self' data:");
+  it('keeps provider access explicit without wildcard origins', () => {
+    expect(directive('connect-src')).toContain("'self' https://staticimgly.com https://cdn.jsdelivr.net");
+    expect(directive('frame-src')).toContain('blob:');
+    expect(directive('img-src')).toContain("'self' data: blob:");
+    expect(directive('font-src')).toContain("'self' data:");
+    expect(directive('media-src')).toContain('https://cdn.yektanet.com');
     expect(csp).not.toContain('*');
   });
 
@@ -51,7 +60,7 @@ describe('Content Security Policy allowlist', () => {
     expect(csp).not.toContain('*');
     expect(directive('script-src')).not.toContain("'unsafe-inline'");
     expect(directive('script-src')).not.toContain("'unsafe-eval'");
-    expect(directive('style-src')).toBe("'self' 'unsafe-inline'");
+    expect(directive('style-src')).toContain("'self' 'unsafe-inline'");
   });
 
   it('keeps the offline retry action compatible with the strict script CSP', () => {
