@@ -15,7 +15,7 @@ function isYektanetHost(value: string): boolean {
 
 for (const route of [
   { path: '/', slot: '#ynpos-21471' },
-  { path: '/tools/json-formatter/', slot: '#ynpos-21470' },
+  { path: '/tools/json-formatter/', slot: '#ynpos-21471' },
 ]) {
   test(`production ${route.path} loads Yektanet bootstrap without Yektanet-host CSP violations`, async ({ page }) => {
     const providerResponses: number[] = [];
