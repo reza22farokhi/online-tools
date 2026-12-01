@@ -15,7 +15,7 @@ function isYektanetHost(value: string): boolean {
 
 for (const route of [
   { path: '/', slot: '#ynpos-21471' },
-  { path: '/tools/json-formatter/', slot: '#ynpos-21470' },
+  { path: '/tools/json-formatter/', slot: '#ynpos-21471' },
 ]) {
   test(`production ${route.path} loads Yektanet bootstrap without Yektanet-host CSP violations`, async ({ page }) => {
     const providerResponses: number[] = [];
@@ -29,7 +29,7 @@ for (const route of [
       const value = message.text();
       // Match the blocked destination, not the full policy text (which lists allowed Yektanet hosts).
       if (message.type() !== 'error' || !/content security policy|refused to (load|connect|frame)/i.test(value)) return;
-      const blockedUrl = value.match(/'(https?:\/\/[^']+)'/)?.[1];
+      const blockedUrl = value.match(/'(https?:\\/\\/[^']+)'/)?.[1];
       if (!blockedUrl) return;
       if (isYektanetHost(blockedUrl)) yektanetCspViolations.push(value);
       else {
@@ -41,7 +41,7 @@ for (const route of [
     const response = await page.goto(`${SITE}${route.path}`, { waitUntil: 'domcontentloaded' });
     expect(response?.status(), `${route.path} must be available in production`).toBe(200);
     await expect(page.locator(route.slot)).toBeAttached();
-    await expect(page.locator('#yektanet-provider-script')).toHaveAttribute('src', /^https:\/\/cdn\.yektanet\.ir\/superscript-v2\/Cg1anVr4\/native-49280\/yn_pub\.js/);
+    await expect(page.locator('#yektanet-provider-script')).toHaveAttribute('src', /^https:\\/\\/cdn\\.yektanet\\.ir\\/superscript-v2\\/Cg1anVr4\\/native-49280\\/yn_pub\\.js/);
 
     await expect.poll(() => providerResponses.length, {
       message: 'The real production browser must receive the Yektanet bootstrap response',
