@@ -1,0 +1,105 @@
+---
+---
+<div class="cron-tool" data-cron-tool>
+  <div class="cron-presets">
+    <label for="cron-preset"><strong data-lang-fa="الگوهای آماده" data-lang-en="Quick presets">الگوهای آماده</strong></label>
+    <select id="cron-preset" class="select">
+      <option value="custom" data-lang-fa="سفارشی" data-lang-en="Custom">سفارشی</option>
+      <option value="* * * * *" data-lang-fa="هر دقیقه" data-lang-en="Every minute">هر دقیقه</option>
+      <option value="*/5 * * * *" data-lang-fa="هر ۵ دقیقه" data-lang-en="Every 5 minutes">هر ۵ دقیقه</option>
+      <option value="0 * * * *" data-lang-fa="ابتدای هر ساعت" data-lang-en="At the start of every hour">ابتدای هر ساعت</option>
+      <option value="0 9 * * *" data-lang-fa="هر روز ساعت ۹ صبح" data-lang-en="Every day at 9:00 AM">هر روز ساعت ۹ صبح</option>
+      <option value="0 9 * * 1-5" data-lang-fa="روزهای کاری ساعت ۹ صبح" data-lang-en="Weekdays at 9:00 AM">روزهای کاری ساعت ۹ صبح</option>
+      <option value="0 0 1 * *" data-lang-fa="اول هر ماه" data-lang-en="At midnight on the first day of each month">اول هر ماه</option>
+      <option value="0 0 * * 0" data-lang-fa="هر یکشنبه نیمه‌شب" data-lang-en="Every Sunday at midnight">هر یکشنبه نیمه‌شب</option>
+    </select>
+  </div>
+  <div class="cron-fields">
+    <label><span data-lang-fa="دقیقه (۰–۵۹)" data-lang-en="Minute (0–59)">دقیقه (۰–۵۹)</span><input class="input" id="cron-minute" value="*/5" maxlength="64" dir="ltr" spellcheck="false"></label>
+    <label><span data-lang-fa="ساعت (۰–۲۳)" data-lang-en="Hour (0–23)">ساعت (۰–۲۳)</span><input class="input" id="cron-hour" value="*" maxlength="64" dir="ltr" spellcheck="false"></label>
+    <label><span data-lang-fa="روز ماه (۱–۳۱)" data-lang-en="Day of month (1–31)">روز ماه (۱–۳۱)</span><input class="input" id="cron-dom" value="*" maxlength="64" dir="ltr" spellcheck="false"></label>
+    <label><span data-lang-fa="ماه (۱–۱۲)" data-lang-en="Month (1–12)">ماه (۱–۱۲)</span><input class="input" id="cron-month" value="*" maxlength="64" dir="ltr" spellcheck="false"></label>
+    <label><span data-lang-fa="روز هفته (۰–۷)" data-lang-en="Day of week (0–7)">روز هفته (۰–۷)</span><input class="input" id="cron-dow" value="*" maxlength="64" dir="ltr" spellcheck="false"></label>
+  </div>
+  <div class="cron-expression">
+    <div><strong data-lang-fa="عبارت Cron" data-lang-en="Cron expression">عبارت Cron</strong><span class="cron-format-hint" data-lang-fa="دقیقه ساعت روز ماه روز هفته" data-lang-en="minute hour day month weekday">دقیقه ساعت روز ماه روز هفته</span></div>
+    <code id="cron-expression" dir="ltr">*/5 * * * *</code>
+    <button class="btn" type="button" id="cron-copy" data-lang-fa="کپی عبارت" data-lang-en="Copy expression">کپی عبارت</button>
+  </div>
+  <p id="cron-error" class="cron-error" role="alert" hidden></p>
+  <section class="cron-next" aria-live="polite">
+    <strong data-lang-fa="۵ زمان اجرای بعدی" data-lang-en="Next 5 scheduled runs">۵ زمان اجرای بعدی</strong>
+    <ol id="cron-runs" dir="auto"><li>—</li></ol>
+    <p class="cron-timezone" id="cron-timezone"></p>
+  </section>
+  <p class="cron-note" data-lang-fa="این ابزار از قالب استاندارد پنج‌فیلدی Cron استفاده می‌کند. زمان‌ها بر اساس منطقه زمانی محلی مرورگر نمایش داده می‌شوند؛ پشتیبانی اختصاصی برخی سامانه‌ها مانند Quartz تضمین نمی‌شود." data-lang-en="Uses standard five-field cron syntax. Times are displayed in your browser's local time zone. System-specific extensions such as Quartz are not supported.">این ابزار از قالب استاندارد پنج‌فیلدی Cron استفاده می‌کند. زمان‌ها بر اساس منطقه زمانی محلی مرورگر نمایش داده می‌شوند؛ پشتیبانی اختصاصی برخی سامانه‌ها مانند Quartz تضمین نمی‌شود.</p>
+</div>
+<script>
+  import { buildCron, type CronParts } from './logic';
+  import { copyText, toast } from '../../../lib/ui';
+  const $ = (id: string) => document.getElementById(id);
+  const fields = {
+    minute: $('cron-minute') as HTMLInputElement,
+    hour: $('cron-hour') as HTMLInputElement,
+    dayOfMonth: $('cron-dom') as HTMLInputElement,
+    month: $('cron-month') as HTMLInputElement,
+    dayOfWeek: $('cron-dow') as HTMLInputElement
+  };
+  const expression = $('cron-expression')!;
+  const error = $('cron-error')!;
+  const runs = $('cron-runs')!;
+  const copy = $('cron-copy') as HTMLButtonElement;
+  const preset = $('cron-preset') as HTMLSelectElement;
+  const isEnglish = () => document.documentElement.lang === 'en';
+  const values = () => Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value.trim()])) as CronParts;
+  function render() {
+    const parts = values();
+    const text = [parts.minute, parts.hour, parts.dayOfMonth, parts.month, parts.dayOfWeek].join(' ');
+    expression.textContent = text;
+    const result = buildCron(parts);
+    error.hidden = result.ok;
+    error.textContent = result.ok ? '' : result.error;
+    copy.disabled = !result.ok;
+    runs.replaceChildren();
+    if (result.ok && result.nextRuns.length) {
+      for (const iso of result.nextRuns) {
+        const item = document.createElement('li');
+        item.textContent = new Intl.DateTimeFormat(isEnglish() ? 'en' : 'fa-IR', { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(iso));
+        runs.append(item);
+      }
+    } else {
+      const item = document.createElement('li');
+      item.textContent = result.ok ? (isEnglish() ? 'No matching run found within the search horizon.' : 'در بازه بررسی‌شده زمان اجرایی پیدا نشد.') : '—';
+      runs.append(item);
+    }
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    $('cron-timezone')!.textContent = (isEnglish() ? 'Browser time zone: ' : 'منطقه زمانی مرورگر: ') + zone;
+  }
+  for (const input of Object.values(fields)) input.addEventListener('input', () => { preset.value = 'custom'; render(); });
+  preset.addEventListener('change', () => {
+    if (preset.value === 'custom') return;
+    const parts = preset.value.split(' ');
+    [fields.minute, fields.hour, fields.dayOfMonth, fields.month, fields.dayOfWeek].forEach((input, i) => input.value = parts[i] ?? '*');
+    render();
+  });
+  copy.addEventListener('click', async () => {
+    const ok = await copyText(expression.textContent ?? '');
+    toast(ok ? (isEnglish() ? 'Cron expression copied.' : 'عبارت Cron کپی شد.') : (isEnglish() ? 'Copy failed.' : 'کپی انجام نشد.'), ok ? 'success' : 'error');
+  });
+  document.addEventListener('app:languagechange', render);
+  render();
+</script>
+<style>
+  .cron-tool{display:flex;flex-direction:column;gap:var(--space-4)}
+  .cron-presets{display:flex;flex-direction:column;gap:var(--space-2);max-width:34rem}
+  .cron-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:var(--space-3)}
+  .cron-fields label{display:flex;flex-direction:column;gap:var(--space-1);font-size:.9rem}
+  .cron-fields input{direction:ltr;text-align:left;font-family:var(--font-mono)}
+  .cron-expression{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+  .cron-expression>div{display:flex;flex-direction:column;gap:2px;min-width:9rem}
+  .cron-expression code{font-size:1.15rem;font-weight:700;letter-spacing:.04em;direction:ltr}
+  .cron-format-hint,.cron-note,.cron-timezone{font-size:.8rem;color:var(--color-text-muted)}
+  .cron-error{color:var(--color-danger);margin:0}
+  .cron-next ol{padding-inline-start:1.5rem;line-height:2}
+  .cron-note,.cron-timezone{margin:0}
+</style>
