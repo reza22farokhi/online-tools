@@ -41,7 +41,8 @@ describe('default advertising integration', () => {
   });
 
   it('places tool-page ads after the tool UI and before privacy/SEO sections', () => {
-    expect(toolLayout.indexOf('class=\"tool-body card\"')).toBeLessThan(toolLayout.indexOf('ynpos-21470'));
-    expect(toolLayout.indexOf('ynpos-21470')).toBeLessThan(toolLayout.indexOf('class=\"tool-privacy card\"'));
+    expect(toolLayout.indexOf('class=\"tool-body card\"')).toBeLessThan(toolLayout.indexOf('ynpos-21471'));
+    expect(toolLayout.indexOf('ynpos-21471')).toBeLessThan(toolLayout.indexOf('class=\"tool-privacy card\"'));
+    expect(toolLayout).not.toContain('ynpos-21470');
   });
 });
