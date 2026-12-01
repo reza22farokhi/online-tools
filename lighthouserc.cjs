@@ -40,10 +40,10 @@ for (const slug of englishAuditRoutes) {
 }
 
 const urls = [
-  `${origin}/?lang=fa`,
-  ...toolRoutes.map(slug => `${origin}/tools/${slug}/?lang=fa`),
-  `${origin}/?lang=en`,
-  ...englishAuditRoutes.map(slug => `${origin}/tools/${slug}/?lang=en`)
+  `${origin}/?lang=fa&lhci=1`,
+  ...toolRoutes.map(slug => `${origin}/tools/${slug}/?lang=fa&lhci=1`),
+  `${origin}/?lang=en&lhci=1`,
+  ...englishAuditRoutes.map(slug => `${origin}/tools/${slug}/?lang=en&lhci=1`)
 ];
 
 module.exports = {

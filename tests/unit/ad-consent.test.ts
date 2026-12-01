@@ -16,6 +16,9 @@ describe('default advertising integration', () => {
     expect(baseLayout).not.toContain('id="ad-consent-reject"');
     expect(footer).not.toContain('id="ad-preferences-open"');
     expect(providerLoader).toContain('loadProvider();');
+    expect(providerLoader).toContain("window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'");
+    expect(providerLoader).toContain('lhci=1');
+    expect(providerLoader).toContain('if (isLocalLighthouse) return;');
     expect(providerLoader).not.toContain('pot.ad-consent');
     expect(providerLoader).not.toContain('consent.choice');
     expect(providerLoader).toContain('script.async = true');
