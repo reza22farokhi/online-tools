@@ -14,7 +14,7 @@ function directive(name: string): string {
 }
 
 describe('Content Security Policy allowlist', () => {
-  it('allows the consent-gated Yektanet bootstrap only as a script origin', () => {
+  it('allows the default Yektanet bootstrap only as a script origin', () => {
     expect(directive('script-src')).toBe(
       "'self' https://cdn.jsdelivr.net https://cdn.yektanet.ir 'wasm-unsafe-eval' 'sha256-feMt1N4YpWxmeS0EtHyuyChvwWkgbfB5LJvGAma7jzo=' 'sha256-PaqSNyGFkkCfhNK7zr4Zdw/6ul3MbCJFJwnC2lSES7A='"
     );
