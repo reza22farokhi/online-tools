@@ -31,17 +31,24 @@ describe('default advertising integration', () => {
   it('keeps article ads outside the text flow and before related FAQ content', () => {
     const headlineAd = blogLayout.indexOf('pos-article-display-card-124132');
     const articleBody = blogLayout.indexOf('class=\"post-content card\"');
+    const inlineNativeAd = blogLayout.indexOf('pos-article-text-card-124153');
     const inlineAd = blogLayout.indexOf('pos-article-text-124135');
     const faq = blogLayout.indexOf('<BlogFAQ');
     expect(headlineAd).toBeGreaterThan(-1);
     expect(headlineAd).toBeLessThan(articleBody);
-    expect(articleBody).toBeLessThan(inlineAd);
+    expect(articleBody).toBeLessThan(inlineNativeAd);
+    expect(inlineNativeAd).toBeLessThan(inlineAd);
     expect(inlineAd).toBeLessThan(faq);
     expect(blogLayout).toContain('yektanet-slot--article-text { min-height: 120px');
   });
 
   it('places tool-page ads after the tool UI and before privacy/SEO sections', () => {
-    expect(toolLayout.indexOf('class=\"tool-body card\"')).toBeLessThan(toolLayout.indexOf('ynpos-21470'));
-    expect(toolLayout.indexOf('ynpos-21470')).toBeLessThan(toolLayout.indexOf('class=\"tool-privacy card\"'));
+    expect(toolLayout.indexOf('class=\"tool-body card\"')).toBeLessThan(toolLayout.indexOf('ynpos-21471'));
+    expect(toolLayout.indexOf('ynpos-21471')).toBeLessThan(toolLayout.indexOf('class=\"tool-privacy card\"'));
+    expect(toolLayout).not.toContain('ynpos-21470');
+    expect(toolLayout).toContain('class=\"yn-bnr yektanet-slot yektanet-slot--tool\"');
+    expect(blogLayout).toContain('pos-article-display-card-124132');
+    expect(blogLayout).toContain('pos-article-text-card-124153');
+    expect(blogLayout).toContain('pos-article-text-124135');
   });
 });

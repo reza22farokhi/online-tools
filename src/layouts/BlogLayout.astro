@@ -114,6 +114,8 @@ const jsonLdList: object[] = [articleLd, breadcrumbLd];
       <p class="article-translation-note" data-lang-only="en" hidden>The full article text is currently available in Persian only. The article title and listing are translated into English.</p>
     )}
 
+    <div id="pos-article-text-card-124153" class="yektanet-slot yektanet-slot--article-inline-text" aria-label="Advertisement" data-lang-fa="تبلیغ" data-lang-en="Advertisement"></div>
+
     <div id="pos-article-text-124135" class="yektanet-slot yektanet-slot--article-text" aria-label="Advertisement" data-lang-fa="تبلیغ" data-lang-en="Advertisement"></div>
 
     {(faqs.length > 0 || (translation?.faqs.length ?? 0) > 0) && <BlogFAQ faqs={faqs} faqsEn={translation?.faqs} />}
@@ -127,6 +129,7 @@ const jsonLdList: object[] = [articleLd, breadcrumbLd];
 
 <style>
   .yektanet-slot--article-card { min-height: 120px; margin: 1.5rem 0; }
+  .yektanet-slot--article-inline-text { min-height: 120px; margin: 1.5rem 0; }
   .yektanet-slot--article-text { min-height: 120px; margin: 1.5rem 0; }
 
   .article-translation-note { max-width: 800px; margin: 1rem auto; padding: 1rem; border-inline-start: 3px solid var(--color-primary); background: var(--color-surface-2); color: var(--color-text-muted); border-radius: var(--radius-sm); }
