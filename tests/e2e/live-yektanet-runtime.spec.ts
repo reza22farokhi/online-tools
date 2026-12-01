@@ -41,7 +41,7 @@ for (const route of [
     const response = await page.goto(`${SITE}${route.path}`, { waitUntil: 'domcontentloaded' });
     expect(response?.status(), `${route.path} must be available in production`).toBe(200);
     await expect(page.locator(route.slot)).toBeAttached();
-    await expect(page.locator('#yektanet-provider-script')).toHaveAttribute('src', /^https:\/\/cdn\\.yektanet\\.ir\/superscript-v2\/Cg1anVr4\/native-49280\/yn_pub\\.js/);
+    await expect(page.locator('#yektanet-provider-script')).toHaveAttribute('src', /^https:\/\/cdn\.yektanet\.ir\/superscript-v2\/Cg1anVr4\/native-49280\/yn_pub\.js/);
 
     await expect.poll(() => providerResponses.length, {
       message: 'The real production browser must receive the Yektanet bootstrap response',
