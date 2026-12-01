@@ -8,7 +8,7 @@ const KEYWORDS = new Set((
   'with recursive begin commit rollback explain analyze over partition rows range ' +
   'current row preceding following unbounded cast coalesce count sum avg min max'
 ).split(/\s+/));
-const MAJOR = new Set(['SELECT','FROM','WHERE','GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','FETCH','INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','RETURNING','UNION','INTERSECT','EXCEPT','WITH','CREATE','ALTER','DROP']);
+const MAJOR = new Set(['SELECT','FROM','WHERE','GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','FETCH','INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','RETURNING','UNION','INTERSECT','EXCEPT','WITH','CREATE','ON','ALTER','DROP']);
 const JOIN_WORDS = new Set(['JOIN','INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL JOIN','CROSS JOIN','LEFT OUTER JOIN','RIGHT OUTER JOIN','FULL OUTER JOIN']);
 
 type Token = { value: string; kind: 'word'|'quoted'|'string'|'comment'|'symbol'|'number' };
@@ -120,10 +120,10 @@ export function formatSql(input: string, indentSize: 2 | 4 = 2): { ok: boolean; 
       }
       if (value === ';') { line = line.replace(/\s+$/, '') + ';'; flush(); previous = ';'; continue; }
       if (value === '(') {
-        append('(', previous !== ''); depth++; previous = '('; continue;
+        append('(', ['IN','VALUES','EXISTS','FROM'].includes(previous.toUpperCase())); depth++; previous = '('; continue;
       }
       if (value === ')') {
-        flush(); depth = Math.max(0, depth - 1);
+        depth = Math.max(0, depth - 1);
         append(')', false); previous = ')'; continue;
       }
       if (value === '.') { append('.', false); previous = '.'; continue; }
