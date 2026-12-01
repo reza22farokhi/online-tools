@@ -1,0 +1,52 @@
+---
+---
+<div class="sqlf-tool">
+  <label for="sqlf-input"><strong data-lang-fa="کوئری SQL" data-lang-en="SQL query">کوئری SQL</strong></label>
+  <textarea id="sqlf-input" class="textarea sqlf-area" rows="12" dir="ltr" spellcheck="false" maxlength="100000" placeholder="SELECT id, name FROM users WHERE active = 1 ORDER BY name;"></textarea>
+  <div class="sqlf-controls">
+    <label for="sqlf-indent"><span data-lang-fa="تورفتگی" data-lang-en="Indent">تورفتگی</span>
+      <select id="sqlf-indent" class="select"><option value="2">2</option><option value="4">4</option></select>
+    </label>
+    <button type="button" class="btn btn-primary" id="sqlf-format" data-lang-fa="قالب‌بندی SQL" data-lang-en="Format SQL">قالب‌بندی SQL</button>
+    <button type="button" class="btn" id="sqlf-sample" data-lang-fa="نمونه" data-lang-en="Sample">نمونه</button>
+    <button type="button" class="btn" id="sqlf-clear" data-lang-fa="پاک کردن" data-lang-en="Clear">پاک کردن</button>
+    <button type="button" class="btn" id="sqlf-copy" disabled data-lang-fa="کپی خروجی" data-lang-en="Copy output">کپی خروجی</button>
+  </div>
+  <p id="sqlf-error" class="sqlf-error" role="alert" hidden></p>
+  <label for="sqlf-output"><strong data-lang-fa="خروجی قالب‌بندی‌شده" data-lang-en="Formatted output">خروجی قالب‌بندی‌شده</strong></label>
+  <textarea id="sqlf-output" class="textarea sqlf-area" rows="12" dir="ltr" readonly spellcheck="false"></textarea>
+  <p class="sqlf-note" data-lang-fa="پردازش محلی است. ابزار قالب‌بندی ساختاری انجام می‌دهد و جایگزین اعتبارسنج یا اجرای SQL نیست." data-lang-en="Processing is local. This is a structural formatter, not a SQL validator or execution engine.">پردازش محلی است. ابزار قالب‌بندی ساختاری انجام می‌دهد و جایگزین اعتبارسنج یا اجرای SQL نیست.</p>
+</div>
+<script>
+  import { formatSql } from './logic';
+  import { copyText, toast } from '../../../lib/ui';
+  const input = document.getElementById('sqlf-input') as HTMLTextAreaElement;
+  const output = document.getElementById('sqlf-output') as HTMLTextAreaElement;
+  const error = document.getElementById('sqlf-error') as HTMLParagraphElement;
+  const indent = document.getElementById('sqlf-indent') as HTMLSelectElement;
+  const copy = document.getElementById('sqlf-copy') as HTMLButtonElement;
+  const sample = "SELECT u.id, u.name, COUNT(o.id) AS order_count FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE u.active = 1 AND u.created_at >= '2025-01-01' GROUP BY u.id, u.name ORDER BY order_count DESC;";
+  function run() {
+    const result = formatSql(input.value, Number(indent.value) as 2 | 4);
+    error.hidden = result.ok;
+    error.textContent = result.error ?? '';
+    output.value = result.output;
+    copy.disabled = !result.ok || !result.output;
+  }
+  document.getElementById('sqlf-format')?.addEventListener('click', run);
+  document.getElementById('sqlf-sample')?.addEventListener('click', () => { input.value = sample; run(); });
+  document.getElementById('sqlf-clear')?.addEventListener('click', () => { input.value = ''; output.value = ''; error.hidden = true; copy.disabled = true; input.focus(); });
+  copy.addEventListener('click', async () => {
+    try { await copyText(output.value); toast(document.documentElement.lang === 'en' ? 'Copied' : 'کپی شد'); }
+    catch { error.hidden = false; error.textContent = document.documentElement.lang === 'en' ? 'Copy failed' : 'کپی انجام نشد'; }
+  });
+  input.value = sample; run();
+</script>
+<style>
+  .sqlf-tool{display:flex;flex-direction:column;gap:var(--space-3)}
+  .sqlf-area{font-family:var(--font-mono);font-size:.86rem;direction:ltr;text-align:left;overflow-wrap:normal;white-space:pre;tab-size:2}
+  .sqlf-controls{display:flex;align-items:end;flex-wrap:wrap;gap:var(--space-2)}
+  .sqlf-controls label{display:flex;align-items:center;gap:var(--space-2)}
+  .sqlf-error{color:var(--color-danger);margin:0}
+  .sqlf-note{font-size:.82rem;color:var(--color-text-muted);margin:0}
+</style>
