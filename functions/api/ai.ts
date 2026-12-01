@@ -1,0 +1,143 @@
+type ChatMessage = {
+  role: 'user' | 'assistant';
+  content: string;
+};
+
+type PagesContext = {
+  request: Request;
+  env: {
+    TOKENROUTER_API_KEY?: string;
+  };
+};
+
+const API_URL = 'https://api.tokenrouter.com/v1/chat/completions';
+const MODEL = 'deepseek/deepseek-v4.1-flash-1017-free';
+const ALLOWED_ORIGINS = new Set([
+  'https://abzar-tools.ir',
+  'https://www.abzar-tools.ir'
+]);
+const MAX_BODY_BYTES = 24_000;
+const MAX_MESSAGES = 10;
+const MAX_MESSAGE_CHARS = 6_000;
+const MAX_TOTAL_CHARS = 16_000;
+
+function json(data: unknown, status = 200, extraHeaders: HeadersInit = {}): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store, max-age=0',
+      'X-Content-Type-Options': 'nosniff',
+      ...extraHeaders
+    }
+  });
+}
+
+function isChatMessage(value: unknown): value is ChatMessage {
+  if (!value || typeof value !== 'object') return false;
+  const message = value as Record<string, unknown>;
+  return (
+    (message.role === 'user' || message.role === 'assistant') &&
+    typeof message.content === 'string' &&
+    message.content.trim().length > 0 &&
+    message.content.length <= MAX_MESSAGE_CHARS
+  );
+}
+
+export async function onRequestPost(context: PagesContext): Promise<Response> {
+  const { request, env } = context;
+
+  const origin = request.headers.get('Origin');
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+    return json({ error: 'درخواست از مبدأ مجاز ارسال نشده است.' }, 403);
+  }
+
+  if (!request.headers.get('Content-Type')?.toLowerCase().includes('application/json')) {
+    return json({ error: 'فرمت درخواست باید JSON باشد.' }, 415);
+  }
+
+  const declaredLength = Number(request.headers.get('Content-Length') || 0);
+  if (declaredLength > MAX_BODY_BYTES) {
+    return json({ error: 'حجم درخواست بیش از حد مجاز است.' }, 413);
+  }
+
+  if (!env.TOKENROUTER_API_KEY) {
+    return json({ error: 'سرویس هوش مصنوعی موقتاً پیکربندی نشده است.' }, 503);
+  }
+
+  let payload: unknown;
+  try {
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return json({ error: 'حجم درخواست بیش از حد مجاز است.' }, 413);
+    }
+    payload = JSON.parse(rawBody);
+  } catch {
+    return json({ error: 'بدنه درخواست معتبر نیست.' }, 400);
+  }
+
+  if (!payload || typeof payload !== 'object' || !Array.isArray((payload as { messages?: unknown }).messages)) {
+    return json({ error: 'فهرست پیام‌ها معتبر نیست.' }, 400);
+  }
+
+  const messages = (payload as { messages: unknown[] }).messages;
+  if (
+    messages.length < 1 ||
+    messages.length > MAX_MESSAGES ||
+    !messages.every(isChatMessage) ||
+    messages[messages.length - 1]?.role !== 'user'
+  ) {
+    return json({ error: 'ساختار یا تعداد پیام‌ها معتبر نیست.' }, 400);
+  }
+
+  const totalChars = messages.reduce((total, message) => total + (message as ChatMessage).content.length, 0);
+  if (totalChars > MAX_TOTAL_CHARS) {
+    return json({ error: 'طول مجموع پیام‌ها بیش از حد مجاز است.' }, 413);
+  }
+
+  try {
+    const upstream = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.TOKENROUTER_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          {
+            role: 'system',
+            content: 'You are the Abzar Tools assistant. Answer accurately and concisely. Support Persian and English, reply in the language used by the user, and never claim to have performed actions you have not performed.'
+          },
+          ...messages
+        ],
+        max_tokens: 700,
+        temperature: 0.4,
+        stream: false
+      }),
+      signal: AbortSignal.timeout(25_000)
+    });
+
+    if (!upstream.ok) {
+      const status = upstream.status === 429 ? 503 : 502;
+      return json(
+        { error: upstream.status === 429 ? 'ظرفیت رایگان سرویس موقتاً تکمیل شده است؛ کمی بعد دوباره تلاش کنید.' : 'ارتباط با سرویس هوش مصنوعی برقرار نشد.' },
+        status,
+        upstream.status === 429 ? { 'Retry-After': '30' } : {}
+      );
+    }
+
+    const result = await upstream.json() as {
+      choices?: Array<{ message?: { content?: unknown } }>;
+    };
+    const answer = result.choices?.[0]?.message?.content;
+
+    if (typeof answer !== 'string' || !answer.trim()) {
+      return json({ error: 'پاسخ معتبری از سرویس هوش مصنوعی دریافت نشد.' }, 502);
+    }
+
+    return json({ answer: answer.trim(), model: MODEL });
+  } catch {
+    return json({ error: 'زمان پاسخ‌گویی سرویس به پایان رسید یا ارتباط قطع شد.' }, 504);
+  }
+}
