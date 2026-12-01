@@ -49,6 +49,7 @@ import CsvAnalyzerTool from './file/csv-analyzer/Tool.astro';
 import TextDiffTool from './text/text-diff/Tool.astro';
 import PersianTextRefinerTool from './text/persian-text-refiner/Tool.astro';
 import VideoConverterTool from './video/video-converter/Tool.astro';
+import SqlFormatterTool from './code/sql-formatter/Tool.astro';
 export const toolComponents: Record<string, AstroComponentFactory> = {
   'word-counter': WordCounterTool, 'case-converter': CaseConverterTool,
   'remove-extra-spaces': RemoveExtraSpacesTool, 'line-sorter': LineSorterTool,
@@ -72,6 +73,6 @@ export const toolComponents: Record<string, AstroComponentFactory> = {
   'date-calculator': DateCalculatorTool, 'date-info': DateInfoTool,
   'csv-json-converter': CsvJsonTool, 'csv-analyzer': CsvAnalyzerTool, 'text-diff': TextDiffTool,
   'persian-text-refiner': PersianTextRefinerTool,
-  'video-converter': VideoConverterTool
+  'video-converter': VideoConverterTool, 'sql-formatter': SqlFormatterTool
 };
 export function getToolComponent(slug: string): AstroComponentFactory | null { return toolComponents[slug] ?? null; }

@@ -51,6 +51,7 @@ import { faqs as date_converter } from './faqs/date-converter';
 import { faqs as text_diff } from './faqs/text-diff';
 import { faqs as persian_text_refiner } from './faqs/persian-text-refiner';
 import { faqs as video_converter } from './faqs/video-converter';
+import { faqs as sql_formatter } from './faqs/sql-formatter';
 
 export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'word-counter': word_counter,
@@ -103,6 +104,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'text-diff': text_diff,
   'persian-text-refiner': persian_text_refiner,
   'video-converter': video_converter,
+  'sql-formatter': sql_formatter,
 };
 
 export function getFaqsFor(slug: string): ToolFaqItem[] {
