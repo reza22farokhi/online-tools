@@ -4,14 +4,13 @@ import { onRequestPost } from '../../functions/api/ai';
 const ORIGIN = 'https://abzar-tools.ir';
 
 function makeRequest(body: unknown, origin = ORIGIN): Request {
-  return new Request('https://abzar-tools.ir/api/ai', {
-    method: 'POST',
-    headers: {
+  return {
+    headers: new Headers({
       Origin: origin,
       'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(body)
-  });
+    }),
+    text: async () => JSON.stringify(body)
+  } as Request;
 }
 
 afterEach(() => {
