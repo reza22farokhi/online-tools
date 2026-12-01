@@ -23,7 +23,7 @@ describe('third-party integrations', () => {
     expect(matches).toEqual([]);
   });
 
-  it('allows the consent-gated Yektanet bootstrap only in script-src', () => {
+  it('allows the default Yektanet bootstrap only in script-src', () => {
     const headers = readFileSync('public/_headers', 'utf8');
     const policy = headers.match(/Content-Security-Policy:\s*([^\r\n]+)/)?.[1] ?? '';
     const directive = (name: string) => policy.match(new RegExp('(?:^|;)\\s*' + name + '\\s+([^;]+)'))?.[1]?.trim() ?? '';

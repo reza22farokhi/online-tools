@@ -30,12 +30,12 @@ describe('privacy disclosures', () => {
   it('visually distinguishes privacy links within explanatory text', () => {
     expect(toolLayout).toContain('.tool-privacy a { text-decoration: underline;');
   });
-  it('documents explicit Yektanet consent and stored preference', () => {
-    expect(privacy).toContain('پذیرش تبلیغات');
-    expect(privacy).toContain('پیش از انتخاب شما');
-    expect(privacy).toContain('pot.ad-consent');
-    expect(privacy).toContain('You can change your choice');
-    expect(privacy).toContain('no ad-provider request is made before your choice');
+  it('discloses default Yektanet loading and possible technical data processing', () => {
+    expect(privacy).toContain('به‌صورت پیش‌فرض');
+    expect(privacy).toContain('نیازی به انتخاب یا پذیرش جداگانه');
+    expect(privacy).toContain('loads by default with page views');
+    expect(privacy).toContain('does not require a separate on-site acceptance choice');
+    expect(privacy).toContain('تنظیمات مرورگر');
   });
 
   it('discloses local Cache Storage use and excludes tool inputs from the cache', () => {
