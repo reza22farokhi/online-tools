@@ -6,6 +6,11 @@
   var loaded = false;
   var attempts = 0;
   var MAX_ATTEMPTS = 2;
+  var isLocalLighthouse = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && /(?:\?|&)lhci=1(?:&|$)/.test(window.location.search);
+
+  // Keep synthetic local Lighthouse runs focused on first-party performance;
+  // real visitors and the production ad smoke test still load ads by default.
+  if (isLocalLighthouse) return;
 
   function loadProvider() {
     if (loaded || document.getElementById(SCRIPT_ID)) return;

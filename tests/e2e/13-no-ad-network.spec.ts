@@ -23,6 +23,18 @@ test('Yektanet bootstrap is requested by default without a consent interaction',
   expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
 });
 
+test('local Lighthouse flag skips third-party ad runtime while retaining the ad slot', async ({ page }) => {
+  const providerRequests: string[] = [];
+  page.on('request', request => {
+    if (request.url() === YEKTA_NET_BOOTSTRAP) providerRequests.push(request.url());
+  });
+
+  await page.goto('/?lang=fa&lhci=1');
+  await expect(page.locator('body')).toBeVisible();
+  await expect(page.locator('#ynpos-21471')).toHaveCount(1);
+  await expect.poll(() => providerRequests.length).toBe(0);
+});
+
 test('legacy rejected consent does not suppress default advertising bootstrap', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('pot.ad-consent', JSON.stringify({ version: 1, choice: 'rejected' }));
