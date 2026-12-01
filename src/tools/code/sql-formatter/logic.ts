@@ -7,7 +7,7 @@ const KEYWORDS = new Set((
   'primary key foreign references constraint unique check default nulls asc desc ' +
   'with recursive begin commit rollback explain analyze over partition rows range ' +
   'current row preceding following unbounded cast coalesce count sum avg min max'
-).split(/\s+/));
+).split(/\s+/).map(keyword => keyword.toUpperCase()));
 const MAJOR = new Set(['SELECT','FROM','WHERE','GROUP BY','ORDER BY','HAVING','LIMIT','OFFSET','FETCH','INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','RETURNING','UNION','INTERSECT','EXCEPT','WITH','CREATE','ON','ALTER','DROP']);
 const JOIN_WORDS = new Set(['JOIN','INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL JOIN','CROSS JOIN','LEFT OUTER JOIN','RIGHT OUTER JOIN','FULL OUTER JOIN']);
 
