@@ -60,7 +60,8 @@
     const selected = voice.value;
     voice.replaceChildren(new Option('صدای پیش‌فرض مرورگر', ''));
     voices.forEach((v, i) => voice.add(new Option(v.name + ' (' + v.lang + ')', String(i))));
-    voice.value = selected && voices[+selected] ? selected : String(voices.findIndex(v => /^fa(-|$)/i.test(v.lang)) || '');
+    const preferred = voices.findIndex(v => /^fa(-|$)/i.test(v.lang));
+    voice.value = selected && voices[+selected] ? selected : preferred >= 0 ? String(preferred) : '';
   }
   function next() {
     if (stopped) return;
