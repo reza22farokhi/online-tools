@@ -1,44 +1,45 @@
 ---
+const { isEnglish = false } = Astro.props;
 ---
-<div class="tts-tool" data-tts-root>
-  <label for="tts-input" class="tts-label">متن برای خواندن</label>
-  <textarea id="tts-input" class="textarea tts-input" maxlength="10000" placeholder="متن فارسی یا انگلیسی را اینجا وارد کنید..." aria-describedby="tts-help"></textarea>
+<div class="tts-tool" data-tts-root data-english={isEnglish ? 'true' : 'false'}>
+  <label for="tts-input" class="tts-label">{isEnglish ? "Text to read" : "متن برای خواندن"}</label>
+  <textarea id="tts-input" class="textarea tts-input" maxlength="10000" placeholder="{isEnglish ? "Enter Persian or English text here..." : "متن فارسی یا انگلیسی را اینجا وارد کنید..."}" aria-describedby="tts-help"></textarea>
   <div class="tts-meta">
-    <p id="tts-help">حداکثر ۱۰٬۰۰۰ نویسه. متن فقط در مرورگر پردازش می‌شود؛ برای پخش به قابلیت گفتار مرورگر نیاز است.</p>
-    <span id="tts-count" aria-live="polite">۰ / ۱۰٬۰۰۰</span>
+    <p id="tts-help">{isEnglish ? "Up to 10,000 characters. Text is processed in your browser; speech playback depends on browser support." : "حداکثر ۱۰٬۰۰۰ نویسه. متن فقط در مرورگر پردازش می‌شود؛ برای پخش به قابلیت گفتار مرورگر نیاز است."}</p>
+    <span id="tts-count" aria-live="polite">{isEnglish ? "0 / 10,000" : "۰ / ۱۰٬۰۰۰"}</span>
   </div>
 
   <div class="tts-settings">
     <div class="tts-field">
       <label for="tts-voice">صدا</label>
-      <select id="tts-voice" class="select tts-select"><option value="">صدای پیش‌فرض مرورگر</option></select>
+      <select id="tts-voice" class="select tts-select"><option value="">{isEnglish ? "Default browser voice" : "صدای پیش‌فرض مرورگر"}</option></select>
     </div>
     <div class="tts-field">
-      <label for="tts-rate">سرعت <output id="tts-rate-value">۱٫۰×</output></label>
+      <label for="tts-rate">{isEnglish ? "Rate" : "سرعت"} <output id="tts-rate-value">{isEnglish ? "1.0×" : "{isEnglish ? "1.0" : "۱٫۰"}×"}</output></label>
       <input id="tts-rate" type="range" min="0.5" max="2" step="0.1" value="1" />
     </div>
     <div class="tts-field">
-      <label for="tts-pitch">زیر و بمی <output id="tts-pitch-value">۱٫۰</output></label>
+      <label for="tts-pitch">{isEnglish ? "Pitch" : "زیر و بمی"} <output id="tts-pitch-value">{isEnglish ? "1.0" : "۱٫۰"}</output></label>
       <input id="tts-pitch" type="range" min="0.5" max="2" step="0.1" value="1" />
     </div>
   </div>
 
   <div class="tts-actions">
-    <button type="button" class="btn btn-primary" id="tts-play">▶ خواندن متن</button>
-    <button type="button" class="btn" id="tts-pause" disabled>Ⅱ مکث</button>
-    <button type="button" class="btn" id="tts-stop" disabled>■ توقف</button>
-    <button type="button" class="btn" id="tts-clear">پاک کردن</button>
+    <button type="button" class="btn btn-primary" id="tts-play">{isEnglish ? "▶ Read text" : "▶ خواندن متن"}</button>
+    <button type="button" class="btn" id="tts-pause" disabled>{isEnglish ? "Ⅱ Pause" : "Ⅱ مکث"}</button>
+    <button type="button" class="btn" id="tts-stop" disabled>{isEnglish ? "■ Stop" : "■ توقف"}</button>
+    <button type="button" class="btn" id="tts-clear">{isEnglish ? "Clear" : "پاک کردن"}</button>
   </div>
 
-  <div class="tts-status" role="status" aria-live="polite" id="tts-status">آمادهٔ خواندن</div>
+  <div class="tts-status" role="status" aria-live="polite" id="tts-status">{isEnglish ? "Ready to read" : "آمادهٔ خواندن"}</div>
   <div class="tts-progress" aria-hidden="true"><span id="tts-progress-bar"></span></div>
-  <p class="tts-note">صداها توسط سیستم‌عامل یا مرورگر ارائه می‌شوند؛ ممکن است بعضی دستگاه‌ها صدای فارسی نداشته باشند.</p>
+  <p class="tts-note">{isEnglish ? "Voices are provided by your operating system or browser; some devices may not have a Persian voice." : "صداها توسط سیستم‌عامل یا مرورگر ارائه می‌شوند؛ ممکن است بعضی دستگاه‌ها صدای فارسی نداشته باشند."}</p>
 </div>
 
 <script is:inline>
   const $ = (id) => document.getElementById(id);
   const input = $('tts-input');
-  const isEnglish = document.documentElement.lang === 'en';
+  const isEnglish = input.closest('[data-tts-root]')?.dataset.english === 'true';
   const textFor = (fa, en) => isEnglish ? en : fa;
   const numberFor = n => Number(n).toLocaleString(isEnglish ? 'en-US' : 'fa-IR');
   const labelText = (selector, fa, en) => {
