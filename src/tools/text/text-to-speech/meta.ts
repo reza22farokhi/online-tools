@@ -6,7 +6,7 @@ export const meta: ToolMeta = {
   name: { fa: 'تبدیل متن به گفتار', en: 'Text to Speech' },
   description: {
     fa: 'متن فارسی و انگلیسی را با صدای موجود در مرورگر به گفتار تبدیل کنید؛ انتخاب صدا، سرعت و زیر و بمی با پردازش محلی، بدون نصب برنامه یا بارگذاری فایل.',
-    en: 'Convert Persian and English text into speech using browser voices. Choose a voice, rate, and pitch locally, with no app installation or text upload required.'
+    en: 'Convert Persian and English text into speech using browser voices. Choose a voice, rate, and pitch locally, without installation or text upload.'
   },
   seoTitle: {
     fa: 'تبدیل متن به گفتار آنلاین رایگان | پخش صوت فارسی',
