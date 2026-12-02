@@ -25,8 +25,7 @@ describe('text-to-speech chunking', () => {
   });
 
   it('does not split a word when a whitespace boundary is available', () => {
-    const chunks = splitSpeechText('alpha beta gamma delta', 10);
-    expect(chunks).toEqual(['alpha beta', 'gamma', 'delta']);
+    expect(splitSpeechText('alpha beta gamma delta', 10)).toEqual(['alpha beta', 'gamma', 'delta']);
   });
 
   it('supports Persian and Unicode text', () => {
@@ -36,10 +35,17 @@ describe('text-to-speech chunking', () => {
     expect(chunks.every(chunk => chunk.length <= 15)).toBe(true);
   });
 
-  it('hard-splits very long unbroken strings without losing characters', () => {
+  it('hard-splits long unbroken strings without losing characters', () => {
     const input = '😀'.repeat(30);
     const chunks = splitSpeechText(input, 8);
     expect(chunks.join('')).toBe(input);
     expect(chunks.every(chunk => chunk.length <= 8)).toBe(true);
+  });
+
+  it('does not cut astral Unicode characters when the chunk limit is odd', () => {
+    const input = '😀'.repeat(5);
+    const chunks = splitSpeechText(input, 7);
+    expect(chunks.join('')).toBe(input);
+    expect(chunks.every(chunk => !/[\\uD800-\\uDBFF]$/.test(chunk))).toBe(true);
   });
 });
