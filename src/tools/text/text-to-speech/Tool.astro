@@ -1,0 +1,210 @@
+---
+---
+<div class="tts-tool" data-tts-root>
+  <label for="tts-input" class="tts-label">متن برای خواندن</label>
+  <textarea id="tts-input" class="textarea tts-input" maxlength="10000" placeholder="متن فارسی یا انگلیسی را اینجا وارد کنید..." aria-describedby="tts-help"></textarea>
+  <div class="tts-meta">
+    <p id="tts-help">حداکثر ۱۰٬۰۰۰ نویسه. متن فقط در مرورگر پردازش می‌شود؛ برای پخش به قابلیت گفتار مرورگر نیاز است.</p>
+    <span id="tts-count" aria-live="polite">۰ / ۱۰٬۰۰۰</span>
+  </div>
+
+  <div class="tts-settings">
+    <div class="tts-field">
+      <label for="tts-voice">صدا</label>
+      <select id="tts-voice" class="select tts-select"><option value="">صدای پیش‌فرض مرورگر</option></select>
+    </div>
+    <div class="tts-field">
+      <label for="tts-rate">سرعت <output id="tts-rate-value">۱٫۰×</output></label>
+      <input id="tts-rate" type="range" min="0.5" max="2" step="0.1" value="1" />
+    </div>
+    <div class="tts-field">
+      <label for="tts-pitch">زیر و بمی <output id="tts-pitch-value">۱٫۰</output></label>
+      <input id="tts-pitch" type="range" min="0.5" max="2" step="0.1" value="1" />
+    </div>
+  </div>
+
+  <div class="tts-actions">
+    <button type="button" class="btn btn-primary" id="tts-play">▶ خواندن متن</button>
+    <button type="button" class="btn" id="tts-pause" disabled>Ⅱ مکث</button>
+    <button type="button" class="btn" id="tts-stop" disabled>■ توقف</button>
+    <button type="button" class="btn" id="tts-clear">پاک کردن</button>
+  </div>
+
+  <div class="tts-status" role="status" aria-live="polite" id="tts-status">آمادهٔ خواندن</div>
+  <div class="tts-progress" aria-hidden="true"><span id="tts-progress-bar"></span></div>
+  <p class="tts-note">صداها توسط سیستم‌عامل یا مرورگر ارائه می‌شوند؛ ممکن است بعضی دستگاه‌ها صدای فارسی نداشته باشند.</p>
+</div>
+
+<script>
+  import { MAX_SPEECH_CHARACTERS, splitSpeechText } from './logic';
+
+  const root = document.querySelector('[data-tts-root]');
+  const input = document.getElementById('tts-input') as HTMLTextAreaElement | null;
+  const voiceSelect = document.getElementById('tts-voice') as HTMLSelectElement | null;
+  const rate = document.getElementById('tts-rate') as HTMLInputElement | null;
+  const pitch = document.getElementById('tts-pitch') as HTMLInputElement | null;
+  const playBtn = document.getElementById('tts-play') as HTMLButtonElement | null;
+  const pauseBtn = document.getElementById('tts-pause') as HTMLButtonElement | null;
+  const stopBtn = document.getElementById('tts-stop') as HTMLButtonElement | null;
+  const clearBtn = document.getElementById('tts-clear') as HTMLButtonElement | null;
+  const count = document.getElementById('tts-count');
+  const status = document.getElementById('tts-status');
+  const progress = document.getElementById('tts-progress-bar');
+  const rateValue = document.getElementById('tts-rate-value');
+  const pitchValue = document.getElementById('tts-pitch-value');
+
+  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  let voices: SpeechSynthesisVoice[] = [];
+  let chunks: string[] = [];
+  let current = 0;
+  let stopped = true;
+
+  const fa = (value: number) => value.toLocaleString('fa-IR');
+  const setStatus = (message: string) => { if (status) status.textContent = message; };
+  const setProgress = (value: number) => { if (progress) progress.style.width = Math.max(0, Math.min(100, value)) + '%'; };
+
+  function updateButtons() {
+    const active = !stopped;
+    if (playBtn) playBtn.disabled = !supported || !input || !input.value.trim() || active;
+    if (pauseBtn) {
+      pauseBtn.disabled = !active;
+      pauseBtn.textContent = window.speechSynthesis?.paused ? '▶ ادامه' : 'Ⅱ مکث';
+    }
+    if (stopBtn) stopBtn.disabled = !active;
+  }
+
+  function loadVoices() {
+    if (!supported || !voiceSelect) return;
+    voices = window.speechSynthesis.getVoices();
+    const previous = voiceSelect.value;
+    voiceSelect.replaceChildren(new Option('صدای پیش‌فرض مرورگر', ''));
+    voices.forEach((voice, index) => {
+      const option = new Option(voice.name + ' (' + voice.lang + ')', String(index));
+      voiceSelect?.add(option);
+    });
+    if (previous && voices[Number(previous)]) voiceSelect.value = previous;
+    else {
+      const preferred = voices.findIndex(v => /^fa(-|$)/i.test(v.lang));
+      if (preferred >= 0) voiceSelect.value = String(preferred);
+    }
+  }
+
+  function speakNext() {
+    if (stopped || current >= chunks.length) {
+      stopped = true;
+      current = chunks.length;
+      setProgress(100);
+      setStatus('خواندن متن تمام شد.');
+      updateButtons();
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(chunks[current]);
+    const selected = voiceSelect?.value;
+    if (selected !== undefined && selected !== '' && voices[Number(selected)]) utterance.voice = voices[Number(selected)];
+    utterance.rate = Number(rate?.value ?? 1);
+    utterance.pitch = Number(pitch?.value ?? 1);
+    utterance.onstart = () => {
+      setStatus('در حال خواندن بخش ' + fa(current + 1) + ' از ' + fa(chunks.length));
+      setProgress((current / chunks.length) * 100);
+      updateButtons();
+    };
+    utterance.onend = () => {
+      if (stopped) return;
+      current += 1;
+      setProgress((current / chunks.length) * 100);
+      speakNext();
+    };
+    utterance.onerror = (event) => {
+      if (stopped || event.error === 'canceled' || event.error === 'interrupted') return;
+      stopped = true;
+      setStatus('پخش با خطا متوقف شد: ' + event.error);
+      updateButtons();
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  input?.addEventListener('input', () => {
+    if (count) count.textContent = fa(input.value.length) + ' / ' + fa(MAX_SPEECH_CHARACTERS);
+    updateButtons();
+  });
+
+  playBtn?.addEventListener('click', () => {
+    if (!supported || !input) {
+      setStatus('قابلیت تبدیل متن به گفتار در این مرورگر پشتیبانی نمی‌شود.');
+      return;
+    }
+    const text = input.value.trim().slice(0, MAX_SPEECH_CHARACTERS);
+    if (!text) return;
+    window.speechSynthesis.cancel();
+    chunks = splitSpeechText(text);
+    current = 0;
+    stopped = false;
+    setProgress(0);
+    updateButtons();
+    speakNext();
+  });
+
+  pauseBtn?.addEventListener('click', () => {
+    if (!supported) return;
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    else window.speechSynthesis.pause();
+    updateButtons();
+    setStatus(window.speechSynthesis.paused ? 'پخش مکث شده است.' : 'پخش ادامه دارد.');
+  });
+
+  stopBtn?.addEventListener('click', () => {
+    if (supported) window.speechSynthesis.cancel();
+    stopped = true;
+    current = 0;
+    setProgress(0);
+    setStatus('پخش متوقف شد.');
+    updateButtons();
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    if (supported) window.speechSynthesis.cancel();
+    stopped = true;
+    current = 0;
+    chunks = [];
+    if (input) input.value = '';
+    if (count) count.textContent = '۰ / ۱۰٬۰۰۰';
+    setProgress(0);
+    setStatus('متن پاک شد.');
+    updateButtons();
+    input?.focus();
+  });
+
+  rate?.addEventListener('input', () => {
+    if (rateValue && rate) rateValue.textContent = Number(rate.value).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + '×';
+  });
+  pitch?.addEventListener('input', () => {
+    if (pitchValue && pitch) pitchValue.textContent = Number(pitch.value).toLocaleString('fa-IR', { maximumFractionDigits: 1 });
+  });
+
+  if (supported) {
+    loadVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+  } else {
+    setStatus('این مرورگر از گفتارخوانی پشتیبانی نمی‌کند. مرورگر به‌روزتری امتحان کنید.');
+  }
+  updateButtons();
+</script>
+
+<style>
+  .tts-tool { display: flex; flex-direction: column; gap: var(--space-3); }
+  .tts-label, .tts-field label { font-weight: 600; }
+  .tts-input { width: 100%; min-height: 190px; line-height: 1.7; }
+  .tts-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); color: var(--color-text-muted); font-size: .82rem; }
+  .tts-meta p { margin: 0; }
+  .tts-settings { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
+  .tts-field { display: flex; flex-direction: column; gap: var(--space-2); }
+  .tts-field label { display: flex; justify-content: space-between; gap: var(--space-2); }
+  .tts-select { width: 100%; min-height: 42px; }
+  .tts-field input[type="range"] { width: 100%; accent-color: var(--color-primary); }
+  .tts-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tts-status { padding: var(--space-2) var(--space-3); background: var(--color-surface-2); border-radius: var(--radius-md); font-size: .9rem; }
+  .tts-progress { height: 7px; background: var(--color-border); border-radius: 999px; overflow: hidden; }
+  .tts-progress span { display: block; width: 0; height: 100%; background: var(--color-primary); transition: width .2s ease; }
+  .tts-note { margin: 0; font-size: .8rem; color: var(--color-text-muted); }
+  @media (min-width: 700px) { .tts-settings { grid-template-columns: 1.4fr 1fr 1fr; } }
+</style>
