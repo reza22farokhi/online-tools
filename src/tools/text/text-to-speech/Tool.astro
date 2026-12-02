@@ -35,21 +35,21 @@
   <p class="tts-note">صداها توسط سیستم‌عامل یا مرورگر ارائه می‌شوند؛ ممکن است بعضی دستگاه‌ها صدای فارسی نداشته باشند.</p>
 </div>
 
-<script>
-  const $ = (id: string) => document.getElementById(id);
-  const input = $('tts-input') as HTMLTextAreaElement;
-  const voice = $('tts-voice') as HTMLSelectElement;
-  const rate = $('tts-rate') as HTMLInputElement;
-  const pitch = $('tts-pitch') as HTMLInputElement;
-  const play = $('tts-play') as HTMLButtonElement;
-  const pause = $('tts-pause') as HTMLButtonElement;
-  const stop = $('tts-stop') as HTMLButtonElement;
+<script is:inline>
+  const $ = (id) => document.getElementById(id);
+  const input = $('tts-input');
+  const voice = $('tts-voice');
+  const rate = $('tts-rate');
+  const pitch = $('tts-pitch');
+  const play = $('tts-play');
+  const pause = $('tts-pause');
+  const stop = $('tts-stop');
   const count = $('tts-count'), status = $('tts-status'), bar = $('tts-progress-bar');
   const supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-  let voices: SpeechSynthesisVoice[] = [], parts: string[] = [], index = 0, stopped = true;
-  const fa = (n: number) => n.toLocaleString('fa-IR');
-  const say = (s: string) => { if (status) status.textContent = s; };
-  const progress = (n: number) => { if (bar) (bar as HTMLElement).style.width = n + '%'; };
+  let voices = [], parts = [], index = 0, stopped = true;
+  const fa = n => n.toLocaleString('fa-IR');
+  const say = s => { if (status) status.textContent = s; };
+  const progress = n => { if (bar) bar.style.width = n + '%'; };
   const buttons = () => {
     play.disabled = !supported || !input.value.trim() || !stopped;
     pause.disabled = stop.disabled = stopped;
