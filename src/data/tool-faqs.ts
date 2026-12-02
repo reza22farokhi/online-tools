@@ -53,6 +53,7 @@ import { faqs as persian_text_refiner } from './faqs/persian-text-refiner';
 import { faqs as video_converter } from './faqs/video-converter';
 import { faqs as sql_formatter } from './faqs/sql-formatter';
 import { faqs as cron_expression_builder } from './faqs/cron-expression-builder';
+import { faqs as text_to_speech } from './faqs/text-to-speech';
 
 export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'word-counter': word_counter,
@@ -107,6 +108,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'video-converter': video_converter,
   'sql-formatter': sql_formatter,
   'cron-expression-builder': cron_expression_builder,
+  'text-to-speech': text_to_speech,
 };
 
 export function getFaqsFor(slug: string): ToolFaqItem[] {

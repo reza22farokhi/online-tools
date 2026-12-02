@@ -14,5 +14,5 @@ const { tool } = Astro.props;
 const ToolComponent = getToolComponent(tool.slug);
 ---
 <ToolLayout meta={tool}>
-  {ToolComponent && <ToolComponent />}
+  {ToolComponent && <ToolComponent isEnglish={Astro.url.searchParams.get('lang') === 'en' || Astro.url.pathname.startsWith('/en/')} />}
 </ToolLayout>

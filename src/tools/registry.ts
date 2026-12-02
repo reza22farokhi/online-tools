@@ -51,6 +51,7 @@ import { meta as persianTextRefinerMeta } from './text/persian-text-refiner/meta
 import { meta as videoConverterMeta } from './video/video-converter/meta';
 import { meta as sqlFormatterMeta } from './code/sql-formatter/meta';
 import { meta as cronExpressionBuilderMeta } from './code/cron-expression-builder/meta';
+import { meta as textToSpeechMeta } from './text/text-to-speech/meta';
 export const categories: CategoryMeta[] = [
   { slug: 'text', fa: 'متن', en: 'Text', icon: '📝' },
   { slug: 'code', fa: 'برنامه‌نویسی', en: 'Code', icon: '💻' },
@@ -72,7 +73,7 @@ const registeredTools: Omit<ToolMeta, 'qaProfile'>[] = [
   imageResizerMeta, backgroundRemoverMeta, imageCompressorMeta, formatConverterMeta, colorPickerMeta,
   paletteGeneratorMeta, gradientGeneratorMeta, contrastCheckerMeta, boxShadowMeta,
   fileInfoMeta, fileToBase64Meta, multiCalendarMeta, unixTimestampMeta,
-  dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta
+  dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta, textToSpeechMeta
 ];
 
 const QA_PROFILE_BY_CATEGORY: Record<ToolCategory, RegisteredToolMeta['qaProfile']> = {
