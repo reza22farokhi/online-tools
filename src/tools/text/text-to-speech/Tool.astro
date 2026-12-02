@@ -48,8 +48,10 @@
   labelText('label[for="tts-input"]', 'متن برای خواندن', 'Text to read');
   labelText('#tts-help', 'حداکثر ۱۰٬۰۰۰ نویسه. متن فقط در مرورگر پردازش می‌شود؛ برای پخش به قابلیت گفتار مرورگر نیاز است.', 'Up to 10,000 characters. Text is processed in your browser; speech playback depends on browser support.');
   labelText('label[for="tts-voice"]', 'صدا', 'Voice');
-  labelText('label[for="tts-rate"]', 'سرعت', 'Rate');
-  labelText('label[for="tts-pitch"]', 'زیر و بمی', 'Pitch');
+  const rateLabel = document.querySelector('label[for="tts-rate"]');
+  const pitchLabel = document.querySelector('label[for="tts-pitch"]');
+  if (rateLabel?.firstChild) rateLabel.firstChild.textContent = textFor('سرعت ', 'Rate ');
+  if (pitchLabel?.firstChild) pitchLabel.firstChild.textContent = textFor('زیر و بمی ', 'Pitch ');
   labelText('#tts-voice option', 'صدای پیش‌فرض مرورگر', 'Default browser voice');
   labelText('#tts-play', '▶ خواندن متن', '▶ Read text');
   labelText('#tts-pause', 'Ⅱ مکث', 'Ⅱ Pause');
@@ -60,6 +62,7 @@
   input.placeholder = textFor('متن فارسی یا انگلیسی را اینجا وارد کنید...', 'Enter Persian or English text here...');
   if ($('tts-rate-value')) $('tts-rate-value').textContent = textFor('۱٫۰×', '1.0×');
   if ($('tts-pitch-value')) $('tts-pitch-value').textContent = textFor('۱٫۰', '1.0');
+  if (count) count.textContent = textFor('۰ / ۱۰٬۰۰۰', '0 / 10,000');
 
   const voice = $('tts-voice');
   const rate = $('tts-rate');
@@ -76,7 +79,7 @@
   const buttons = () => {
     play.disabled = !supported || !input.value.trim() || !stopped;
     pause.disabled = stop.disabled = stopped;
-    pause.textContent = supported && speechSynthesis.paused ? '▶ ادامه' : 'Ⅱ مکث';
+    pause.textContent = supported && speechSynthesis.paused ? textFor('▶ ادامه', '▶ Resume') : textFor('Ⅱ مکث', 'Ⅱ Pause');
   };
   function loadVoices() {
     voices = speechSynthesis.getVoices();
@@ -111,13 +114,13 @@
   });
   pause.addEventListener('click', () => {
     if (speechSynthesis.paused) speechSynthesis.resume(); else speechSynthesis.pause();
-    pause.textContent = speechSynthesis.paused ? '▶ ادامه' : 'Ⅱ مکث';
+    pause.textContent = speechSynthesis.paused ? textFor('▶ ادامه', '▶ Resume') : textFor('Ⅱ مکث', 'Ⅱ Pause');
     say(speechSynthesis.paused ? textFor('پخش مکث شده است.', 'Playback paused.') : textFor('پخش ادامه دارد.', 'Playback resumed.'));
   });
   stop.addEventListener('click', () => { speechSynthesis.cancel(); stopped = true; index = 0; progress(0); say(textFor('پخش متوقف شد.', 'Playback stopped.')); buttons(); });
   $('tts-clear')?.addEventListener('click', () => { if (supported) speechSynthesis.cancel(); stopped = true; parts = []; index = 0; input.value = ''; if (count) count.textContent = '۰ / ۱۰٬۰۰۰'; progress(0); say(textFor('متن پاک شد.', 'Text cleared.')); buttons(); input.focus(); });
-  rate.addEventListener('input', () => { $('tts-rate-value').textContent = (+rate.value).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + '×'; });
-  pitch.addEventListener('input', () => { $('tts-pitch-value').textContent = (+pitch.value).toLocaleString('fa-IR', { maximumFractionDigits: 1 }); });
+  rate.addEventListener('input', () => { $('tts-rate-value').textContent = (+rate.value).toLocaleString(isEnglish ? 'en-US' : 'fa-IR', { maximumFractionDigits: 1 }) + '×'; });
+  pitch.addEventListener('input', () => { $('tts-pitch-value').textContent = (+pitch.value).toLocaleString(isEnglish ? 'en-US' : 'fa-IR', { maximumFractionDigits: 1 }); });
   if (supported) { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); }
   else say(textFor('این مرورگر از گفتارخوانی پشتیبانی نمی‌کند.', 'This browser does not support speech synthesis.'));
   buttons();
