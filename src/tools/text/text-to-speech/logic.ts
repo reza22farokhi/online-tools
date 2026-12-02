@@ -14,7 +14,7 @@ export function splitSpeechText(value: string, maxLength = MAX_SPEECH_CHUNK_LENG
   let remaining = text;
 
   while (remaining.length > maxLength) {
-    let splitAt = -1;
+    let splitAt: number;
     const window = remaining.slice(0, maxLength + 1);
 
     // Prefer a sentence boundary, then whitespace, and only then a hard boundary.
@@ -31,6 +31,14 @@ export function splitSpeechText(value: string, maxLength = MAX_SPEECH_CHUNK_LENG
     } else {
       const whitespace = window.lastIndexOf(' ');
       splitAt = whitespace > 0 ? whitespace : maxLength;
+    }
+
+    // Avoid leaving a lone high surrogate at the end of a chunk.
+    const lastCodeUnit = remaining.charCodeAt(splitAt - 1);
+    if (lastCodeUnit >= 0xd800 && lastCodeUnit <= 0xdbff) {
+      splitAt -= 1;
+      // A single UTF-16 code unit cannot contain an astral code point.
+      if (splitAt === 0) splitAt = 2;
     }
 
     const chunk = remaining.slice(0, splitAt).trim();
