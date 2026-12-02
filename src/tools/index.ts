@@ -51,6 +51,7 @@ import PersianTextRefinerTool from './text/persian-text-refiner/Tool.astro';
 import VideoConverterTool from './video/video-converter/Tool.astro';
 import SqlFormatterTool from './code/sql-formatter/Tool.astro';
 import CronExpressionBuilderTool from './code/cron-expression-builder/Tool.astro';
+import TextToSpeechTool from './text/text-to-speech/Tool.astro';
 export const toolComponents: Record<string, AstroComponentFactory> = {
   'word-counter': WordCounterTool, 'case-converter': CaseConverterTool,
   'remove-extra-spaces': RemoveExtraSpacesTool, 'line-sorter': LineSorterTool,
@@ -75,6 +76,6 @@ export const toolComponents: Record<string, AstroComponentFactory> = {
   'csv-json-converter': CsvJsonTool, 'csv-analyzer': CsvAnalyzerTool, 'text-diff': TextDiffTool,
   'persian-text-refiner': PersianTextRefinerTool,
   'video-converter': VideoConverterTool, 'sql-formatter': SqlFormatterTool,
-  'cron-expression-builder': CronExpressionBuilderTool
+  'cron-expression-builder': CronExpressionBuilderTool, 'text-to-speech': TextToSpeechTool
 };
 export function getToolComponent(slug: string): AstroComponentFactory | null { return toolComponents[slug] ?? null; }
