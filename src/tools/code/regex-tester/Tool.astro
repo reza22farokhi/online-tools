@@ -173,9 +173,9 @@
     if (statusEl) {
       statusEl.textContent = result.matches.length === 0
         ? t('هیچ تطابقی پیدا نشد', 'No matches found')
-        : isEnglish()
+        : (isEnglish()
           ? `${result.matches.length.toLocaleString('en-US')} matches found`
-          : `${result.matches.length.toLocaleString('fa-IR')} تطابق پیدا شد`;
+          : `${result.matches.length.toLocaleString('fa-IR')} تطابق پیدا شد`);
     }
 
     if (result.matches.length > 0) {
