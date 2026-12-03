@@ -209,6 +209,8 @@
     input.dataset.field = field;
     input.value = value;
     input.setAttribute('aria-label', msg(faLabel, enLabel));
+    input.dataset.langAriaFa = faLabel;
+    input.dataset.langAriaEn = enLabel;
     if (type === 'text') input.maxLength = 180;
     if (type === 'number') {
       input.min = String(min);
@@ -234,6 +236,10 @@
     remove.className = 'btn ig-remove-item';
     remove.textContent = '×';
     remove.setAttribute('aria-label', msg('حذف ردیف', 'Remove line'));
+    remove.dataset.langAriaFa = 'حذف ردیف';
+    remove.dataset.langAriaEn = 'Remove line';
+    remove.dataset.langTitleFa = 'حذف ردیف';
+    remove.dataset.langTitleEn = 'Remove line';
     remove.title = msg('حذف ردیف', 'Remove line');
     row.append(remove);
     itemsContainer.append(row);
