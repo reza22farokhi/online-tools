@@ -1,0 +1,107 @@
+<div class="psc-tool" id="psc-tool">
+  <label for="psc-password"><span data-lang-fa="رمز عبور را وارد کنید" data-lang-en="Enter a password">رمز عبور را وارد کنید</span></label>
+  <div class="psc-input-row">
+    <input id="psc-password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" placeholder="رمز عبور شما" data-lang-placeholder-fa="رمز عبور شما" data-lang-placeholder-en="Your password" />
+    <button id="psc-toggle" type="button" class="psc-secondary" aria-label="Show password" data-label-fa="نمایش رمز" data-label-en="Show">نمایش</button>
+    <button id="psc-clear" type="button" class="psc-secondary"><span data-lang-fa="پاک‌کردن" data-lang-en="Clear">پاک‌کردن</span></button>
+  </div>
+  <section id="psc-results" class="psc-results" aria-live="polite">
+    <div class="psc-score-row"><strong id="psc-rating">رمز وارد کنید</strong><span id="psc-score">—</span></div>
+    <div class="psc-meter" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="psc-meter-fill"></span></div>
+    <p id="psc-summary">رمز شما فقط در همین مرورگر تحلیل می‌شود.</p>
+    <ul id="psc-checks" class="psc-checks">
+      <li data-check="length">حداقل ۱۲ نویسه</li>
+      <li data-check="variety">ترکیب چند نوع نویسه</li>
+      <li data-check="sequence">پرهیز از الگوهای متوالی</li>
+      <li data-check="repeat">پرهیز از تکرار زیاد</li>
+      <li data-check="common">پرهیز از رمزهای رایج</li>
+    </ul>
+  </section>
+  <p class="psc-privacy"><span data-lang-fa="حریم خصوصی: رمز عبور به سرور ارسال نمی‌شود، در حافظه دائمی ذخیره نمی‌شود و فقط برای تحلیل در همین صفحه استفاده می‌شود." data-lang-en="Privacy: your password is not sent to a server or saved to persistent storage. It is analyzed only in this page.">حریم خصوصی: رمز عبور به سرور ارسال نمی‌شود، در حافظه دائمی ذخیره نمی‌شود و فقط برای تحلیل در همین صفحه استفاده می‌شود.</span></p>
+  <p class="psc-note"><span data-lang-fa="این امتیاز یک تخمین آموزشی است، نه آزمون قطعی امنیت یا زمان شکستن رمز. برای حساب‌های مهم از رمز طولانی و یکتا و در صورت امکان passphrase استفاده کنید." data-lang-en="This score is an educational estimate, not a definitive security test or crack-time prediction. Use a long, unique password or passphrase for important accounts.">این امتیاز یک تخمین آموزشی است، نه آزمون قطعی امنیت یا زمان شکستن رمز. برای حساب‌های مهم از رمز طولانی و یکتا و در صورت امکان passphrase استفاده کنید.</span></p>
+</div>
+
+<script is:inline>
+(() => {
+  const root = document.getElementById('psc-tool');
+  if (!root || root.dataset.ready === 'true') return;
+  root.dataset.ready = 'true';
+  const input = root.querySelector('#psc-password');
+  const toggle = root.querySelector('#psc-toggle');
+  const clear = root.querySelector('#psc-clear');
+  const rating = root.querySelector('#psc-rating');
+  const score = root.querySelector('#psc-score');
+  const fill = root.querySelector('#psc-meter-fill');
+  const meter = root.querySelector('.psc-meter');
+  const summary = root.querySelector('#psc-summary');
+  const checks = [...root.querySelectorAll('[data-check]')];
+  const english = () => document.documentElement.lang === 'en';
+  const labels = {
+    fa: { empty:'رمز وارد کنید', weak:'بسیار ضعیف', fair:'متوسط', good:'خوب', strong:'قوی', very:'بسیار قوی', emptyText:'رمز شما فقط در همین مرورگر تحلیل می‌شود.', weakText:'این رمز به‌راحتی قابل حدس است. آن را طولانی‌تر و یکتا کنید.', fairText:'بهتر است طول و تنوع رمز را افزایش دهید و از الگوهای قابل پیش‌بینی دوری کنید.', goodText:'وضعیت قابل قبول است؛ برای حساب‌های مهم از رمز یکتای طولانی استفاده کنید.', strongText:'رمز از معیارهای پایه این ابزار امتیاز خوبی گرفته است.', show:'نمایش', hide:'پنهان‌کردن' },
+    en: { empty:'Enter a password', weak:'Very weak', fair:'Fair', good:'Good', strong:'Strong', very:'Very strong', emptyText:'Your password is analyzed only in this browser.', weakText:'This password may be easy to guess. Make it longer and unique.', fairText:'Increase its length and variety, and avoid predictable patterns.', goodText:'Reasonable baseline. Use a long, unique password for important accounts.', strongText:'This password scores well against this tool’s basic checks.', show:'Show', hide:'Hide' }
+  };
+  const common = new Set(['password','password1','123456','123456789','12345678','qwerty','qwerty123','letmein','admin','welcome','iloveyou','abc123','111111','000000']);
+  const analyze = value => {
+    if (!value) return { points:0, level:'empty', passed:[false,false,false,false,false] };
+    const lower = value.toLowerCase();
+    const lengthOk = [...value].length >= 12;
+    const types = [/[a-z]/.test(value),/[A-Z]/.test(value),/[0-9]/.test(value),/[^A-Za-z0-9]/.test(value)].filter(Boolean).length;
+    const varietyOk = types >= 3 || ([...value].length >= 20 && types >= 2);
+    const sequenceBad = /(?:0123|1234|2345|3456|4567|5678|6789|9876|8765|7654|6543|5432|4321|abcd|bcde|cdef|qwer|asdf|zxcv)/i.test(value);
+    const sequenceOk = !sequenceBad;
+    const repeatBad = /(.)\1{3,}/u.test(value);
+    const repeatOk = !repeatBad;
+    const commonOk = !common.has(lower) && !common.has(lower.replace(/[!@#$%^&*._-]+$/,''));
+    let points = Math.min(40, [...value].length * 2.5) + Math.max(0, types - 1) * 10;
+    if (lengthOk) points += 10;
+    if (!sequenceOk) points -= 20;
+    if (!repeatOk) points -= 15;
+    if (!commonOk) points = 0;
+    points = Math.max(0, Math.min(100, Math.round(points)));
+    if (common.has(lower)) points = 0;
+    const level = points < 25 ? 'weak' : points < 50 ? 'fair' : points < 75 ? 'good' : points < 90 ? 'strong' : 'very';
+    return { points, level, passed:[lengthOk,varietyOk,sequenceOk,repeatOk,commonOk] };
+  };
+  function render() {
+    const lang = english() ? 'en' : 'fa';
+    const words = labels[lang];
+    const result = analyze(input.value);
+    rating.textContent = words[result.level];
+    score.textContent = input.value ? result.points + '/100' : '—';
+    fill.style.width = result.points + '%';
+    meter.setAttribute('aria-valuenow', String(result.points));
+    summary.textContent = words[result.level === 'empty' ? 'emptyText' : result.level === 'weak' ? 'weakText' : result.level === 'fair' ? 'fairText' : result.level === 'good' ? 'goodText' : 'strongText'];
+    checks.forEach((item, index) => {
+      const ok = result.passed[index];
+      item.classList.toggle('is-pass', ok);
+      item.classList.toggle('is-fail', Boolean(input.value) && !ok);
+      item.setAttribute('aria-label', (ok ? '✓ ' : '• ') + item.textContent);
+    });
+    toggle.textContent = input.type === 'password' ? words.show : words.hide;
+    toggle.setAttribute('aria-label', words[input.type === 'password' ? 'show' : 'hide']);
+  }
+  input.addEventListener('input', render);
+  toggle.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; render(); });
+  clear.addEventListener('click', () => { input.value = ''; input.type = 'password'; render(); input.focus(); });
+  document.addEventListener('app:languagechange', render);
+  render();
+})();
+</script>
+
+<style>
+.psc-tool{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-3)}
+.psc-tool>label{font-weight:600}
+.psc-input-row{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.psc-input-row input{flex:1 1 220px;min-width:0;padding:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-2);color:var(--color-text);font:inherit}
+.psc-secondary{padding:var(--space-2) var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);cursor:pointer}
+.psc-results{padding:var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);display:flex;flex-direction:column;gap:var(--space-3)}
+.psc-score-row{display:flex;justify-content:space-between;gap:var(--space-2);align-items:center}
+.psc-meter{height:10px;border-radius:99px;background:var(--color-surface-2);overflow:hidden}
+.psc-meter span{display:block;width:0;height:100%;background:var(--color-primary);transition:width .18s ease}
+.psc-checks{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--space-2)}
+.psc-checks li{padding:var(--space-2);border-radius:var(--radius-sm);background:var(--color-surface-2);font-size:.92rem}
+.psc-checks li.is-pass{border-inline-start:3px solid #16834a}
+.psc-checks li.is-fail{border-inline-start:3px solid #c27a26}
+.psc-privacy,.psc-note{font-size:.9rem;color:var(--color-text-muted);line-height:1.8}
+@media(prefers-reduced-motion:reduce){.psc-meter span{transition:none}}
+</style>
