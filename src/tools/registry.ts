@@ -54,6 +54,7 @@ import { meta as cronExpressionBuilderMeta } from './code/cron-expression-builde
 import { meta as textToSpeechMeta } from './text/text-to-speech/meta';
 import { meta as urlParserMeta } from './code/url-parser/meta';
 import { meta as invoiceGeneratorMeta } from './calc/invoice-generator/meta';
+import { meta as ipv4SubnetCalculatorMeta } from './code/ipv4-subnet-calculator/meta';
 export const categories: CategoryMeta[] = [
   { slug: 'text', fa: 'متن', en: 'Text', icon: '📝' },
   { slug: 'code', fa: 'برنامه‌نویسی', en: 'Code', icon: '💻' },
@@ -75,7 +76,7 @@ const registeredTools: Omit<ToolMeta, 'qaProfile'>[] = [
   imageResizerMeta, backgroundRemoverMeta, imageCompressorMeta, formatConverterMeta, colorPickerMeta,
   paletteGeneratorMeta, gradientGeneratorMeta, contrastCheckerMeta, boxShadowMeta,
   fileInfoMeta, fileToBase64Meta, multiCalendarMeta, unixTimestampMeta,
-  dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta, textToSpeechMeta, urlParserMeta, invoiceGeneratorMeta
+  dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta, textToSpeechMeta, urlParserMeta, invoiceGeneratorMeta, ipv4SubnetCalculatorMeta
 ];
 
 const QA_PROFILE_BY_CATEGORY: Record<ToolCategory, RegisteredToolMeta['qaProfile']> = {
