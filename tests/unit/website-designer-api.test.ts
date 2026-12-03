@@ -11,7 +11,7 @@ const validPayload = {
   style: 'modern',
   primaryColor: '#4f46e5',
   accentColor: '#0f766e',
-  pages: ['index', 'about', 'services', 'contact'],
+  pages: ['index', 'about'],
   notes: ''
 };
 const generated = {
@@ -28,9 +28,11 @@ function makeRequest(
   body: unknown,
   origin = ORIGIN,
   contentType = 'application/json',
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
+  requestUrl = origin + '/api/website-designer'
 ): Request {
   return {
+    url: requestUrl,
     headers: new Headers({ Origin: origin, 'Content-Type': contentType, ...headers }),
     text: async () => JSON.stringify(body)
   } as Request;
@@ -67,6 +69,34 @@ describe('AI website designer Pages Function', () => {
       env: { TOKENROUTER_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(415);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
+  it('allows same-origin Cloudflare Pages preview requests so preview builds remain testable', async () => {
+    const previewOrigin = 'https://feature-ai-website-designer.online-tools-c2h.pages.dev';
+    vi.stubGlobal('fetch', mockProvider(generated));
+    const response = await onRequestPost({
+      request: makeRequest(validPayload, previewOrigin),
+      env: { TOKENROUTER_API_KEY: 'test-secret' }
+    });
+    expect(response.status).toBe(200);
+  });
+
+  it('rejects an Origin that does not match the request URL', async () => {
+    const provider = vi.fn();
+    vi.stubGlobal('fetch', provider);
+    const request = makeRequest(
+      validPayload,
+      ORIGIN,
+      'application/json',
+      {},
+      'https://attacker.example/api/website-designer'
+    );
+    const response = await onRequestPost({
+      request,
+      env: { TOKENROUTER_API_KEY: 'test-secret' }
+    });
+    expect(response.status).toBe(403);
     expect(provider).not.toHaveBeenCalled();
   });
 
@@ -109,6 +139,14 @@ describe('AI website designer Pages Function', () => {
     expect(sent.messages[0].role).toBe('system');
     expect(sent.messages[0].content).toContain('Do not include any script tags');
     expect(sent.messages[1].content).toContain('استودیو نمونه');
+  });
+
+  it('rejects output that omits one of the requested pages', async () => {
+    const response = await onRequestPost({
+      request: makeRequest({ ...validPayload, pages: ['index', 'about', 'services'] }),
+      env: { TOKENROUTER_API_KEY: 'test-secret' }
+    });
+    expect(response.status).toBe(502);
   });
 
   it('rejects model output containing scripts or active event handlers', async () => {

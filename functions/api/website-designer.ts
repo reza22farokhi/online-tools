@@ -7,7 +7,8 @@ type PagesContext = {request:Request; env:{TOKENROUTER_API_KEY?:string}};
 type GeneratedFile = {path:string;content:string};
 const API_URL='https://api.tokenrouter.com/v1/chat/completions';
 const MODEL='deepseek/deepseek-v4.1-flash-1017-free';
-const ALLOWED_ORIGINS=new Set(['https://abzar-tools.ir','https://www.abzar-tools.ir']);
+const ALLOWED_PRODUCTION_HOSTS=new Set(['abzar-tools.ir','www.abzar-tools.ir']);
+const ALLOWED_PREVIEW_SUFFIXES=['.online-tools-c2h.pages.dev','.online-tools-swz.pages.dev'];
 const MAX_BODY_BYTES=16000, MAX_INPUT_CHARS=5000, MAX_FILES=8, MAX_FILE_CHARS=100000, MAX_TOTAL_FILE_CHARS=180000;
 const SITE_TYPES=new Set(['business','portfolio','product','landing','blog']);
 const LANGUAGES=new Set(['fa','en','fa-en']);
@@ -25,6 +26,16 @@ const SYSTEM_PROMPT=[
 'Contact forms may be included as visual-only UI and must not submit data. Do not promise that forms, payments, authentication, booking, or databases work unless they are actually implemented in this static export.',
 'Make the site tailored to the provided project rather than using generic lorem ipsum. Keep the HTML and CSS clean, readable, and suitable for manual editing and static hosting.'
 ].join('\n');
+function isAllowedSameOrigin(request:Request):boolean {
+ const origin=request.headers.get('Origin');
+ if(!origin) return false;
+ try {
+  const originUrl=new URL(origin), requestUrl=new URL(request.url);
+  if(originUrl.origin!==requestUrl.origin) return false;
+  const host=originUrl.hostname.toLowerCase();
+  return ALLOWED_PRODUCTION_HOSTS.has(host)||ALLOWED_PREVIEW_SUFFIXES.some(suffix=>host.endsWith(suffix));
+ } catch {return false;}
+}
 function json(data:unknown,status=200,extraHeaders:HeadersInit={}):Response {
  return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',...extraHeaders}});
 }
@@ -60,7 +71,7 @@ function parseModelJson(content:string):unknown {
  if(first<0||last<=first) throw new Error('Invalid model response.');
  return JSON.parse(trimmed.slice(first,last+1));
 }
-function validateGeneratedFiles(value:unknown):{title:string;summary:string;files:GeneratedFile[]}|null {
+function validateGeneratedFiles(value:unknown,requiredPages:string[]):{title:string;summary:string;files:GeneratedFile[]}|null {
  if(!value||typeof value!=='object'||Array.isArray(value)) return null;
  const record=value as Record<string,unknown>;
  const title=typeof record.title==='string'?record.title.trim().slice(0,100):'';
@@ -82,16 +93,19 @@ function validateGeneratedFiles(value:unknown):{title:string;summary:string;file
    const remoteResource=/<link\b[^>]*\bhref\s*=\s*["']\s*(?:https?:)?\/\//i;
    const remoteAsset=/\b(?:src|srcset|poster|data)\s*=\s*["']\s*(?:https?:)?\/\//i;
    const inlineRemoteAsset=/\bstyle\s*=\s*["'][^"']*url\s*\(\s*["']?\s*(?:https?:)?\/\//i;
-   if(remoteResource.test(content)||remoteAsset.test(content)||inlineRemoteAsset.test(content)) return null;
+   const remoteSvgAsset=/<(?:use|image|feImage)\b[^>]*\b(?:href|xlink:href)\s*=\s*["']\s*(?:https?:)?\/\//i;
+   const inlineStyles=[...content.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(match=>match[1]).join('\n');
+   const unsafeInlineCss=/@import\b|url\s*\(\s*["']?\s*(?:https?:)?\/\/|expression\s*\(/i;
+   if(remoteResource.test(content)||remoteAsset.test(content)||inlineRemoteAsset.test(content)||remoteSvgAsset.test(content)||unsafeInlineCss.test(inlineStyles)) return null;
   } else if(/@import\b/i.test(content)||/url\s*\(\s*["']?\s*(?:https?:)?\/\//i.test(content)||/expression\s*\(/i.test(content)||/<\/style/i.test(content)) return null;
   seen.add(path); totalChars+=content.length; files.push({path,content});
  }
- if(!seen.has('index.html')||!seen.has('styles.css')||totalChars>MAX_TOTAL_FILE_CHARS) return null;
+ if(!seen.has('index.html')||!seen.has('styles.css')||!requiredPages.every(page=>seen.has(page+'.html'))||totalChars>MAX_TOTAL_FILE_CHARS) return null;
  return {title,summary,files};
 }
 export async function onRequestPost(context:PagesContext):Promise<Response> {
- const {request,env}=context, origin=request.headers.get('Origin');
- if(!origin||!ALLOWED_ORIGINS.has(origin)) return json({error:'درخواست از مبدأ مجاز ارسال نشده است.'},403);
+ const {request,env}=context;
+ if(!isAllowedSameOrigin(request)) return json({error:'درخواست از مبدأ مجاز ارسال نشده است.'},403);
  if(!request.headers.get('Content-Type')?.toLowerCase().includes('application/json')) return json({error:'فرمت درخواست باید JSON باشد.'},415);
  const declaredLength=Number(request.headers.get('Content-Length')||0);
  if(declaredLength>MAX_BODY_BYTES) return json({error:'حجم درخواست بیش از حد مجاز است.'},413);
@@ -118,7 +132,7 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
   if(typeof content!=='string'||content.length>MAX_TOTAL_FILE_CHARS+10000) return json({error:'پاسخ مدل معتبر یا کامل نیست؛ دوباره تلاش کنید.'},502);
   let generated:unknown;
   try {generated=parseModelJson(content);} catch {return json({error:'ساختار پاسخ هوش مصنوعی قابل پردازش نیست؛ دوباره تلاش کنید.'},502);}
-  const output=validateGeneratedFiles(generated);
+  const output=validateGeneratedFiles(generated,brief.pages);
   if(!output) return json({error:'خروجی تولیدشده از بررسی ساختار و امنیت عبور نکرد؛ دوباره تلاش کنید.'},502);
   return json({...output,model:MODEL});
  } catch {return json({error:'زمان پاسخ‌گویی هوش مصنوعی پایان یافت یا ارتباط قطع شد.'},504);}
