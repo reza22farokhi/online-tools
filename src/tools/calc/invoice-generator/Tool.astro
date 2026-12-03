@@ -175,7 +175,17 @@
   const MAX_QUANTITY = 1000000;
   const MAX_UNIT_PRICE = 10000000000;
 
-  const english = () => document.documentElement.lang === 'en';
+  const english = () => {
+    const queryLang = new URLSearchParams(window.location.search).get('lang');
+    if (queryLang === 'en') return true;
+    if (queryLang === 'fa') return false;
+    if (/^\\/en(?:\\/|$)/.test(window.location.pathname)) return true;
+    try {
+      const storedLang = localStorage.getItem('pot.lang');
+      if (storedLang === 'en' || storedLang === 'fa') return storedLang === 'en';
+    } catch {}
+    return document.documentElement.lang === 'en';
+  };
   const msg = (fa, en) => english() ? en : fa;
 
   function localDate(date) {
@@ -209,10 +219,11 @@
     return input;
   }
 
-  function addItemRow(description, quantity, unitPrice) {
+  function addItemRow(description, quantity, unitPrice, isDefaultDescription = false) {
     if (itemsContainer.children.length >= MAX_ITEMS) return;
     const row = document.createElement('div');
     row.className = 'ig-item-row';
+    row.dataset.defaultDescription = isDefaultDescription ? 'true' : 'false';
     row.append(
       makeInput('description', 'text', description, 'شرح کالا یا خدمات', 'Item or service description'),
       makeInput('quantity', 'number', quantity, 'تعداد', 'Quantity', 0.01, MAX_QUANTITY, 0.01),
@@ -371,7 +382,13 @@
     updatePreview();
   });
 
-  itemsContainer.addEventListener('input', updatePreview);
+  itemsContainer.addEventListener('input', event => {
+    if (event.target instanceof HTMLInputElement && event.target.dataset.field === 'description') {
+      const row = event.target.closest('.ig-item-row');
+      if (row) row.dataset.defaultDescription = 'false';
+    }
+    updatePreview();
+  });
   itemsContainer.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
     const remove = event.target.closest('.ig-remove-item');
@@ -399,19 +416,25 @@
     if (updatePreview()) window.print();
   });
 
-  document.addEventListener('app:languagechange', () => {
+  function syncLanguage() {
     itemsContainer.querySelectorAll('.ig-item-row').forEach(row => {
       const remove = row.querySelector('.ig-remove-item');
       remove.setAttribute('aria-label', msg('حذف ردیف', 'Remove line'));
       remove.title = msg('حذف ردیف', 'Remove line');
-      row.querySelector('[data-field="description"]').setAttribute('aria-label', msg('شرح کالا یا خدمات', 'Item or service description'));
+      const description = row.querySelector('[data-field="description"]');
+      description.setAttribute('aria-label', msg('شرح کالا یا خدمات', 'Item or service description'));
+      if (row.dataset.defaultDescription === 'true') {
+        description.value = msg('خدمات', 'Service');
+      }
       row.querySelector('[data-field="quantity"]').setAttribute('aria-label', msg('تعداد', 'Quantity'));
       row.querySelector('[data-field="unit-price"]').setAttribute('aria-label', msg('قیمت واحد', 'Unit price'));
     });
     updatePreview();
-  });
+  }
 
-  addItemRow(msg('خدمات', 'Service'), '1', '0');
+  document.addEventListener('app:languagechange', syncLanguage);
+
+  addItemRow(msg('خدمات', 'Service'), '1', '0', true);
   updatePreview();
 })();
 </script>
