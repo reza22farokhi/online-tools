@@ -82,6 +82,7 @@ test('invoice generator initializes dynamic fields in the requested language and
   await expect(page.locator('.ig-remove-item')).toHaveAttribute('aria-label', 'Remove line');
 
   await page.evaluate(() => {
+    window.history.replaceState({}, '', '/tools/invoice-generator/');
     localStorage.setItem('pot.lang', 'fa');
     document.documentElement.lang = 'fa';
     document.documentElement.dir = 'rtl';
