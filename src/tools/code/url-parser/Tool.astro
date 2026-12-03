@@ -1,0 +1,112 @@
+<div class="url-tool">
+  <label for="url-input"><strong data-lang-fa="آدرس کامل URL" data-lang-en="Full URL">آدرس کامل URL</strong></label>
+  <textarea id="url-input" class="input" rows="3" dir="ltr" spellcheck="false" placeholder="https://example.com/path?name=value&tag=a&tag=b#section">https://example.com/path?name=value&tag=a&tag=b#section</textarea>
+  <div class="url-actions">
+    <button class="btn" id="url-parse" type="button" data-lang-fa="تجزیه URL" data-lang-en="Parse URL">تجزیه URL</button>
+    <button class="btn" id="url-copy" type="button" disabled data-lang-fa="کپی URL خروجی" data-lang-en="Copy rebuilt URL">کپی URL خروجی</button>
+  </div>
+  <p id="url-error" role="alert" class="url-error" hidden></p>
+  <section id="url-components" class="url-components" hidden aria-live="polite">
+    <h3 data-lang-fa="اجزای آدرس" data-lang-en="URL components">اجزای آدرس</h3>
+    <div class="url-grid">
+      <label>Protocol<input id="url-protocol" class="input" dir="ltr"></label>
+      <label>Hostname<input id="url-hostname" class="input" dir="ltr"></label>
+      <label>Port<input id="url-port" class="input" dir="ltr"></label>
+      <label>Username<input id="url-username" class="input" dir="ltr"></label>
+      <label>Password<input id="url-password" class="input" type="password" dir="ltr" autocomplete="off"></label>
+      <label>Path<input id="url-path" class="input" dir="ltr"></label>
+      <label>Hash<input id="url-hash" class="input" dir="ltr"></label>
+    </div>
+    <div class="url-query-heading">
+      <h3 data-lang-fa="پارامترهای Query" data-lang-en="Query parameters">پارامترهای Query</h3>
+      <button class="btn" id="url-add" type="button" data-lang-fa="افزودن پارامتر" data-lang-en="Add parameter">افزودن پارامتر</button>
+    </div>
+    <div id="url-query" class="url-query"></div>
+    <label for="url-output"><strong data-lang-fa="URL بازسازی‌شده" data-lang-en="Rebuilt URL">URL بازسازی‌شده</strong></label>
+    <textarea id="url-output" class="input" rows="3" readonly dir="ltr"></textarea>
+  </section>
+  <p class="url-note" data-lang-fa="تمام پردازش‌ها در مرورگر انجام می‌شود. پارامترهای تکراری حفظ می‌شوند. URLهای دارای اطلاعات ورود را در دستگاه‌های مشترک وارد نکنید." data-lang-en="All processing stays in your browser. Duplicate query parameters are preserved. Avoid entering credential-bearing URLs on shared devices.">تمام پردازش‌ها در مرورگر انجام می‌شود. پارامترهای تکراری حفظ می‌شوند. URLهای دارای اطلاعات ورود را در دستگاه‌های مشترک وارد نکنید.</p>
+</div>
+<script>
+  import { parseUrl, buildUrl, type QueryEntry } from './logic';
+  import { copyText, toast } from '../../../lib/ui';
+  const $ = (id: string) => document.getElementById(id)!;
+  const input = $('url-input') as HTMLTextAreaElement;
+  const error = $('url-error');
+  const panel = $('url-components');
+  const output = $('url-output') as HTMLTextAreaElement;
+  const copy = $('url-copy') as HTMLButtonElement;
+  let query: QueryEntry[] = [];
+  const fieldIds = ['protocol','hostname','port','username','password','path','hash'];
+  function val(id: string) { return ($('url-' + id) as HTMLInputElement).value; }
+  function set(id: string, value: string) { ($('url-' + id) as HTMLInputElement).value = value; }
+  function renderQuery() {
+    const container = $('url-query');
+    container.replaceChildren();
+    query.forEach((item, index) => {
+      const row = document.createElement('div');
+      row.className = 'url-query-row';
+      const key = document.createElement('input');
+      key.className = 'input'; key.dir = 'ltr'; key.value = item.key;
+      key.setAttribute('aria-label', 'Query parameter ' + (index + 1) + ' key');
+      const value = document.createElement('input');
+      value.className = 'input'; value.dir = 'ltr'; value.value = item.value;
+      value.setAttribute('aria-label', 'Query parameter ' + (index + 1) + ' value');
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'btn'; remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Remove parameter ' + (index + 1));
+      key.addEventListener('input', () => { item.key = key.value; rebuild(); });
+      value.addEventListener('input', () => { item.value = value.value; rebuild(); });
+      remove.addEventListener('click', () => { query.splice(index, 1); renderQuery(); rebuild(); });
+      row.append(key, value, remove); container.append(row);
+    });
+  }
+  function rebuild() {
+    try {
+      output.value = buildUrl({
+        protocol: val('protocol'), hostname: val('hostname'), port: val('port'),
+        username: val('username'), password: val('password'), pathname: val('path'),
+        hash: val('hash'), query
+      });
+      error.hidden = true; copy.disabled = false;
+    } catch {
+      output.value = ''; copy.disabled = true;
+      error.hidden = false;
+      error.textContent = document.documentElement.lang === 'en' ? 'One or more URL components are invalid.' : 'یک یا چند جزء URL نامعتبر است.';
+    }
+  }
+  function parse() {
+    const result = parseUrl(input.value);
+    if (!result.ok) {
+      error.hidden = false; error.textContent = result.error;
+      panel.hidden = true; copy.disabled = true; return;
+    }
+    error.hidden = true; panel.hidden = false;
+    const v = result.value;
+    for (const id of fieldIds) set(id, ({protocol:v.protocol,hostname:v.hostname,port:v.port,username:v.username,password:v.password,path:v.pathname,hash:v.hash})[id]);
+    query = v.query.map(entry => ({...entry}));
+    renderQuery(); rebuild();
+  }
+  $('url-parse').addEventListener('click', parse);
+  $('url-add').addEventListener('click', () => { query.push({key:'',value:''}); renderQuery(); rebuild(); });
+  for (const id of fieldIds) $( 'url-' + id).addEventListener('input', rebuild);
+  copy.addEventListener('click', async () => {
+    const ok = await copyText(output.value);
+    toast(ok ? (document.documentElement.lang === 'en' ? 'URL copied.' : 'URL کپی شد.') : (document.documentElement.lang === 'en' ? 'Copy failed.' : 'کپی انجام نشد.'), ok ? 'success' : 'error');
+  });
+  input.addEventListener('keydown', event => { if (event.ctrlKey && event.key === 'Enter') parse(); });
+  parse();
+</script>
+<style>
+.url-tool{display:flex;flex-direction:column;gap:var(--space-3)}
+.url-tool textarea{width:100%;direction:ltr;text-align:left;font-family:var(--font-mono);resize:vertical}
+.url-actions,.url-query-heading{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.url-components{display:flex;flex-direction:column;gap:var(--space-3)}
+.url-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--space-3)}
+.url-grid label{display:flex;flex-direction:column;gap:var(--space-1);font-size:.85rem}
+.url-query{display:flex;flex-direction:column;gap:var(--space-2)}
+.url-query-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:var(--space-2)}
+.url-error{color:var(--color-danger);margin:0}
+.url-note{font-size:.82rem;color:var(--color-text-muted)}
+@media(max-width:480px){.url-query-row{grid-template-columns:1fr 1fr auto}}
+</style>
