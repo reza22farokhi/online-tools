@@ -356,7 +356,7 @@
       if (!files.length || !exportStatus) return;
       try {
         const archive = createZipArchive(files);
-        downloadBlob(archive, generatedTitle + '.zip', 'application/zip');
+        downloadBlob(archive.slice().buffer as ArrayBuffer, generatedTitle + '.zip', 'application/zip');
         exportStatus.textContent = copy('بسته وب‌سایت آماده دریافت است.', 'Website archive is ready to download.');
       } catch {
         exportStatus.textContent = copy('ساخت فایل ZIP ناموفق بود.', 'Could not create the ZIP archive.');

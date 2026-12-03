@@ -143,6 +143,22 @@ describe('AI website designer Pages Function', () => {
     expect(response.status).toBe(502);
   });
 
+  it('rejects generated pages that load remote images or other remote assets', async () => {
+    const unsafe = {
+      ...generated,
+      files: [
+        { path: 'index.html', content: '<html><body><img src="https://tracker.example/pixel.png"></body></html>' },
+        generated.files[1]
+      ]
+    };
+    vi.stubGlobal('fetch', mockProvider(unsafe));
+    const response = await onRequestPost({
+      request: makeRequest(validPayload),
+      env: { TOKENROUTER_API_KEY: 'test-secret' }
+    });
+    expect(response.status).toBe(502);
+  });
+
   it('maps provider capacity exhaustion to a retryable response', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 429 })));
     const response = await onRequestPost({

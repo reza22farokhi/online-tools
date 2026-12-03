@@ -38,6 +38,13 @@ describe('privacy disclosures', () => {
     expect(privacy).toContain('تنظیمات مرورگر');
   });
 
+  it('discloses third-party AI processing for the website designer', () => {
+    expect(privacy).toContain('TokenRouter');
+    expect(privacy).toContain('مدل DeepSeek');
+    expect(privacy).toContain('third-party AI provider');
+    expect(privacy).toContain('Do not enter confidential information');
+  });
+
   it('discloses local Cache Storage use and excludes tool inputs from the cache', () => {
     expect(privacy).toContain('Cache Storage');
     expect(privacy).toContain('پارامتر پرس‌وجو (query string)');

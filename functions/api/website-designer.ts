@@ -79,8 +79,10 @@ function validateGeneratedFiles(value:unknown):{title:string;summary:string;file
     /\son[a-z][a-z0-9_-]*\s*=/i.test(content)||/\bjavascript\s*:/i.test(content)||
     /\bdata\s*:\s*text\/html/i.test(content)||/<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(content)||
     /\b(?:action|formaction)\s*=/i.test(content)) return null;
-   const externalStylesheet=/<link\b(?=[^>]*\brel\s*=\s*["']?stylesheet["']?)[^>]*\bhref\s*=\s*["']\s*(?:https?:)?\/\//i;
-   if(externalStylesheet.test(content)) return null;
+   const remoteResource=/<link\b[^>]*\bhref\s*=\s*["']\s*(?:https?:)?\/\//i;
+   const remoteAsset=/\b(?:src|srcset|poster|data)\s*=\s*["']\s*(?:https?:)?\/\//i;
+   const inlineRemoteAsset=/\bstyle\s*=\s*["'][^"']*url\s*\(\s*["']?\s*(?:https?:)?\/\//i;
+   if(remoteResource.test(content)||remoteAsset.test(content)||inlineRemoteAsset.test(content)) return null;
   } else if(/@import\b/i.test(content)||/url\s*\(\s*["']?\s*(?:https?:)?\/\//i.test(content)||/expression\s*\(/i.test(content)||/<\/style/i.test(content)) return null;
   seen.add(path); totalChars+=content.length; files.push({path,content});
  }
