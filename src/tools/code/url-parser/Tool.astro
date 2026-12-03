@@ -83,7 +83,11 @@
     }
     error.hidden = true; panel.hidden = false;
     const v = result.value;
-    for (const id of fieldIds) set(id, ({protocol:v.protocol,hostname:v.hostname,port:v.port,username:v.username,password:v.password,path:v.pathname,hash:v.hash})[id]);
+    const parsedFields: Record<string, string> = {
+      protocol: v.protocol, hostname: v.hostname, port: v.port,
+      username: v.username, password: v.password, path: v.pathname, hash: v.hash
+    };
+    for (const id of fieldIds) set(id, parsedFields[id] ?? '');
     query = v.query.map(entry => ({...entry}));
     renderQuery(); rebuild();
   }
