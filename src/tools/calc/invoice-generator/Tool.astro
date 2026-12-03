@@ -179,7 +179,7 @@
     const queryLang = new URLSearchParams(window.location.search).get('lang');
     if (queryLang === 'en') return true;
     if (queryLang === 'fa') return false;
-    if (/^\\/en(?:\\/|$)/.test(window.location.pathname)) return true;
+    if (window.location.pathname === '/en' || window.location.pathname.startsWith('/en/')) return true;
     try {
       const storedLang = localStorage.getItem('pot.lang');
       if (storedLang === 'en' || storedLang === 'fa') return storedLang === 'en';
