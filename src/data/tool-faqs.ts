@@ -56,6 +56,7 @@ import { faqs as sql_formatter } from './faqs/sql-formatter';
 import { faqs as cron_expression_builder } from './faqs/cron-expression-builder';
 import { faqs as text_to_speech } from './faqs/text-to-speech';
 import { faqs as invoice_generator } from './faqs/invoice-generator';
+import { faqs as ipv4_subnet_calculator } from './faqs/ipv4-subnet-calculator';
 
 export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'word-counter': word_counter,
@@ -113,6 +114,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'cron-expression-builder': cron_expression_builder,
   'text-to-speech': text_to_speech,
   'invoice-generator': invoice_generator,
+  'ipv4-subnet-calculator': ipv4_subnet_calculator,
 };
 
 export function getFaqsFor(slug: string): ToolFaqItem[] {
