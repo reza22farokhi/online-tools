@@ -9,7 +9,7 @@ export const meta: ToolMeta = {
     en: 'IPv4 Subnet Calculator: CIDR, Network and Broadcast'
   },
   description: {
-    fa: 'با واردکردن IP و پیشوند CIDR، ماسک شبکه، آدرس شبکه، Broadcast و محدوده میزبان‌های قابل‌استفاده را فوری محاسبه کنید.',
+    fa: 'با واردکردن IP و پیشوند CIDR، ماسک شبکه، آدرس شبکه، Broadcast و محدوده میزبان‌های قابل‌استفاده را فوری محاسبه کنید؛ مناسب طراحی و عیب‌یابی شبکه.',
     en: 'Calculate IPv4 network, subnet mask, broadcast, wildcard, usable host range and address counts from an IP address and CIDR prefix.'
   },
   keywords: [
