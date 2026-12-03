@@ -55,6 +55,7 @@ import { faqs as video_converter } from './faqs/video-converter';
 import { faqs as sql_formatter } from './faqs/sql-formatter';
 import { faqs as cron_expression_builder } from './faqs/cron-expression-builder';
 import { faqs as text_to_speech } from './faqs/text-to-speech';
+import { faqs as invoice_generator } from './faqs/invoice-generator';
 
 export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'word-counter': word_counter,
@@ -111,6 +112,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'sql-formatter': sql_formatter,
   'cron-expression-builder': cron_expression_builder,
   'text-to-speech': text_to_speech,
+  'invoice-generator': invoice_generator,
 };
 
 export function getFaqsFor(slug: string): ToolFaqItem[] {
