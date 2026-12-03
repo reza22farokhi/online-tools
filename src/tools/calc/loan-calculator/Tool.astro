@@ -64,7 +64,7 @@
 
     <div class="lc-table-heading">
       <div>
-        <h3 data-lang-fa="جدول بازپرداخت" data-lang-en="Amortization schedule">جدول بازپرداخت</h3>
+        <h3 id="lc-schedule-title" data-lang-fa="جدول بازپرداخت" data-lang-en="Amortization schedule">جدول بازپرداخت</h3>
         <p data-lang-fa="مبالغ به واحد پول انتخاب‌شده نمایش داده می‌شوند." data-lang-en="Amounts are shown in the selected display currency.">مبالغ به واحد پول انتخاب‌شده نمایش داده می‌شوند.</p>
       </div>
       <button type="button" class="btn lc-export" id="lc-export" disabled>
@@ -72,7 +72,7 @@
       </button>
     </div>
 
-    <div class="lc-table-wrap" tabindex="0" role="region" aria-label="Amortization schedule">
+    <div class="lc-table-wrap" tabindex="0" role="region" aria-labelledby="lc-schedule-title">
       <table id="lc-schedule" class="lc-table">
         <thead>
           <tr>
