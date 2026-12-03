@@ -61,8 +61,8 @@
     const hostname = $('url-hostname').value;
     const port = $('url-port').value;
     if (!['http:', 'https:', 'ftp:'].includes(protocol.toLowerCase())) throw new Error('Unsupported URL scheme.');
-    if (!hostname || hostname.length > 253 || /[\\s\\/?#@]/.test(hostname)) throw new Error('Invalid hostname.');
-    if (port && (!/^\\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)) throw new Error('Invalid port.');
+    if (!hostname || hostname.length > 253 || /[\s\/?#@]/.test(hostname)) throw new Error('Invalid hostname.');
+    if (port && (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)) throw new Error('Invalid port.');
     if (query.length > 500) throw new Error('Too many query parameters.');
 
     const url = new URL(protocol + '//' + hostname);
