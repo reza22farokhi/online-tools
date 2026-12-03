@@ -268,6 +268,7 @@
   .lc-note { margin: 0; padding: var(--space-3); border-inline-start: 3px solid var(--color-primary); border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.8; }
   .lc-error { margin: 0; padding: var(--space-3); color: var(--color-danger, #b42318); background: color-mix(in srgb, #b42318 8%, transparent); border: 1px solid color-mix(in srgb, #b42318 35%, transparent); border-radius: var(--radius-md); }
   .lc-results { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .lc-results[hidden], .lc-savings[hidden], .lc-error[hidden] { display: none !important; }
   .lc-summary { display: grid; grid-template-columns: 1fr; gap: var(--space-2); }
   @media (min-width: 640px) { .lc-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .lc-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-2); min-width: 0; }
