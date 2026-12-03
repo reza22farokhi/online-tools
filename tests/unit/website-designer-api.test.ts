@@ -142,6 +142,7 @@ describe('AI website designer Pages Function', () => {
   });
 
   it('rejects output that omits one of the requested pages', async () => {
+    vi.stubGlobal('fetch', mockProvider(generated));
     const response = await onRequestPost({
       request: makeRequest({ ...validPayload, pages: ['index', 'about', 'services'] }),
       env: { TOKENROUTER_API_KEY: 'test-secret' }
