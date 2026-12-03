@@ -5,7 +5,7 @@ export const meta: ToolMeta = {
   category: 'code',
   name: { fa: 'طراح وب‌سایت با هوش مصنوعی', en: 'AI Website Designer' },
   seoTitle: {
-    fa: 'طراحی سایت با هوش مصنوعی رایگان | ساخت پیش‌نمایش و خروجی ZIP',
+    fa: 'طراحی سایت با هوش مصنوعی رایگان | پیش‌نمایش و ZIP',
     en: 'Free AI Website Designer | Generate a Website Preview and ZIP'
   },
   description: {
