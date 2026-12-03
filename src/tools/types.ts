@@ -20,6 +20,8 @@ export interface ToolMeta {
   popular?: boolean;
   addedAt: string;
   related?: string[];
+  /** Tool sends the user's brief to an AI provider for generation. */
+  remoteProcessing?: boolean;
 }
 
 export interface RegisteredToolMeta extends ToolMeta {
