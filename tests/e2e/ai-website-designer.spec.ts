@@ -46,7 +46,7 @@ for (const pagePath of ['/tools/ai-website-designer/', '/en/tools/ai-website-des
     await expect(tool.frameLocator('[data-preview-frame]').locator('h1')).toHaveText('About Studio Demo');
 
     await tool.locator('[data-view="code"]').click();
-    await expect(tool.locator('[data-code-output]')).toContainText('About Studio Demo');
+    await expect(tool.locator('[data-code-output]')).toHaveValue(/About Studio Demo/);
     await tool.locator('[data-view="preview"]').click();
 
     const downloadPromise = page.waitForEvent('download');
