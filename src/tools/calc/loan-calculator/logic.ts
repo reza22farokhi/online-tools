@@ -44,7 +44,8 @@ function buildSchedule(principal: number, annualRate: number, termMonths: number
     const openingBalance = balance;
     const interestPaid = roundMoney(openingBalance * monthlyRate);
     const amountDue = roundMoney(openingBalance + interestPaid);
-    const payment = Math.min(amountDue, roundMoney(regularPayment + extraMonthlyPayment));
+    const plannedPayment = roundMoney(regularPayment + extraMonthlyPayment);
+    const payment = month === termMonths ? amountDue : Math.min(amountDue, plannedPayment);
     const principalPaid = roundMoney(Math.max(0, payment - interestPaid));
     if (principalPaid <= 0) throw new RangeError('The payment must exceed monthly interest at the selected precision.');
     balance = roundMoney(Math.max(0, openingBalance - principalPaid));
