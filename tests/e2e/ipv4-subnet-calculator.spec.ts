@@ -91,10 +91,9 @@ test('IPv4 calculator applies quick examples, updates on language switch and cop
       value: { writeText: async () => Promise.resolve() }
     });
   });
-  await page.locator('#ipcalc-copy').click();
-  await expect(page.locator('#ipcalc-copy-status')).toHaveText('Report copied.');
-
   await page.locator('[data-lang-toggle]').first().click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
-  await expect(page.locator('#ipcalc-copy-status')).toContainText('گزارش کپی شد');
+  await expect(page.locator('.ipcalc-field').first()).toContainText('آدرس IPv4 یا CIDR');
+  await page.locator('#ipcalc-copy').click();
+  await expect(page.locator('#ipcalc-copy-status')).toHaveText('گزارش کپی شد.');
 });
