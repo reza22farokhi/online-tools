@@ -7,7 +7,7 @@
       </label>
       <label class="ipcalc-field" for="ipcalc-prefix">
         <span data-lang-fa="پیشوند شبکه (۰ تا ۳۲)" data-lang-en="Network prefix (0 to 32)">پیشوند شبکه (۰ تا ۳۲)</span>
-        <input id="ipcalc-prefix" class="input" type="number" min="0" max="32" step="1" value="24" inputmode="numeric">
+        <input id="ipcalc-prefix" class="input" type="text" inputmode="numeric" maxlength="3" value="24" autocomplete="off">
       </label>
     </div>
 
@@ -272,7 +272,9 @@
   });
   copyButton.addEventListener('click', copyReport);
   document.addEventListener('app:languagechange', () => {
-    if (!resultPanel.hidden) calculate();
+    if (!resultPanel.hidden || !errorPanel.hidden) calculate();
   });
 })();
 </script>
+
+<link rel="stylesheet" href="/styles/ipv4-subnet-calculator.css">
