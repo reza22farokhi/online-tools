@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('loan calculator computes a fixed payment and amortization schedule', async ({ page }) => {
   await page.goto('/tools/loan-calculator/?lang=en');
+  await expect(page.locator('#lc-results')).toBeHidden();
   await page.locator('#lc-principal').fill('100000');
   await page.locator('#lc-rate').fill('12');
   await page.locator('#lc-months').fill('12');
