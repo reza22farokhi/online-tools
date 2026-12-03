@@ -2,6 +2,7 @@ import { readdir, stat } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
 const assetRoot = resolve('dist/_astro');
+const publicStyleRoot = resolve('dist/styles');
 const budgets = {
   totalJavaScript: 256 * 1024,
   totalCss: 192 * 1024,
@@ -22,9 +23,15 @@ async function collectFiles(directory) {
   return files;
 }
 
-const assets = await collectFiles(assetRoot);
+const [assets, publicStyles] = await Promise.all([
+  collectFiles(assetRoot),
+  collectFiles(publicStyleRoot)
+]);
 const javascript = assets.filter(file => file.path.endsWith('.js'));
-const stylesheets = assets.filter(file => file.path.endsWith('.css'));
+const stylesheets = [
+  ...assets.filter(file => file.path.endsWith('.css')),
+  ...publicStyles.filter(file => file.path.endsWith('.css'))
+];
 
 if (javascript.length === 0 || stylesheets.length === 0) {
   console.error('Performance budget check failed: expected JS and CSS assets in dist/_astro.');
