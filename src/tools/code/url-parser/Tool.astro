@@ -30,75 +30,121 @@
 <script>
   import { parseUrl, buildUrl, type QueryEntry } from './logic';
   import { copyText, toast } from '../../../lib/ui';
+
   const $ = (id: string) => document.getElementById(id)!;
   const input = $('url-input') as HTMLTextAreaElement;
   const error = $('url-error');
   const panel = $('url-components');
   const output = $('url-output') as HTMLTextAreaElement;
   const copy = $('url-copy') as HTMLButtonElement;
+  const container = $('url-query');
+  const fields = ['protocol', 'hostname', 'port', 'username', 'password', 'path', 'hash'];
   let query: QueryEntry[] = [];
-  const fieldIds = ['protocol','hostname','port','username','password','path','hash'];
-  function val(id: string) { return ($('url-' + id) as HTMLInputElement).value; }
-  function set(id: string, value: string) { ($('url-' + id) as HTMLInputElement).value = value; }
-  function renderQuery() {
-    const container = $('url-query');
-    container.replaceChildren();
-    query.forEach((item, index) => {
-      const row = document.createElement('div');
-      row.className = 'url-query-row';
-      const key = document.createElement('input');
-      key.className = 'input'; key.dir = 'ltr'; key.value = item.key;
-      key.setAttribute('aria-label', 'Query parameter ' + (index + 1) + ' key');
-      const value = document.createElement('input');
-      value.className = 'input'; value.dir = 'ltr'; value.value = item.value;
-      value.setAttribute('aria-label', 'Query parameter ' + (index + 1) + ' value');
-      const remove = document.createElement('button');
-      remove.type = 'button'; remove.className = 'btn'; remove.textContent = '×';
-      remove.setAttribute('aria-label', 'Remove parameter ' + (index + 1));
-      key.addEventListener('input', () => { item.key = key.value; rebuild(); });
-      value.addEventListener('input', () => { item.value = value.value; rebuild(); });
-      remove.addEventListener('click', () => { query.splice(index, 1); renderQuery(); rebuild(); });
-      row.append(key, value, remove); container.append(row);
-    });
-  }
+
+  const value = (id: string) => ($('url-' + id) as HTMLInputElement).value;
+  const set = (id: string, text: string) => { ($('url-' + id) as HTMLInputElement).value = text; };
+
   function rebuild() {
     try {
       output.value = buildUrl({
-        protocol: val('protocol'), hostname: val('hostname'), port: val('port'),
-        username: val('username'), password: val('password'), pathname: val('path'),
-        hash: val('hash'), query
+        protocol: value('protocol'), hostname: value('hostname'), port: value('port'),
+        username: value('username'), password: value('password'), pathname: value('path'),
+        hash: value('hash'), query
       });
-      error.hidden = true; copy.disabled = false;
+      error.hidden = true;
+      copy.disabled = false;
     } catch {
-      output.value = ''; copy.disabled = true;
+      output.value = '';
+      copy.disabled = true;
       error.hidden = false;
-      error.textContent = document.documentElement.lang === 'en' ? 'One or more URL components are invalid.' : 'یک یا چند جزء URL نامعتبر است.';
+      error.textContent = document.documentElement.lang === 'en'
+        ? 'One or more URL components are invalid.' : 'یک یا چند جزء URL نامعتبر است.';
     }
   }
+
+  function renderQuery() {
+    const fragment = document.createDocumentFragment();
+    query.forEach((entry, index) => {
+      const row = document.createElement('div');
+      row.className = 'url-query-row';
+      for (const field of ['key', 'value'] as const) {
+        const input = document.createElement('input');
+        input.className = 'input';
+        input.dir = 'ltr';
+        input.value = entry[field];
+        input.dataset.index = String(index);
+        input.dataset.field = field;
+        input.setAttribute('aria-label', 'Query parameter ' + (index + 1) + ' ' + field);
+        row.append(input);
+      }
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn';
+      remove.textContent = '×';
+      remove.dataset.remove = String(index);
+      remove.setAttribute('aria-label', 'Remove parameter ' + (index + 1));
+      row.append(remove);
+      fragment.append(row);
+    });
+    container.replaceChildren(fragment);
+  }
+
   function parse() {
     const result = parseUrl(input.value);
     if (!result.ok) {
-      error.hidden = false; error.textContent = result.error;
-      panel.hidden = true; copy.disabled = true; return;
+      error.hidden = false;
+      error.textContent = result.error;
+      panel.hidden = true;
+      copy.disabled = true;
+      return;
     }
-    error.hidden = true; panel.hidden = false;
-    const v = result.value;
-    const parsedFields: Record<string, string> = {
-      protocol: v.protocol, hostname: v.hostname, port: v.port,
-      username: v.username, password: v.password, path: v.pathname, hash: v.hash
+    error.hidden = true;
+    panel.hidden = false;
+    const url = result.value;
+    const values: Record<string, string> = {
+      protocol: url.protocol, hostname: url.hostname, port: url.port,
+      username: url.username, password: url.password, path: url.pathname, hash: url.hash
     };
-    for (const id of fieldIds) set(id, parsedFields[id] ?? '');
-    query = v.query.map(entry => ({...entry}));
-    renderQuery(); rebuild();
+    fields.forEach(id => set(id, values[id] ?? ''));
+    query = url.query;
+    renderQuery();
+    rebuild();
   }
+
+  container.addEventListener('input', event => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    const entry = query[Number(target.dataset.index)];
+    const field = target.dataset.field;
+    if (entry && (field === 'key' || field === 'value')) {
+      entry[field] = target.value;
+      rebuild();
+    }
+  });
+  container.addEventListener('click', event => {
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement) || target.dataset.remove === undefined) return;
+    query.splice(Number(target.dataset.remove), 1);
+    renderQuery();
+    rebuild();
+  });
+  fields.forEach(id => $('url-' + id).addEventListener('input', rebuild));
   $('url-parse').addEventListener('click', parse);
-  $('url-add').addEventListener('click', () => { query.push({key:'',value:''}); renderQuery(); rebuild(); });
-  for (const id of fieldIds) $( 'url-' + id).addEventListener('input', rebuild);
+  $('url-add').addEventListener('click', () => {
+    if (query.length >= 500) return;
+    query.push({ key: '', value: '' });
+    renderQuery();
+    rebuild();
+  });
   copy.addEventListener('click', async () => {
     const ok = await copyText(output.value);
-    toast(ok ? (document.documentElement.lang === 'en' ? 'URL copied.' : 'URL کپی شد.') : (document.documentElement.lang === 'en' ? 'Copy failed.' : 'کپی انجام نشد.'), ok ? 'success' : 'error');
+    toast(ok
+      ? (document.documentElement.lang === 'en' ? 'URL copied.' : 'URL کپی شد.')
+      : (document.documentElement.lang === 'en' ? 'Copy failed.' : 'کپی انجام نشد.'), ok ? 'success' : 'error');
   });
-  input.addEventListener('keydown', event => { if (event.ctrlKey && event.key === 'Enter') parse(); });
+  input.addEventListener('keydown', event => {
+    if (event.ctrlKey && event.key === 'Enter') parse();
+  });
   parse();
 </script>
 <style>
