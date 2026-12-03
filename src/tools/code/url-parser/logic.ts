@@ -12,7 +12,7 @@ export function parseUrl(input: string): ParseResult {
   if (source.length > MAX_URL_LENGTH) return { ok: false, error: 'URL exceeds the 8,192-character limit.' };
   try {
     const url = new URL(source);
-    if (!['http:', 'https:', 'ftp:', 'mailto:', 'tel:'].includes(url.protocol)) {
+    if (!['http:', 'https:', 'ftp:'].includes(url.protocol)) {
       return { ok: false, error: 'Unsupported URL scheme.' };
     }
     return { ok: true, value: {
@@ -30,6 +30,9 @@ export function buildUrl(parts: {
   pathname?: string; hash?: string; query?: QueryEntry[];
 }): string {
   const protocol = parts.protocol.endsWith(':') ? parts.protocol : parts.protocol + ':';
+  if (!['http:', 'https:', 'ftp:'].includes(protocol.toLowerCase())) throw new Error('Unsupported URL scheme.');
+  if (!parts.hostname || parts.hostname.length > 253) throw new Error('Invalid hostname.');
+  if ((parts.query?.length ?? 0) > 500) throw new Error('Too many query parameters.');
   const url = new URL(protocol + '//' + parts.hostname);
   if (parts.username || parts.password) {
     url.username = parts.username ?? '';
