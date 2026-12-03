@@ -6,11 +6,11 @@ export const meta: ToolMeta = {
   name: { fa: 'طراح وب‌سایت با هوش مصنوعی', en: 'AI Website Designer' },
   seoTitle: {
     fa: 'طراحی سایت با هوش مصنوعی رایگان | پیش‌نمایش و ZIP',
-    en: 'Free AI Website Designer | Generate a Website Preview and ZIP'
+    en: 'Free AI Website Designer | Preview & ZIP Export'
   },
   description: {
     fa: 'با توضیح ساده، چندصفحه‌ای وب‌سایت بسازید؛ سبک و رنگ‌ها را انتخاب کنید، پیش‌نمایش ایزوله ببینید و فایل‌های HTML و CSS را به‌صورت ZIP دریافت کنید.',
-    en: 'Describe your project, choose a visual style and colors, generate a multi-page website, preview it in an isolated frame, and export HTML and CSS files as a ZIP.'
+    en: 'Create responsive multi-page websites from a brief, preview them securely, and export editable HTML and CSS files as a ZIP archive.'
   },
   keywords: [
     'ai website builder', 'website designer', 'html generator', 'website generator',
