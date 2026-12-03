@@ -1,5 +1,5 @@
 import { readdir, stat } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 const assetRoot = resolve('dist/_astro');
 const budgets = {
@@ -40,6 +40,11 @@ const metrics = {
   largestJavaScript: largest(javascript),
   largestCss: largest(stylesheets)
 };
+
+console.log('Largest JavaScript assets:');
+for (const file of [...javascript].sort((a, b) => b.size - a.size).slice(0, 15)) {
+  console.log(`- ${relative(assetRoot, file.path)}: ${file.size.toLocaleString()} bytes`);
+}
 
 console.log('Static asset performance budget (raw bytes):');
 for (const [key, value] of Object.entries(metrics)) {
