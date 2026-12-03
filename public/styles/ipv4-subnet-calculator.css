@@ -1,0 +1,21 @@
+.ipcalc-tool{display:flex;flex-direction:column;gap:var(--space-4)}
+.ipcalc-form{display:flex;flex-direction:column;gap:var(--space-3)}
+.ipcalc-input-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(8rem,1fr);gap:var(--space-3)}
+.ipcalc-field{display:flex;flex-direction:column;gap:var(--space-1);font-size:.9rem;font-weight:600}
+.ipcalc-hint,.ipcalc-footnote{margin:0;color:var(--color-text-muted);font-size:.82rem;line-height:1.7}
+.ipcalc-examples,.ipcalc-actions{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2)}
+.ipcalc-examples{font-size:.82rem;color:var(--color-text-muted)}
+.ipcalc-example{font-size:.78rem;padding-inline:.65rem;min-height:2.1rem;font-family:var(--font-mono);direction:ltr}
+.ipcalc-actions{margin-top:var(--space-1)}
+.ipcalc-error{margin:0;padding:var(--space-2) var(--space-3);border:1px solid var(--color-danger);border-radius:var(--radius-sm);color:var(--color-danger);font-size:.9rem}
+.ipcalc-results{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-2)}
+.ipcalc-result-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding-bottom:var(--space-2);border-bottom:1px solid var(--color-border)}
+.ipcalc-eyebrow{margin:0 0 .25rem;color:var(--color-text-muted);font-size:.72rem;letter-spacing:.07em}
+.ipcalc-result-heading h2{margin:0;font:700 1.15rem var(--font-mono);direction:ltr;text-align:start;overflow-wrap:anywhere}
+.ipcalc-type{padding:.25rem .65rem;border-radius:99px;background:var(--color-primary);color:white;font:600 .85rem var(--font-mono);white-space:nowrap;direction:ltr}
+.ipcalc-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin:0}
+.ipcalc-result-grid div{min-width:0;padding:var(--space-2);border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
+.ipcalc-result-grid dt{margin:0 0 .35rem;color:var(--color-text-muted);font-size:.78rem;line-height:1.5}
+.ipcalc-result-grid dd{margin:0;color:var(--color-text);font:600 .92rem var(--font-mono);direction:ltr;text-align:start;overflow-wrap:anywhere}
+.ipcalc-copy-status{min-height:1.3em;margin:0;color:var(--color-text-muted);font-size:.8rem}
+@media(max-width:520px){.ipcalc-input-grid{grid-template-columns:1fr}.ipcalc-result-grid{grid-template-columns:1fr}.ipcalc-result-heading{align-items:flex-start}}
