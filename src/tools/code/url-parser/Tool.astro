@@ -6,6 +6,7 @@
     <button class="btn" id="url-copy" type="button" disabled data-lang-fa="کپی URL خروجی" data-lang-en="Copy rebuilt URL">کپی URL خروجی</button>
   </div>
   <p id="url-error" role="alert" class="url-error" hidden></p>
+  <p id="url-status" class="url-note" role="status" hidden></p>
   <section id="url-components" class="url-components" hidden aria-live="polite">
     <h3 data-lang-fa="اجزای آدرس" data-lang-en="URL components">اجزای آدرس</h3>
     <div class="url-grid">
@@ -27,39 +28,55 @@
   </section>
   <p class="url-note" data-lang-fa="تمام پردازش‌ها در مرورگر انجام می‌شود. پارامترهای تکراری حفظ می‌شوند. URLهای دارای اطلاعات ورود را در دستگاه‌های مشترک وارد نکنید." data-lang-en="All processing stays in your browser. Duplicate query parameters are preserved. Avoid entering credential-bearing URLs on shared devices.">تمام پردازش‌ها در مرورگر انجام می‌شود. پارامترهای تکراری حفظ می‌شوند. URLهای دارای اطلاعات ورود را در دستگاه‌های مشترک وارد نکنید.</p>
 </div>
-<script>
-  import { parseUrl, buildUrl, type QueryEntry } from './logic';
-  import { copyText, toast } from '../../../lib/ui';
-
-  const $ = (id: string) => document.getElementById(id)!;
-  const input = $('url-input') as HTMLTextAreaElement;
+<script is:inline>
+(() => {
+  const $ = id => document.getElementById(id);
+  const input = $('url-input');
   const error = $('url-error');
+  const status = $('url-status');
   const panel = $('url-components');
-  const output = $('url-output') as HTMLTextAreaElement;
-  const copy = $('url-copy') as HTMLButtonElement;
+  const output = $('url-output');
+  const copy = $('url-copy');
   const container = $('url-query');
   const fields = ['protocol', 'hostname', 'port', 'username', 'password', 'path', 'hash'];
-  let query: QueryEntry[] = [];
+  const english = document.documentElement.lang === 'en';
+  const message = (fa, en) => english ? en : fa;
+  let query = [];
 
-  const value = (id: string) => ($('url-' + id) as HTMLInputElement).value;
-  const set = (id: string, text: string) => { ($('url-' + id) as HTMLInputElement).value = text; };
+  function parseUrl(value) {
+    const source = value.trim();
+    if (!source) throw new Error('URL is required.');
+    if (source.length > 8192) throw new Error('URL exceeds the 8,192-character limit.');
+    const url = new URL(source);
+    if (!['http:', 'https:', 'ftp:'].includes(url.protocol)) throw new Error('Unsupported URL scheme.');
+    return {
+      protocol: url.protocol, hostname: url.hostname, port: url.port,
+      username: url.username, password: url.password, path: url.pathname, hash: url.hash,
+      query: Array.from(url.searchParams, ([key, value]) => ({ key, value }))
+    };
+  }
 
-  function rebuild() {
-    try {
-      output.value = buildUrl({
-        protocol: value('protocol'), hostname: value('hostname'), port: value('port'),
-        username: value('username'), password: value('password'), pathname: value('path'),
-        hash: value('hash'), query
-      });
-      error.hidden = true;
-      copy.disabled = false;
-    } catch {
-      output.value = '';
-      copy.disabled = true;
-      error.hidden = false;
-      error.textContent = document.documentElement.lang === 'en'
-        ? 'One or more URL components are invalid.' : 'یک یا چند جزء URL نامعتبر است.';
-    }
+  function buildUrl() {
+    const protocol = $('url-protocol').value.replace(/:$/, '') + ':';
+    const hostname = $('url-hostname').value;
+    const port = $('url-port').value;
+    if (!['http:', 'https:', 'ftp:'].includes(protocol.toLowerCase())) throw new Error('Unsupported URL scheme.');
+    if (!hostname || hostname.length > 253 || /[\\s\\/?#@]/.test(hostname)) throw new Error('Invalid hostname.');
+    if (port && (!/^\\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535)) throw new Error('Invalid port.');
+    if (query.length > 500) throw new Error('Too many query parameters.');
+
+    const url = new URL(protocol + '//' + hostname);
+    url.username = $('url-username').value;
+    url.password = $('url-password').value;
+    if (port) url.port = port;
+    const path = $('url-path').value;
+    url.pathname = path.startsWith('/') ? path : '/' + path;
+    const hash = $('url-hash').value;
+    url.hash = hash ? (hash.startsWith('#') ? hash : '#' + hash) : '';
+    url.search = '';
+    query.forEach(item => url.searchParams.append(item.key, item.value));
+    if (url.href.length > 8192) throw new Error('Rebuilt URL exceeds the 8,192-character limit.');
+    return url.href;
   }
 
   function renderQuery() {
@@ -67,21 +84,21 @@
     query.forEach((entry, index) => {
       const row = document.createElement('div');
       row.className = 'url-query-row';
-      for (const field of ['key', 'value'] as const) {
+      ['key', 'value'].forEach(field => {
         const input = document.createElement('input');
         input.className = 'input';
         input.dir = 'ltr';
         input.value = entry[field];
-        input.dataset.index = String(index);
+        input.dataset.index = index;
         input.dataset.field = field;
         input.setAttribute('aria-label', 'Query parameter ' + (index + 1) + ' ' + field);
         row.append(input);
-      }
+      });
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'btn';
       remove.textContent = '×';
-      remove.dataset.remove = String(index);
+      remove.dataset.remove = index;
       remove.setAttribute('aria-label', 'Remove parameter ' + (index + 1));
       row.append(remove);
       fragment.append(row);
@@ -89,26 +106,37 @@
     container.replaceChildren(fragment);
   }
 
-  function parse() {
-    const result = parseUrl(input.value);
-    if (!result.ok) {
+  function rebuild() {
+    try {
+      output.value = buildUrl();
+      error.hidden = true;
+      status.hidden = true;
+      copy.disabled = false;
+    } catch {
+      output.value = '';
+      copy.disabled = true;
       error.hidden = false;
-      error.textContent = result.error;
+      error.textContent = message('یک یا چند جزء URL نامعتبر است.', 'One or more URL components are invalid.');
+    }
+  }
+
+  function parse() {
+    try {
+      const url = parseUrl(input.value);
+      fields.forEach(id => { $('url-' + id).value = url[id]; });
+      query = url.query;
+      error.hidden = true;
+      panel.hidden = false;
+      renderQuery();
+      rebuild();
+    } catch (reason) {
+      error.hidden = false;
+      error.textContent = reason instanceof Error && reason.message
+        ? reason.message : message('آدرس URL معتبر نیست.', 'The URL is invalid.');
       panel.hidden = true;
       copy.disabled = true;
-      return;
+      status.hidden = true;
     }
-    error.hidden = true;
-    panel.hidden = false;
-    const url = result.value;
-    const values: Record<string, string> = {
-      protocol: url.protocol, hostname: url.hostname, port: url.port,
-      username: url.username, password: url.password, path: url.pathname, hash: url.hash
-    };
-    fields.forEach(id => set(id, values[id] ?? ''));
-    query = url.query;
-    renderQuery();
-    rebuild();
   }
 
   container.addEventListener('input', event => {
@@ -137,15 +165,27 @@
     rebuild();
   });
   copy.addEventListener('click', async () => {
-    const ok = await copyText(output.value);
-    toast(ok
-      ? (document.documentElement.lang === 'en' ? 'URL copied.' : 'URL کپی شد.')
-      : (document.documentElement.lang === 'en' ? 'Copy failed.' : 'کپی انجام نشد.'), ok ? 'success' : 'error');
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(output.value);
+      else {
+        output.focus();
+        output.select();
+        if (!document.execCommand('copy')) throw new Error('Copy failed');
+      }
+      status.textContent = message('URL کپی شد.', 'URL copied.');
+      status.hidden = false;
+      error.hidden = true;
+    } catch {
+      status.hidden = true;
+      error.textContent = message('کپی انجام نشد.', 'Copy failed.');
+      error.hidden = false;
+    }
   });
   input.addEventListener('keydown', event => {
     if (event.ctrlKey && event.key === 'Enter') parse();
   });
   parse();
+})();
 </script>
 <style>
 .url-tool{display:flex;flex-direction:column;gap:var(--space-3)}
