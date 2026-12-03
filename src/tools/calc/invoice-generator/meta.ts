@@ -9,8 +9,8 @@ export const meta: ToolMeta = {
     en: 'Free Invoice and Quote Generator with Tax and Discounts'
   },
   description: {
-    fa: 'فاکتور و پیش‌فاکتور حرفه‌ای بسازید، ردیف‌های کالا و خدمات را اضافه کنید و جمع، تخفیف و مالیات را خودکار محاسبه کنید؛ خروجی PDF با چاپ مرورگر و بدون ارسال اطلاعات مالی.',
-    en: 'Create professional invoices and quotes, add unlimited line items, calculate discounts and tax automatically, and save a PDF through your browser’s print dialog. Your entries stay on your device.'
+    fa: 'فاکتور و پیش‌فاکتور آنلاین بسازید؛ اقلام و قیمت‌ها را وارد کنید، تخفیف و مالیات را محاسبه و سند نهایی را با قالب A4 به PDF ذخیره کنید.',
+    en: 'Create invoices and quotes online. Add items, apply discounts and tax, calculate totals, and save an A4 PDF directly from your browser.'
   },
   keywords: [
     'invoice generator', 'free invoice maker', 'quote generator', 'estimate maker',
