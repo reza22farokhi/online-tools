@@ -58,6 +58,7 @@ import { faqs as text_to_speech } from './faqs/text-to-speech';
 import { faqs as invoice_generator } from './faqs/invoice-generator';
 import { faqs as loan_calculator } from './faqs/loan-calculator';
 import { faqs as ipv4_subnet_calculator } from './faqs/ipv4-subnet-calculator';
+import { faqs as ai_website_designer } from './faqs/ai-website-designer';
 
 export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'word-counter': word_counter,
@@ -117,6 +118,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'invoice-generator': invoice_generator,
   'loan-calculator': loan_calculator,
   'ipv4-subnet-calculator': ipv4_subnet_calculator,
+  'ai-website-designer': ai_website_designer,
 };
 
 export function getFaqsFor(slug: string): ToolFaqItem[] {

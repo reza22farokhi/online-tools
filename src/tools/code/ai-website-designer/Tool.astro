@@ -1,0 +1,448 @@
+---
+---
+<section class="awd-shell" data-website-designer>
+  <div class="awd-heading">
+    <div>
+      <span class="awd-kicker" data-lang-fa="طراحی وب با هوش مصنوعی" data-lang-en="AI-POWERED WEB DESIGN">طراحی وب با هوش مصنوعی</span>
+      <h2 data-lang-fa="ایده‌ات را به وب‌سایت تبدیل کن" data-lang-en="Turn your idea into a website">ایده‌ات را به وب‌سایت تبدیل کن</h2>
+      <p data-lang-fa="نیازی به کدنویسی نیست. مشخصات پروژه را وارد کن، طرح را بساز، پیش‌نمایش بگیر و فایل‌ها را دریافت کن." data-lang-en="No coding required. Describe your project, generate a design, preview it, and export the files.">نیازی به کدنویسی نیست. مشخصات پروژه را وارد کن، طرح را بساز، پیش‌نمایش بگیر و فایل‌ها را دریافت کن.</p>
+    </div>
+    <div class="awd-step" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
+  </div>
+
+  <div class="awd-grid">
+    <form class="awd-form card" data-designer-form>
+      <div class="awd-section-title">
+        <h3 data-lang-fa="۱. درباره وب‌سایت" data-lang-en="1. About your website">۱. درباره وب‌سایت</h3>
+        <span data-lang-fa="اطلاعات ضروری" data-lang-en="Required details">اطلاعات ضروری</span>
+      </div>
+
+      <div class="awd-field">
+        <label for="awd-name" data-lang-fa="نام وب‌سایت یا برند" data-lang-en="Website or brand name">نام وب‌سایت یا برند</label>
+        <input class="input" id="awd-name" name="siteName" maxlength="70" required
+          placeholder="مثلاً: استودیو آفتاب" data-lang-placeholder-fa="مثلاً: استودیو آفتاب" data-lang-placeholder-en="e.g. Sunlight Studio">
+      </div>
+
+      <div class="awd-field">
+        <label for="awd-description" data-lang-fa="چه کاری انجام می‌دهد؟" data-lang-en="What does it do?">چه کاری انجام می‌دهد؟</label>
+        <textarea class="textarea" id="awd-description" name="description" rows="4" maxlength="1800" required
+          placeholder="محصول، خدمات یا هدف وب‌سایت را با جزئیات توضیح بده..." data-lang-placeholder-fa="محصول، خدمات یا هدف وب‌سایت را با جزئیات توضیح بده..." data-lang-placeholder-en="Describe the product, services, or purpose of the website..."></textarea>
+        <span class="awd-hint" data-lang-fa="هرچه توضیحات دقیق‌تر باشد، خروجی مرتبط‌تر خواهد بود." data-lang-en="More specific details lead to a more relevant result.">هرچه توضیحات دقیق‌تر باشد، خروجی مرتبط‌تر خواهد بود.</span>
+      </div>
+
+      <div class="awd-two">
+        <div class="awd-field">
+          <label for="awd-audience" data-lang-fa="مخاطبان اصلی" data-lang-en="Target audience">مخاطبان اصلی</label>
+          <input class="input" id="awd-audience" name="audience" maxlength="240" placeholder="مثلاً مشتریان فروشگاه" data-lang-placeholder-fa="مثلاً مشتریان فروشگاه" data-lang-placeholder-en="e.g. online shoppers">
+        </div>
+        <div class="awd-field">
+          <label for="awd-type" data-lang-fa="نوع وب‌سایت" data-lang-en="Website type">نوع وب‌سایت</label>
+          <select class="select" id="awd-type" name="siteType">
+            <option value="business" data-lang-fa="شرکتی / خدماتی" data-lang-en="Business / Services">شرکتی / خدماتی</option>
+            <option value="portfolio" data-lang-fa="نمونه‌کار / شخصی" data-lang-en="Portfolio / Personal">نمونه‌کار / شخصی</option>
+            <option value="product" data-lang-fa="محصول / فروشگاهی" data-lang-en="Product / Store">محصول / فروشگاهی</option>
+            <option value="landing" data-lang-fa="صفحه فرود" data-lang-en="Landing page">صفحه فرود</option>
+            <option value="blog" data-lang-fa="وبلاگ / مجله" data-lang-en="Blog / Magazine">وبلاگ / مجله</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="awd-two">
+        <div class="awd-field">
+          <label for="awd-language" data-lang-fa="زبان وب‌سایت خروجی" data-lang-en="Generated website language">زبان وب‌سایت خروجی</label>
+          <select class="select" id="awd-language" name="language">
+            <option value="fa" data-lang-fa="فارسی (راست‌چین)" data-lang-en="Persian (RTL)">فارسی (راست‌چین)</option>
+            <option value="en" data-lang-fa="انگلیسی (چپ‌چین)" data-lang-en="English (LTR)">انگلیسی (چپ‌چین)</option>
+            <option value="fa-en" data-lang-fa="فارسی و انگلیسی" data-lang-en="Persian and English">فارسی و انگلیسی</option>
+          </select>
+        </div>
+        <div class="awd-field">
+          <label for="awd-style" data-lang-fa="سبک طراحی" data-lang-en="Visual direction">سبک طراحی</label>
+          <select class="select" id="awd-style" name="style">
+            <option value="modern" data-lang-fa="مدرن و حرفه‌ای" data-lang-en="Modern and professional">مدرن و حرفه‌ای</option>
+            <option value="minimal" data-lang-fa="مینیمال و خلوت" data-lang-en="Minimal and clean">مینیمال و خلوت</option>
+            <option value="bold" data-lang-fa="جسور و پرانرژی" data-lang-en="Bold and expressive">جسور و پرانرژی</option>
+            <option value="elegant" data-lang-fa="ظریف و لوکس" data-lang-en="Elegant and premium">ظریف و لوکس</option>
+            <option value="creative" data-lang-fa="خلاقانه و متفاوت" data-lang-en="Creative and distinctive">خلاقانه و متفاوت</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="awd-section-title awd-subsection">
+        <h3 data-lang-fa="۲. رنگ‌های اصلی" data-lang-en="2. Brand colors">۲. رنگ‌های اصلی</h3>
+        <span data-lang-fa="قابل شخصی‌سازی" data-lang-en="Customizable">قابل شخصی‌سازی</span>
+      </div>
+      <div class="awd-colors">
+        <label class="awd-color-field" for="awd-primary">
+          <span data-lang-fa="رنگ اصلی" data-lang-en="Primary color">رنگ اصلی</span>
+          <input id="awd-primary" name="primaryColor" type="color" value="#4f46e5">
+          <code>#4F46E5</code>
+        </label>
+        <label class="awd-color-field" for="awd-accent">
+          <span data-lang-fa="رنگ تأکیدی" data-lang-en="Accent color">رنگ تأکیدی</span>
+          <input id="awd-accent" name="accentColor" type="color" value="#0f766e">
+          <code>#0F766E</code>
+        </label>
+      </div>
+
+      <div class="awd-section-title awd-subsection">
+        <h3 data-lang-fa="۳. صفحات موردنیاز" data-lang-en="3. Pages to include">۳. صفحات موردنیاز</h3>
+        <span data-lang-fa="صفحه اصلی اجباری است" data-lang-en="Home is required">صفحه اصلی اجباری است</span>
+      </div>
+      <div class="awd-page-options">
+        <label><input type="checkbox" value="index" checked disabled><span data-lang-fa="صفحه اصلی" data-lang-en="Home">صفحه اصلی</span></label>
+        <label><input type="checkbox" data-page-selection value="about" checked><span data-lang-fa="درباره ما" data-lang-en="About">درباره ما</span></label>
+        <label><input type="checkbox" data-page-selection value="services" checked><span data-lang-fa="خدمات / محصولات" data-lang-en="Services / Products">خدمات / محصولات</span></label>
+        <label><input type="checkbox" data-page-selection value="contact" checked><span data-lang-fa="تماس با ما" data-lang-en="Contact">تماس با ما</span></label>
+        <label><input type="checkbox" data-page-selection value="portfolio"><span data-lang-fa="نمونه‌کارها" data-lang-en="Portfolio">نمونه‌کارها</span></label>
+        <label><input type="checkbox" data-page-selection value="faq"><span data-lang-fa="سؤالات متداول" data-lang-en="FAQ">سؤالات متداول</span></label>
+      </div>
+
+      <div class="awd-field">
+        <label for="awd-notes" data-lang-fa="خواسته‌های تکمیلی (اختیاری)" data-lang-en="Additional instructions (optional)">خواسته‌های تکمیلی (اختیاری)</label>
+        <textarea class="textarea" id="awd-notes" name="notes" rows="3" maxlength="1000"
+          placeholder="مثلاً هدر ثابت، کارت‌های ساده، فضای سفید بیشتر..." data-lang-placeholder-fa="مثلاً هدر ثابت، کارت‌های ساده، فضای سفید بیشتر..." data-lang-placeholder-en="e.g. sticky header, simple cards, more whitespace..."></textarea>
+      </div>
+
+      <button class="btn btn-primary awd-generate" type="submit" data-generate-button>
+        <span aria-hidden="true">✦</span>
+        <span data-lang-fa="ساخت وب‌سایت با هوش مصنوعی" data-lang-en="Generate website with AI">ساخت وب‌سایت با هوش مصنوعی</span>
+      </button>
+      <p class="awd-status" data-status role="status" aria-live="polite"></p>
+    </form>
+
+    <aside class="awd-aside">
+      <div class="awd-aside-card">
+        <span class="awd-aside-icon" aria-hidden="true">✧</span>
+        <h3 data-lang-fa="از ایده تا فایل آماده" data-lang-en="From idea to website files">از ایده تا فایل آماده</h3>
+        <ol>
+          <li><span>01</span><div><strong data-lang-fa="شرح پروژه" data-lang-en="Describe">شرح پروژه</strong><small data-lang-fa="نوع سایت، مخاطب و صفحات را مشخص کن." data-lang-en="Set the website type, audience, and pages.">نوع سایت، مخاطب و صفحات را مشخص کن.</small></div></li>
+          <li><span>02</span><div><strong data-lang-fa="تولید طراحی" data-lang-en="Generate">تولید طراحی</strong><small data-lang-fa="هوش مصنوعی ساختار و کد HTML/CSS را می‌سازد." data-lang-en="AI creates the page structure and HTML/CSS.">هوش مصنوعی ساختار و کد HTML/CSS را می‌سازد.</small></div></li>
+          <li><span>03</span><div><strong data-lang-fa="پیش‌نمایش و خروجی" data-lang-en="Preview and export">پیش‌نمایش و خروجی</strong><small data-lang-fa="صفحات را بررسی و فایل ZIP را دریافت کن." data-lang-en="Review the pages and download the ZIP archive.">صفحات را بررسی و فایل ZIP را دریافت کن.</small></div></li>
+        </ol>
+      </div>
+      <div class="awd-aside-note">
+        <strong data-lang-fa="حریم خصوصی و امنیت" data-lang-en="Privacy and security">حریم خصوصی و امنیت</strong>
+        <p data-lang-fa="شرح پروژه برای تولید کد به مدل هوش مصنوعی ارسال می‌شود. کلیدهای API، رمز عبور یا اطلاعات محرمانه وارد نکن. پیش‌نمایش در محیط ایزوله و بدون دسترسی شبکه اجرا می‌شود." data-lang-en="Your project brief is sent to the AI model to generate code. Never enter API keys, passwords, or confidential information. The preview runs in an isolated frame without network access.">شرح پروژه برای تولید کد به مدل هوش مصنوعی ارسال می‌شود. کلیدهای API، رمز عبور یا اطلاعات محرمانه وارد نکن. پیش‌نمایش در محیط ایزوله و بدون دسترسی شبکه اجرا می‌شود.</p>
+      </div>
+      <div class="awd-aside-note">
+        <strong data-lang-fa="محدودیت نسخه فعلی" data-lang-en="Current version">محدودیت نسخه فعلی</strong>
+        <p data-lang-fa="خروجی شامل صفحات ایستا و CSS است. فرم تماس صرفاً ظاهر نمایشی دارد و برای دریافت پیام باید به سرویس فرم متصل شود. پیش از انتشار عمومی، محتوا و کد خروجی را بازبینی کن." data-lang-en="The export contains static pages and CSS. Contact forms are visual only and need a form service to receive submissions. Review generated content and code before publishing.">خروجی شامل صفحات ایستا و CSS است. فرم تماس صرفاً ظاهر نمایشی دارد و برای دریافت پیام باید به سرویس فرم متصل شود. پیش از انتشار عمومی، محتوا و کد خروجی را بازبینی کن.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="awd-workspace card" data-workspace hidden aria-labelledby="awd-result-title">
+    <div class="awd-result-heading">
+      <div>
+        <span class="awd-kicker" data-lang-fa="خروجی تولیدشده" data-lang-en="GENERATED OUTPUT">خروجی تولیدشده</span>
+        <h3 id="awd-result-title" data-result-title data-lang-fa="وب‌سایت شما آماده پیش‌نمایش است" data-lang-en="Your website is ready to preview">وب‌سایت شما آماده پیش‌نمایش است</h3>
+        <p data-result-summary></p>
+      </div>
+      <span class="awd-file-count" data-file-count></span>
+    </div>
+    <div class="awd-output-toolbar">
+      <label for="awd-page-select" data-lang-fa="صفحه / فایل" data-lang-en="Page / file">صفحه / فایل</label>
+      <select id="awd-page-select" class="select" data-file-select></select>
+      <div class="awd-tabs" role="group" aria-label="Output view">
+        <button type="button" class="btn awd-tab is-active" data-view="preview" aria-pressed="true" data-lang-fa="پیش‌نمایش" data-lang-en="Preview">پیش‌نمایش</button>
+        <button type="button" class="btn awd-tab" data-view="code" aria-pressed="false" data-lang-fa="کد منبع" data-lang-en="Source code">کد منبع</button>
+      </div>
+    </div>
+    <div class="awd-preview" data-preview-panel>
+      <iframe title="Website preview" data-preview-frame sandbox="" referrerpolicy="no-referrer" loading="lazy"></iframe>
+    </div>
+    <div class="awd-code-panel" data-code-panel hidden>
+      <textarea class="textarea awd-code" data-code-output readonly spellcheck="false" aria-label="Generated source code"></textarea>
+    </div>
+    <div class="awd-export-actions">
+      <button type="button" class="btn" data-copy-code data-lang-fa="کپی کد فایل جاری" data-lang-en="Copy current file">کپی کد فایل جاری</button>
+      <button type="button" class="btn" data-download-file data-lang-fa="دریافت فایل جاری" data-lang-en="Download current file">دریافت فایل جاری</button>
+      <button type="button" class="btn btn-primary" data-download-zip data-lang-fa="دریافت کل وب‌سایت (ZIP)" data-lang-en="Download full website (ZIP)">دریافت کل وب‌سایت (ZIP)</button>
+    </div>
+    <p class="awd-export-status" data-export-status role="status" aria-live="polite"></p>
+  </section>
+</section>
+
+<script>
+  import { buildPreviewDocument, createZipArchive, type WebsiteFile } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-website-designer]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-designer-form]');
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    const generateButton = root.querySelector<HTMLButtonElement>('[data-generate-button]');
+    const workspace = root.querySelector<HTMLElement>('[data-workspace]');
+    const fileSelect = root.querySelector<HTMLSelectElement>('[data-file-select]');
+    const previewFrame = root.querySelector<HTMLIFrameElement>('[data-preview-frame]');
+    const previewPanel = root.querySelector<HTMLElement>('[data-preview-panel]');
+    const codePanel = root.querySelector<HTMLElement>('[data-code-panel]');
+    const codeOutput = root.querySelector<HTMLTextAreaElement>('[data-code-output]');
+    const exportStatus = root.querySelector<HTMLElement>('[data-export-status]');
+    const files: WebsiteFile[] = [];
+    let generatedTitle = 'website';
+
+    const copy = (fa: string, en: string) => document.documentElement.lang === 'en' ? en : fa;
+    const value = (name: string) => {
+      const field = form?.elements.namedItem(name);
+      return field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement
+        ? field.value.trim() : '';
+    };
+
+    function setStatus(message: string, isError = false) {
+      if (!status) return;
+      status.textContent = message;
+      status.dataset.error = isError ? 'true' : 'false';
+    }
+
+    function selectedFile(): WebsiteFile | undefined {
+      return files.find(file => file.path === fileSelect?.value);
+    }
+
+    function renderSelectedFile() {
+      const file = selectedFile();
+      if (!file || !previewFrame || !codeOutput || !previewPanel || !codePanel) return;
+      codeOutput.value = file.content;
+      if (file.path.endsWith('.html')) {
+        previewFrame.srcdoc = buildPreviewDocument(file.content, files);
+        previewFrame.hidden = false;
+      } else {
+        previewFrame.srcdoc = '';
+        previewFrame.hidden = true;
+        previewPanel.dataset.cssSelected = 'true';
+      }
+      if (!file.path.endsWith('.css')) delete previewPanel.dataset.cssSelected;
+    }
+
+    function showView(view: 'preview' | 'code') {
+      const isCode = view === 'code';
+      if (previewPanel) previewPanel.hidden = isCode;
+      if (codePanel) codePanel.hidden = !isCode;
+      root?.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(button => {
+        const active = button.dataset.view === view;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function downloadBlob(data: BlobPart, filename: string, type: string) {
+      const url = URL.createObjectURL(new Blob([data], { type }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.hidden = true;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function safeDownloadName(name: string) {
+      return name.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'website';
+    }
+
+    form?.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!form.reportValidity() || !generateButton) return;
+
+      const selectedPages = Array.from(root.querySelectorAll<HTMLInputElement>('[data-page-selection]:checked'))
+        .map(input => input.value);
+      if (selectedPages.length > 5) {
+        setStatus(copy('حداکثر ۵ صفحه اضافی را انتخاب کن.', 'Choose no more than 5 additional pages.'), true);
+        return;
+      }
+
+      const payload = {
+        siteName: value('siteName'),
+        description: value('description'),
+        audience: value('audience'),
+        siteType: value('siteType'),
+        language: value('language'),
+        style: value('style'),
+        primaryColor: value('primaryColor'),
+        accentColor: value('accentColor'),
+        pages: ['index', ...selectedPages],
+        notes: value('notes')
+      };
+
+      generateButton.disabled = true;
+      generateButton.setAttribute('aria-busy', 'true');
+      setStatus(copy('در حال طراحی ساختار و تولید صفحات وب‌سایت…', 'Designing the structure and generating website pages…'));
+      if (workspace) workspace.hidden = true;
+      files.splice(0, files.length);
+
+      try {
+        const response = await fetch('/api/website-designer', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json() as { title?: string; summary?: string; files?: WebsiteFile[]; error?: string };
+        if (!response.ok) throw new Error(data.error || copy('تولید وب‌سایت ناموفق بود.', 'Website generation failed.'));
+        if (!Array.isArray(data.files) || !data.files.some(file => file.path === 'index.html')) {
+          throw new Error(copy('ساختار فایل‌های دریافتی معتبر نیست.', 'The returned file structure is invalid.'));
+        }
+        for (const file of data.files) {
+          if (
+            !file || typeof file.path !== 'string' || typeof file.content !== 'string' ||
+            !/^[a-z0-9][a-z0-9-]{0,40}\.(?:html|css)$/i.test(file.path) ||
+            file.content.length > 100_000
+          ) throw new Error(copy('یکی از فایل‌های تولیدشده معتبر نیست.', 'A generated file is invalid.'));
+          files.push({ path: file.path, content: file.content });
+        }
+        if (files.length > 8) throw new Error(copy('تعداد فایل‌های خروجی بیش از حد مجاز است.', 'Too many output files.'));
+        generatedTitle = safeDownloadName(data.title || payload.siteName);
+        if (fileSelect) {
+          fileSelect.replaceChildren();
+          for (const file of files) {
+            const option = document.createElement('option');
+            option.value = file.path;
+            option.textContent = file.path;
+            fileSelect.append(option);
+          }
+          fileSelect.value = 'index.html';
+        }
+        const title = root.querySelector<HTMLElement>('[data-result-title]');
+        if (title && data.title) title.textContent = data.title;
+        const summary = root.querySelector<HTMLElement>('[data-result-summary]');
+        if (summary) summary.textContent = data.summary || '';
+        const fileCount = root.querySelector<HTMLElement>('[data-file-count]');
+        if (fileCount) fileCount.textContent = copy(files.length + ' فایل', files.length + ' files');
+        if (workspace) workspace.hidden = false;
+        showView('preview');
+        renderSelectedFile();
+        setStatus(copy('وب‌سایت ساخته شد. پیش‌نمایش و فایل‌ها آماده‌اند.', 'Website generated. Preview and files are ready.'));
+        workspace?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : copy('ارتباط با سرویس برقرار نشد.', 'Could not connect to the service.'), true);
+      } finally {
+        generateButton.disabled = false;
+        generateButton.removeAttribute('aria-busy');
+      }
+    });
+
+    fileSelect?.addEventListener('change', renderSelectedFile);
+    root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(button => {
+      button.addEventListener('click', () => showView(button.dataset.view === 'code' ? 'code' : 'preview'));
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-copy-code]')?.addEventListener('click', async () => {
+      const file = selectedFile();
+      if (!file || !exportStatus) return;
+      try {
+        await navigator.clipboard.writeText(file.content);
+        exportStatus.textContent = copy('کد فایل کپی شد.', 'File source copied.');
+      } catch {
+        if (codeOutput) {
+          codeOutput.hidden = false;
+          codeOutput.focus();
+          codeOutput.select();
+          const copied = document.execCommand('copy');
+          codeOutput.setSelectionRange(0, 0);
+          exportStatus.textContent = copied ? copy('کد فایل کپی شد.', 'File source copied.') : copy('کپی خودکار ممکن نیست؛ کد را انتخاب و کپی کن.', 'Automatic copy failed; select and copy the code.');
+        }
+      }
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-download-file]')?.addEventListener('click', () => {
+      const file = selectedFile();
+      if (!file) return;
+      downloadBlob(file.content, file.path, file.path.endsWith('.css') ? 'text/css;charset=utf-8' : 'text/html;charset=utf-8');
+      if (exportStatus) exportStatus.textContent = copy('دریافت فایل آغاز شد.', 'File download started.');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-download-zip]')?.addEventListener('click', () => {
+      if (!files.length || !exportStatus) return;
+      try {
+        const archive = createZipArchive(files);
+        downloadBlob(archive, generatedTitle + '.zip', 'application/zip');
+        exportStatus.textContent = copy('بسته وب‌سایت آماده دریافت است.', 'Website archive is ready to download.');
+      } catch {
+        exportStatus.textContent = copy('ساخت فایل ZIP ناموفق بود.', 'Could not create the ZIP archive.');
+      }
+    });
+  }
+</script>
+
+<style>
+  .awd-shell { display: flex; flex-direction: column; gap: var(--space-4); }
+  .awd-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0 var(--space-3); }
+  .awd-heading h2 { margin: 0 0 var(--space-2); }
+  .awd-heading p { max-width: 62ch; color: var(--color-text-muted); margin: 0; }
+  .awd-kicker { color: var(--color-primary); font-size: .75rem; font-weight: 800; letter-spacing: .08em; display: inline-block; margin-bottom: var(--space-2); }
+  .awd-step { display: flex; gap: 7px; direction: ltr; flex-shrink: 0; }
+  .awd-step span { width: 35px; height: 35px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--color-border); color: var(--color-text-muted); font: 700 .7rem var(--font-mono); }
+  .awd-step span:first-child { border-color: var(--color-primary); color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+  .awd-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(230px, .75fr); gap: var(--space-3); align-items: start; }
+  .awd-form { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+  .awd-section-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .awd-section-title h3 { margin: 0; font-size: 1rem; }
+  .awd-section-title > span { color: var(--color-text-muted); font-size: .73rem; }
+  .awd-subsection { padding-top: var(--space-3); border-top: 1px solid var(--color-border); }
+  .awd-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .awd-field > label { font-size: .88rem; font-weight: 700; }
+  .awd-field .textarea { font-family: var(--font-sans); min-height: 90px; }
+  .awd-hint { color: var(--color-text-muted); font-size: .76rem; }
+  .awd-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .awd-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .awd-color-field { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-2); font-size: .83rem; }
+  .awd-color-field span { flex: 1; font-weight: 600; }
+  .awd-color-field input { width: 34px; height: 34px; padding: 2px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
+  .awd-color-field code { font-size: .7rem; color: var(--color-text-muted); direction: ltr; }
+  .awd-page-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .awd-page-options label { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: .86rem; cursor: pointer; }
+  .awd-page-options input { accent-color: var(--color-primary); width: 16px; height: 16px; }
+  .awd-generate { width: 100%; min-height: 48px; font-weight: 800; }
+  .awd-generate span:first-child { font-size: 1.2rem; }
+  .awd-status, .awd-export-status { color: var(--color-text-muted); font-size: .85rem; margin: 0; min-height: 1.4em; }
+  .awd-status[data-error="true"] { color: var(--color-danger); }
+  .awd-aside { display: flex; flex-direction: column; gap: var(--space-3); }
+  .awd-aside-card { border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); background: var(--color-surface-2); }
+  .awd-aside-icon { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: color-mix(in srgb, var(--color-primary) 13%, transparent); color: var(--color-primary); font-size: 1.5rem; margin-bottom: var(--space-3); }
+  .awd-aside-card h3 { font-size: 1rem; margin-bottom: var(--space-3); }
+  .awd-aside-card ol { list-style: none; display: flex; flex-direction: column; gap: var(--space-3); padding: 0; margin: 0; }
+  .awd-aside-card li { display: flex; align-items: flex-start; gap: var(--space-2); }
+  .awd-aside-card li > span { font: 700 .75rem var(--font-mono); color: var(--color-primary); padding-top: 2px; }
+  .awd-aside-card li div { display: flex; flex-direction: column; gap: 3px; }
+  .awd-aside-card strong { font-size: .86rem; }
+  .awd-aside-card small { color: var(--color-text-muted); font-size: .77rem; line-height: 1.6; }
+  .awd-aside-note { border-inline-start: 3px solid var(--color-primary); background: var(--color-surface-2); border-radius: var(--radius-sm); padding: var(--space-3); }
+  .awd-aside-note strong { font-size: .85rem; }
+  .awd-aside-note p { color: var(--color-text-muted); font-size: .78rem; margin: var(--space-1) 0 0; line-height: 1.7; }
+  .awd-workspace { margin-top: var(--space-2); scroll-margin-top: calc(var(--header-h) + var(--space-3)); }
+  .awd-result-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-3); }
+  .awd-result-heading h3 { margin: 0 0 var(--space-1); font-size: 1.15rem; }
+  .awd-result-heading p { color: var(--color-text-muted); margin: 0; font-size: .88rem; }
+  .awd-file-count { white-space: nowrap; border-radius: var(--radius-full); background: var(--color-surface-2); padding: 4px 10px; font-size: .75rem; color: var(--color-text-muted); }
+  .awd-output-toolbar { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+  .awd-output-toolbar > label { font-size: .83rem; font-weight: 700; }
+  .awd-output-toolbar > .select { width: auto; min-width: 160px; max-width: 100%; }
+  .awd-tabs { display: flex; gap: 6px; margin-inline-start: auto; }
+  .awd-tab { padding-inline: var(--space-3); min-height: 36px; font-size: .82rem; }
+  .awd-tab.is-active { color: var(--color-primary); border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 9%, transparent); }
+  .awd-preview { height: min(68vh, 680px); min-height: 420px; border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; background: #fff; }
+  .awd-preview iframe { width: 100%; height: 100%; display: block; border: 0; background: #fff; }
+  .awd-preview[data-css-selected="true"] { display: grid; place-items: center; background: var(--color-surface-2); }
+  .awd-preview[data-css-selected="true"]::after { content: "CSS file — switch to Source code to inspect"; color: var(--color-text-muted); font-size: .85rem; }
+  .awd-code-panel { min-height: 420px; }
+  .awd-code { width: 100%; min-height: 420px; direction: ltr; text-align: left; white-space: pre; overflow: auto; font-size: .78rem; }
+  .awd-export-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+  @media (max-width: 760px) {
+    .awd-grid { grid-template-columns: 1fr; }
+    .awd-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .awd-aside-card { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .awd-heading { align-items: flex-start; }
+    .awd-step { display: none; }
+    .awd-two, .awd-colors, .awd-page-options, .awd-aside { grid-template-columns: 1fr; }
+    .awd-result-heading { flex-direction: column; }
+    .awd-output-toolbar { align-items: stretch; }
+    .awd-output-toolbar > .select { width: 100%; }
+    .awd-tabs { margin-inline-start: 0; width: 100%; }
+    .awd-tabs .btn { flex: 1; }
+    .awd-preview { min-height: 350px; height: 55vh; }
+    .awd-export-actions > .btn { flex: 1 1 100%; }
+  }
+</style>

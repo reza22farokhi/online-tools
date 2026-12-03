@@ -56,6 +56,7 @@ import { meta as urlParserMeta } from './code/url-parser/meta';
 import { meta as invoiceGeneratorMeta } from './calc/invoice-generator/meta';
 import { meta as loanCalculatorMeta } from './calc/loan-calculator/meta';
 import { meta as ipv4SubnetCalculatorMeta } from './code/ipv4-subnet-calculator/meta';
+import { meta as aiWebsiteDesignerMeta } from './code/ai-website-designer/meta';
 export const categories: CategoryMeta[] = [
   { slug: 'text', fa: 'متن', en: 'Text', icon: '📝' },
   { slug: 'code', fa: 'برنامه‌نویسی', en: 'Code', icon: '💻' },
@@ -77,7 +78,7 @@ const registeredTools: Omit<ToolMeta, 'qaProfile'>[] = [
   imageResizerMeta, backgroundRemoverMeta, imageCompressorMeta, formatConverterMeta, colorPickerMeta,
   paletteGeneratorMeta, gradientGeneratorMeta, contrastCheckerMeta, boxShadowMeta,
   fileInfoMeta, fileToBase64Meta, multiCalendarMeta, unixTimestampMeta,
-  dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta, textToSpeechMeta, urlParserMeta, invoiceGeneratorMeta, loanCalculatorMeta, ipv4SubnetCalculatorMeta
+  dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta, textToSpeechMeta, urlParserMeta, invoiceGeneratorMeta, loanCalculatorMeta, ipv4SubnetCalculatorMeta, aiWebsiteDesignerMeta
 ];
 
 const QA_PROFILE_BY_CATEGORY: Record<ToolCategory, RegisteredToolMeta['qaProfile']> = {
