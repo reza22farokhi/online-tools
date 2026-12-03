@@ -373,6 +373,7 @@
 
   itemsContainer.addEventListener('input', updatePreview);
   itemsContainer.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
     const remove = event.target.closest('.ig-remove-item');
     if (!remove) return;
     const row = remove.closest('.ig-item-row');
@@ -473,18 +474,17 @@
   }
   @media(max-width:420px){
     .ig-item-row{grid-template-columns:minmax(0,1fr) 2.5rem}
-    .ig-item-description{grid-column:1}
-    .ig-item-quantity,.ig-item-unit-price{grid-row:2}
-    .ig-item-quantity{grid-column:1}
-    .ig-item-unit-price{grid-column:1}
+    .ig-item-description{grid-column:1;grid-row:1}
+    .ig-item-quantity{grid-column:1;grid-row:2}
+    .ig-item-unit-price{grid-column:1;grid-row:3}
     .ig-remove-item{grid-column:2;grid-row:1}
   }
   @media print{
     @page{size:A4;margin:12mm}
     html,body{background:#fff!important}
-    body *{visibility:hidden!important}
-    #ig-document,#ig-document *{visibility:visible!important}
-    #ig-document{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+    :global(body *){visibility:hidden!important}
+    :global(#ig-document),:global(#ig-document *){visibility:visible!important}
+    :global(#ig-document){position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
     .ig-doc-header,.ig-doc-dates,.ig-doc-parties,.ig-doc-table,.ig-doc-bottom,.ig-doc-footer{break-inside:avoid}
     .ig-doc-table-wrap{overflow:visible!important}
   }
