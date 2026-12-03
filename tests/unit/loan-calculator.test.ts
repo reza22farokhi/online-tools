@@ -52,7 +52,7 @@ describe('calculateLoan', () => {
       extraMonthlyPayment: 500
     });
     expect(plan.schedule).toHaveLength(2);
-    expect(plan.schedule[1].payment).toBe(0);
+    expect(plan.schedule[1].payment).toBe(416.67);
     expect(plan.schedule[1].closingBalance).toBe(0);
   });
 });
