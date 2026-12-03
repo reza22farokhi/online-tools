@@ -90,175 +90,245 @@
   </section>
 </div>
 
-<script>
-  import { calculateLoan } from './logic';
+<script is:inline>
+  (() => {
+    const principalInput = document.getElementById('lc-principal');
+    const rateInput = document.getElementById('lc-rate');
+    const monthsInput = document.getElementById('lc-months');
+    const extraInput = document.getElementById('lc-extra');
+    const currencyInput = document.getElementById('lc-currency');
+    const errorEl = document.getElementById('lc-error');
+    const resultsEl = document.getElementById('lc-results');
+    const paymentEl = document.getElementById('lc-payment');
+    const payoffEl = document.getElementById('lc-payoff-months');
+    const interestEl = document.getElementById('lc-total-interest');
+    const totalPaidEl = document.getElementById('lc-total-paid');
+    const savingsEl = document.getElementById('lc-savings');
+    const interestSavedEl = document.getElementById('lc-interest-saved');
+    const monthsSavedEl = document.getElementById('lc-months-saved');
+    const scheduleBody = document.querySelector('#lc-schedule tbody');
+    const exportButton = document.getElementById('lc-export');
+    const isEnglish = () => document.documentElement.lang === 'en';
+    let latestSchedule = [];
 
-  const root = document.querySelector<HTMLElement>('[data-lc-root]');
-  const principalInput = document.getElementById('lc-principal') as HTMLInputElement | null;
-  const rateInput = document.getElementById('lc-rate') as HTMLInputElement | null;
-  const monthsInput = document.getElementById('lc-months') as HTMLInputElement | null;
-  const extraInput = document.getElementById('lc-extra') as HTMLInputElement | null;
-  const currencyInput = document.getElementById('lc-currency') as HTMLSelectElement | null;
-  const errorEl = document.getElementById('lc-error');
-  const resultsEl = document.getElementById('lc-results');
-  const paymentEl = document.getElementById('lc-payment');
-  const payoffEl = document.getElementById('lc-payoff-months');
-  const interestEl = document.getElementById('lc-total-interest');
-  const totalPaidEl = document.getElementById('lc-total-paid');
-  const savingsEl = document.getElementById('lc-savings');
-  const interestSavedEl = document.getElementById('lc-interest-saved');
-  const monthsSavedEl = document.getElementById('lc-months-saved');
-  const scheduleBody = document.querySelector<HTMLTableSectionElement>('#lc-schedule tbody');
-  const exportButton = document.getElementById('lc-export') as HTMLButtonElement | null;
-  const isEnglish = () => document.documentElement.lang === 'en';
+    const roundMoney = value => Math.round((value + Number.EPSILON) * 100) / 100;
+    const text = (fa, en) => isEnglish() ? en : fa;
 
-  let latestSchedule: ReturnType<typeof calculateLoan>['schedule'] = [];
+    function validateLoanInput(input) {
+      if (!Number.isFinite(input.principal) || input.principal < 0.01 || input.principal > 1000000000000) {
+        throw new RangeError('Principal must be greater than zero and within the supported limit.');
+      }
+      if (!Number.isFinite(input.annualRate) || input.annualRate < 0 || input.annualRate > 1000) {
+        throw new RangeError('Annual interest rate must be between 0 and 1000 percent.');
+      }
+      if (!Number.isInteger(input.termMonths) || input.termMonths < 1 || input.termMonths > 1200) {
+        throw new RangeError('Loan term must be a whole number between 1 and 1200 months.');
+      }
+      const extra = input.extraMonthlyPayment === undefined ? 0 : input.extraMonthlyPayment;
+      if (!Number.isFinite(extra) || extra < 0 || extra > 1000000000000) {
+        throw new RangeError('Extra monthly payment must be zero or greater and within the supported limit.');
+      }
+    }
 
-  function numberFormat(value: number): string {
-    return new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR', {
-      maximumFractionDigits: 2,
-      minimumFractionDigits: 2
-    }).format(value);
-  }
+    function monthlyPayment(principal, annualRate, termMonths) {
+      validateLoanInput({ principal, annualRate, termMonths });
+      const monthlyRate = annualRate / 1200;
+      if (monthlyRate === 0) return Math.max(0.01, roundMoney(principal / termMonths));
+      const factor = Math.pow(1 + monthlyRate, -termMonths);
+      return Math.max(0.01, roundMoney((principal * monthlyRate) / (1 - factor)));
+    }
 
-  function currencyFormat(value: number): string {
-    const currency = currencyInput?.value || 'USD';
-    try {
+    function buildSchedule(principal, annualRate, termMonths, regularPayment, extraPayment) {
+      const monthlyRate = annualRate / 1200;
+      const rows = [];
+      let balance = roundMoney(principal);
+      for (let month = 1; month <= termMonths && balance > 0; month += 1) {
+        const openingBalance = balance;
+        const interestPaid = roundMoney(openingBalance * monthlyRate);
+        const amountDue = roundMoney(openingBalance + interestPaid);
+        const plannedPayment = roundMoney(regularPayment + extraPayment);
+        const payment = month === termMonths ? amountDue : Math.min(amountDue, plannedPayment);
+        const principalPaid = roundMoney(Math.max(0, payment - interestPaid));
+        if (principalPaid <= 0) throw new RangeError('The payment must exceed monthly interest at the selected precision.');
+        balance = roundMoney(Math.max(0, openingBalance - principalPaid));
+        rows.push({
+          month,
+          openingBalance,
+          payment: roundMoney(payment),
+          principalPaid,
+          interestPaid,
+          closingBalance: balance
+        });
+      }
+      if (balance > 0.01) throw new RangeError('The selected payment does not amortize the loan within the term.');
+      return rows;
+    }
+
+    function summarize(schedule) {
+      return {
+        firstPayment: schedule[0] ? schedule[0].payment : 0,
+        payoffMonths: schedule.length,
+        totalInterest: roundMoney(schedule.reduce((sum, row) => sum + row.interestPaid, 0)),
+        totalPaid: roundMoney(schedule.reduce((sum, row) => sum + row.payment, 0))
+      };
+    }
+
+    function calculateLoan(input) {
+      validateLoanInput(input);
+      const extra = input.extraMonthlyPayment === undefined ? 0 : input.extraMonthlyPayment;
+      const regularPayment = monthlyPayment(input.principal, input.annualRate, input.termMonths);
+      const baseline = summarize(buildSchedule(input.principal, input.annualRate, input.termMonths, regularPayment, 0));
+      const schedule = extra > 0
+        ? buildSchedule(input.principal, input.annualRate, input.termMonths, regularPayment, extra)
+        : buildSchedule(input.principal, input.annualRate, input.termMonths, regularPayment, 0);
+      const actual = summarize(schedule);
+      return {
+        regularPayment,
+        ...actual,
+        interestSaved: roundMoney(Math.max(0, baseline.totalInterest - actual.totalInterest)),
+        monthsSaved: Math.max(0, baseline.payoffMonths - actual.payoffMonths),
+        schedule
+      };
+    }
+
+    function numberFormat(value) {
       return new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR', {
-        style: 'currency',
-        currency,
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
+        maximumFractionDigits: 2,
+        minimumFractionDigits: 2
       }).format(value);
-    } catch {
-      return numberFormat(value) + ' ' + currency;
-    }
-  }
-
-  function text(fa: string, en: string): string {
-    return isEnglish() ? en : fa;
-  }
-
-  function clearResults(): void {
-    if (resultsEl) resultsEl.hidden = true;
-    if (savingsEl) savingsEl.hidden = true;
-    if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
-    if (exportButton) exportButton.disabled = true;
-    latestSchedule = [];
-    if (scheduleBody) scheduleBody.replaceChildren();
-    for (const id of ['lc-payment', 'lc-payoff-months', 'lc-total-interest', 'lc-total-paid', 'lc-interest-saved', 'lc-months-saved']) {
-      const element = document.getElementById(id);
-      if (element) element.textContent = '—';
-    }
-  }
-
-  function render(): void {
-    if (!principalInput || !rateInput || !monthsInput || !extraInput) return;
-    const values = [principalInput.value, rateInput.value, monthsInput.value, extraInput.value];
-    if (values.slice(0, 3).some(value => value.trim() === '') || values[3].trim() === '') {
-      clearResults();
-      return;
     }
 
-    try {
-      const plan = calculateLoan({
-        principal: Number(principalInput.value),
-        annualRate: Number(rateInput.value),
-        termMonths: Number(monthsInput.value),
-        extraMonthlyPayment: Number(extraInput.value)
-      });
-      if (!resultsEl || !paymentEl || !payoffEl || !interestEl || !totalPaidEl || !scheduleBody) return;
+    function currencyFormat(value) {
+      const currency = currencyInput ? currencyInput.value : 'USD';
+      try {
+        return new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR', {
+          style: 'currency',
+          currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(value);
+      } catch {
+        return numberFormat(value) + ' ' + currency;
+      }
+    }
 
+    function clearResults() {
+      if (resultsEl) resultsEl.hidden = true;
+      if (savingsEl) savingsEl.hidden = true;
       if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
-      resultsEl.hidden = false;
-      paymentEl.textContent = currencyFormat(plan.regularPayment);
-      payoffEl.textContent = new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(plan.payoffMonths);
-      interestEl.textContent = currencyFormat(plan.totalInterest);
-      totalPaidEl.textContent = currencyFormat(plan.totalPaid);
+      if (exportButton) exportButton.disabled = true;
+      latestSchedule = [];
+      if (scheduleBody) scheduleBody.replaceChildren();
+      ['lc-payment', 'lc-payoff-months', 'lc-total-interest', 'lc-total-paid', 'lc-interest-saved', 'lc-months-saved'].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = '—';
+      });
+    }
 
-      const hasExtra = Number(extraInput.value) > 0;
-      if (savingsEl) savingsEl.hidden = !hasExtra;
-      if (hasExtra && interestSavedEl && monthsSavedEl) {
-        interestSavedEl.textContent = text('صرفه‌جویی سود: ', 'Interest saved: ') + currencyFormat(plan.interestSaved);
-        monthsSavedEl.textContent = text('کاهش مدت: ', 'Time saved: ') + new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(plan.monthsSaved) + text(' ماه', ' months');
+    function render() {
+      if (!principalInput || !rateInput || !monthsInput || !extraInput) return;
+      const values = [principalInput.value, rateInput.value, monthsInput.value, extraInput.value];
+      if (values.slice(0, 3).some(value => value.trim() === '') || values[3].trim() === '') {
+        clearResults();
+        return;
       }
-
-      latestSchedule = plan.schedule;
-      const fragment = document.createDocumentFragment();
-      for (const row of plan.schedule) {
-        const tr = document.createElement('tr');
-        const values = [
-          new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(row.month),
-          currencyFormat(row.openingBalance),
-          currencyFormat(row.payment),
-          currencyFormat(row.principalPaid),
-          currencyFormat(row.interestPaid),
-          currencyFormat(row.closingBalance)
-        ];
-        for (const value of values) {
-          const td = document.createElement('td');
-          td.textContent = value;
-          tr.append(td);
+      try {
+        const plan = calculateLoan({
+          principal: Number(principalInput.value),
+          annualRate: Number(rateInput.value),
+          termMonths: Number(monthsInput.value),
+          extraMonthlyPayment: Number(extraInput.value)
+        });
+        if (!resultsEl || !paymentEl || !payoffEl || !interestEl || !totalPaidEl || !scheduleBody) return;
+        if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
+        resultsEl.hidden = false;
+        paymentEl.textContent = currencyFormat(plan.regularPayment);
+        payoffEl.textContent = new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(plan.payoffMonths);
+        interestEl.textContent = currencyFormat(plan.totalInterest);
+        totalPaidEl.textContent = currencyFormat(plan.totalPaid);
+        const hasExtra = Number(extraInput.value) > 0;
+        if (savingsEl) savingsEl.hidden = !hasExtra;
+        if (hasExtra && interestSavedEl && monthsSavedEl) {
+          interestSavedEl.textContent = text('صرفه‌جویی سود: ', 'Interest saved: ') + currencyFormat(plan.interestSaved);
+          monthsSavedEl.textContent = text('کاهش مدت: ', 'Time saved: ') + new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(plan.monthsSaved) + text(' ماه', ' months');
         }
-        fragment.append(tr);
-      }
-      scheduleBody.replaceChildren(fragment);
-      if (exportButton) exportButton.disabled = false;
-    } catch (error) {
-      clearResults();
-      if (errorEl) {
-        const message = error instanceof Error ? error.message : '';
-        const known = message.includes('Principal') || message.includes('principal')
-          ? text('مبلغ وام باید بیشتر از صفر و در محدوده مجاز باشد.', 'Principal must be greater than zero and within the supported limit.')
-          : message.includes('interest rate')
-            ? text('نرخ سود باید بین صفر تا ۱۰۰۰ درصد باشد.', 'Annual interest rate must be between 0 and 1000 percent.')
-            : message.includes('term')
-              ? text('مدت وام باید عدد صحیحی بین ۱ تا ۱۲۰۰ ماه باشد.', 'Loan term must be a whole number between 1 and 1200 months.')
-              : message.includes('Extra') || message.includes('extra')
-                ? text('پرداخت اضافه باید صفر یا بیشتر باشد.', 'Extra monthly payment must be zero or greater.')
-                : text('این مقادیر قابل محاسبه نیستند؛ ورودی‌ها را بررسی کنید.', 'These values cannot be calculated. Please check the inputs.');
-        errorEl.textContent = known;
-        errorEl.hidden = false;
+        latestSchedule = plan.schedule;
+        const fragment = document.createDocumentFragment();
+        plan.schedule.forEach(row => {
+          const tr = document.createElement('tr');
+          [
+            new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(row.month),
+            currencyFormat(row.openingBalance),
+            currencyFormat(row.payment),
+            currencyFormat(row.principalPaid),
+            currencyFormat(row.interestPaid),
+            currencyFormat(row.closingBalance)
+          ].forEach(value => {
+            const td = document.createElement('td');
+            td.textContent = value;
+            tr.append(td);
+          });
+          fragment.append(tr);
+        });
+        scheduleBody.replaceChildren(fragment);
+        if (exportButton) exportButton.disabled = false;
+      } catch (error) {
+        clearResults();
+        if (errorEl) {
+          const message = error instanceof Error ? error.message : '';
+          const known = message.includes('Principal') || message.includes('principal')
+            ? text('مبلغ وام باید بیشتر از صفر و در محدوده مجاز باشد.', 'Principal must be greater than zero and within the supported limit.')
+            : message.includes('interest rate')
+              ? text('نرخ سود باید بین صفر تا ۱۰۰۰ درصد باشد.', 'Annual interest rate must be between 0 and 1000 percent.')
+              : message.includes('term')
+                ? text('مدت وام باید عدد صحیحی بین ۱ تا ۱۲۰۰ ماه باشد.', 'Loan term must be a whole number between 1 and 1200 months.')
+                : message.includes('Extra') || message.includes('extra')
+                  ? text('پرداخت اضافه باید صفر یا بیشتر باشد.', 'Extra monthly payment must be zero or greater.')
+                  : text('این مقادیر قابل محاسبه نیستند؛ ورودی‌ها را بررسی کنید.', 'These values cannot be calculated. Please check the inputs.');
+          errorEl.textContent = known;
+          errorEl.hidden = false;
+        }
       }
     }
-  }
 
-  function exportCsv(): void {
-    if (!latestSchedule.length) return;
-    const headers = isEnglish()
-      ? ['Month', 'Opening balance', 'Payment', 'Principal', 'Interest', 'Closing balance']
-      : ['قسط', 'مانده ابتدا', 'مبلغ پرداخت', 'اصل قسط', 'سود قسط', 'مانده پایان'];
-    const rows = latestSchedule.map(row => [
-      row.month,
-      row.openingBalance.toFixed(2),
-      row.payment.toFixed(2),
-      row.principalPaid.toFixed(2),
-      row.interestPaid.toFixed(2),
-      row.closingBalance.toFixed(2)
-    ]);
-    const csv = '\uFEFF' + [headers, ...rows].map(row => row.join(',')).join('\r\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'loan-amortization-' + new Date().toISOString().slice(0, 10) + '.csv';
-    anchor.hidden = true;
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+    function exportCsv() {
+      if (!latestSchedule.length) return;
+      const headers = isEnglish()
+        ? ['Month', 'Opening balance', 'Payment', 'Principal', 'Interest', 'Closing balance']
+        : ['قسط', 'مانده ابتدا', 'مبلغ پرداخت', 'اصل قسط', 'سود قسط', 'مانده پایان'];
+      const rows = latestSchedule.map(row => [
+        row.month,
+        row.openingBalance.toFixed(2),
+        row.payment.toFixed(2),
+        row.principalPaid.toFixed(2),
+        row.interestPaid.toFixed(2),
+        row.closingBalance.toFixed(2)
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows].map(row => row.join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'loan-amortization-' + new Date().toISOString().slice(0, 10) + '.csv';
+      anchor.hidden = true;
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
 
-  for (const input of [principalInput, rateInput, monthsInput, extraInput, currencyInput]) {
-    input?.addEventListener('input', render);
-    input?.addEventListener('change', render);
-  }
-  exportButton?.addEventListener('click', exportCsv);
-  document.addEventListener('app:languagechange', render);
-  if (root) render();
+    [principalInput, rateInput, monthsInput, extraInput, currencyInput].forEach(input => {
+      if (!input) return;
+      input.addEventListener('input', render);
+      input.addEventListener('change', render);
+    });
+    if (exportButton) exportButton.addEventListener('click', exportCsv);
+    document.addEventListener('app:languagechange', render);
+    render();
+  })();
 </script>
 
-<style>
+<style is:inline>
   .lc-tool { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
   .lc-fields { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
   @media (min-width: 640px) { .lc-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
