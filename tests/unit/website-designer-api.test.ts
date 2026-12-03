@@ -143,6 +143,22 @@ describe('AI website designer Pages Function', () => {
     expect(response.status).toBe(502);
   });
 
+  it('rejects real form elements because static exports cannot submit data safely', async () => {
+    const unsafe = {
+      ...generated,
+      files: [
+        { path: 'index.html', content: '<html><body><form><input name="email"><button>Send</button></form></body></html>' },
+        generated.files[1]
+      ]
+    };
+    vi.stubGlobal('fetch', mockProvider(unsafe));
+    const response = await onRequestPost({
+      request: makeRequest(validPayload),
+      env: { TOKENROUTER_API_KEY: 'test-secret' }
+    });
+    expect(response.status).toBe(502);
+  });
+
   it('rejects generated pages that load remote images or other remote assets', async () => {
     const unsafe = {
       ...generated,

@@ -21,7 +21,7 @@ const SYSTEM_PROMPT=[
 'Write all visible copy in the requested language. For Persian, set lang="fa" and dir="rtl", use natural Persian copy, right-aligned layout and system fonts. For English use lang="en" and dir="ltr". For bilingual output, represent both languages clearly on the main page and provide additional pages in the primary language specified by the description.',
 'Honor the requested primary and accent hex colors. Use a restrained professional palette, strong visual hierarchy, generous spacing, modern responsive layout, good mobile navigation, visible keyboard focus, and WCAG AA contrast for normal text.',
 'Do not invent testimonials, awards, statistics, client logos, addresses, phone numbers, staff biographies, opening hours, certifications, prices, guarantees, or factual business claims. Use only facts in the brief. Use clearly labeled editable placeholders for missing owner-specific information. Avoid fake social proof.',
-'The output must be static HTML and CSS only. Do not include any script tags, inline event handlers, JavaScript URLs, iframe, object, embed, meta refresh, form actions, external scripts, external stylesheets, remote fonts, remote images, analytics, tracking pixels, CDN links, or @import rules. Do not reference remote resources. Use CSS gradients, shapes, and simple inline SVG decorations when visuals are needed.',
+'The output must be static HTML and CSS only. Do not include any script tags, inline event handlers, JavaScript URLs, iframe, object, embed, meta refresh, form elements, form actions, external scripts, external stylesheets, remote fonts, remote images, analytics, tracking pixels, CDN links, or @import rules. Do not reference remote resources. Represent contact-form visuals with non-interactive sections, divs, and labels only. Use CSS gradients, shapes, and simple inline SVG decorations when visuals are needed.',
 'Contact forms may be included as visual-only UI and must not submit data. Do not promise that forms, payments, authentication, booking, or databases work unless they are actually implemented in this static export.',
 'Make the site tailored to the provided project rather than using generic lorem ipsum. Keep the HTML and CSS clean, readable, and suitable for manual editing and static hosting.'
 ].join('\n');
@@ -75,7 +75,7 @@ function validateGeneratedFiles(value:unknown):{title:string;summary:string;file
   const path=file.path.toLowerCase(), content=file.content.trim();
   if(!/^[a-z0-9][a-z0-9-]{0,40}\.(?:html|css)$/.test(path)||seen.has(path)||!content||content.length>MAX_FILE_CHARS) return null;
   if(path.endsWith('.html')) {
-   if(!/<html\b/i.test(content)||/<(?:script|iframe|object|embed|base)\b/i.test(content)||
+   if(!/<html\b/i.test(content)||/<(?:script|iframe|object|embed|base|form)\b/i.test(content)||
     /\son[a-z][a-z0-9_-]*\s*=/i.test(content)||/\bjavascript\s*:/i.test(content)||
     /\bdata\s*:\s*text\/html/i.test(content)||/<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(content)||
     /\b(?:action|formaction)\s*=/i.test(content)) return null;
