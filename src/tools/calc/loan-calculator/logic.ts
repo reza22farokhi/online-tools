@@ -30,9 +30,9 @@ const roundMoney = (value: number): number => Math.round((value + Number.EPSILON
 export function calculateMonthlyPayment(principal: number, annualRate: number, termMonths: number): number {
   validateLoanInput({ principal, annualRate, termMonths });
   const monthlyRate = annualRate / 1200;
-  if (monthlyRate === 0) return roundMoney(principal / termMonths);
+  if (monthlyRate === 0) return Math.max(0.01, roundMoney(principal / termMonths));
   const factor = Math.pow(1 + monthlyRate, -termMonths);
-  return roundMoney((principal * monthlyRate) / (1 - factor));
+  return Math.max(0.01, roundMoney((principal * monthlyRate) / (1 - factor)));
 }
 
 function buildSchedule(principal: number, annualRate: number, termMonths: number, regularPayment: number, extraMonthlyPayment: number): AmortizationRow[] {
