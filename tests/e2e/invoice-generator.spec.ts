@@ -72,3 +72,31 @@ test('invoice preview stays within a narrow mobile viewport and localizes to Per
   }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
 });
+
+test('invoice generator initializes dynamic fields in the requested language and preserves edits', async ({ page }) => {
+  await page.goto('/tools/invoice-generator/?lang=en');
+  const description = page.locator('#ig-items [data-field="description"]');
+
+  await expect(description).toHaveValue('Service');
+  await expect(description).toHaveAttribute('aria-label', 'Item or service description');
+  await expect(page.locator('.ig-remove-item')).toHaveAttribute('aria-label', 'Remove line');
+
+  await page.evaluate(() => {
+    localStorage.setItem('pot.lang', 'fa');
+    document.documentElement.lang = 'fa';
+    document.documentElement.dir = 'rtl';
+    document.dispatchEvent(new Event('app:languagechange'));
+  });
+  await expect(description).toHaveValue('خدمات');
+  await expect(description).toHaveAttribute('aria-label', 'شرح کالا یا خدمات');
+
+  await description.fill('خدمت سفارشی');
+  await page.evaluate(() => {
+    localStorage.setItem('pot.lang', 'en');
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+    document.dispatchEvent(new Event('app:languagechange'));
+  });
+  await expect(description).toHaveValue('خدمت سفارشی');
+  await expect(description).toHaveAttribute('aria-label', 'Item or service description');
+});
