@@ -1,0 +1,491 @@
+<div class="ig-tool">
+  <div class="ig-controls">
+    <section class="ig-panel">
+      <h2 data-lang-fa="اطلاعات سند" data-lang-en="Document details">اطلاعات سند</h2>
+      <div class="ig-grid ig-document-fields">
+        <label for="ig-type"><span data-lang-fa="نوع سند" data-lang-en="Document type">نوع سند</span>
+          <select id="ig-type" class="input">
+            <option value="invoice" data-lang-fa="فاکتور" data-lang-en="Invoice">فاکتور</option>
+            <option value="quote" data-lang-fa="پیش‌فاکتور" data-lang-en="Quote">پیش‌فاکتور</option>
+          </select>
+        </label>
+        <label for="ig-number"><span data-lang-fa="شماره سند" data-lang-en="Document number">شماره سند</span>
+          <input id="ig-number" class="input" type="text" maxlength="40" autocomplete="off">
+        </label>
+        <label for="ig-date"><span data-lang-fa="تاریخ صدور" data-lang-en="Issue date">تاریخ صدور</span>
+          <input id="ig-date" class="input" type="date">
+        </label>
+        <label for="ig-due"><span data-lang-fa="تاریخ سررسید" data-lang-en="Due date">تاریخ سررسید</span>
+          <input id="ig-due" class="input" type="date">
+        </label>
+        <label for="ig-currency"><span data-lang-fa="واحد پول" data-lang-en="Currency">واحد پول</span>
+          <select id="ig-currency" class="input">
+            <option value="IRT" data-lang-fa="تومان (IRT)" data-lang-en="Toman (IRT)">تومان (IRT)</option>
+            <option value="IRR" data-lang-fa="ریال (IRR)" data-lang-en="Iranian rial (IRR)">ریال (IRR)</option>
+            <option value="USD" data-lang-fa="دلار آمریکا (USD)" data-lang-en="US dollar (USD)">دلار آمریکا (USD)</option>
+            <option value="EUR" data-lang-fa="یورو (EUR)" data-lang-en="Euro (EUR)">یورو (EUR)</option>
+            <option value="GBP" data-lang-fa="پوند (GBP)" data-lang-en="Pound sterling (GBP)">پوند (GBP)</option>
+            <option value="RON" data-lang-fa="لئوی رومانی (RON)" data-lang-en="Romanian leu (RON)">لئوی رومانی (RON)</option>
+            <option value="TRY" data-lang-fa="لیر ترکیه (TRY)" data-lang-en="Turkish lira (TRY)">لیر ترکیه (TRY)</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <div class="ig-parties">
+      <section class="ig-panel">
+        <h2 data-lang-fa="اطلاعات فروشنده" data-lang-en="Seller details">اطلاعات فروشنده</h2>
+        <div class="ig-fields">
+          <label for="ig-seller"><span data-lang-fa="نام فروشنده / شرکت" data-lang-en="Seller / company name">نام فروشنده / شرکت</span>
+            <input id="ig-seller" class="input" type="text" maxlength="120" autocomplete="organization">
+          </label>
+          <label for="ig-seller-contact"><span data-lang-fa="تلفن یا ایمیل" data-lang-en="Phone or email">تلفن یا ایمیل</span>
+            <input id="ig-seller-contact" class="input" type="text" maxlength="120" autocomplete="off">
+          </label>
+          <label for="ig-seller-address"><span data-lang-fa="نشانی" data-lang-en="Address">نشانی</span>
+            <input id="ig-seller-address" class="input" type="text" maxlength="240" autocomplete="street-address">
+          </label>
+        </div>
+      </section>
+
+      <section class="ig-panel">
+        <h2 data-lang-fa="اطلاعات مشتری" data-lang-en="Customer details">اطلاعات مشتری</h2>
+        <div class="ig-fields">
+          <label for="ig-customer"><span data-lang-fa="نام مشتری / شرکت" data-lang-en="Customer / company name">نام مشتری / شرکت</span>
+            <input id="ig-customer" class="input" type="text" maxlength="120" autocomplete="off">
+          </label>
+          <label for="ig-customer-contact"><span data-lang-fa="تلفن یا ایمیل" data-lang-en="Phone or email">تلفن یا ایمیل</span>
+            <input id="ig-customer-contact" class="input" type="text" maxlength="120" autocomplete="off">
+          </label>
+          <label for="ig-customer-address"><span data-lang-fa="نشانی" data-lang-en="Address">نشانی</span>
+            <input id="ig-customer-address" class="input" type="text" maxlength="240" autocomplete="off">
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <section class="ig-panel">
+      <div class="ig-section-heading">
+        <h2 data-lang-fa="اقلام و خدمات" data-lang-en="Items and services">اقلام و خدمات</h2>
+        <button id="ig-add-item" type="button" class="btn" data-lang-fa="افزودن ردیف" data-lang-en="Add line">افزودن ردیف</button>
+      </div>
+      <div class="ig-item-head" aria-hidden="true">
+        <span data-lang-fa="شرح" data-lang-en="Description">شرح</span>
+        <span data-lang-fa="تعداد" data-lang-en="Quantity">تعداد</span>
+        <span data-lang-fa="قیمت واحد" data-lang-en="Unit price">قیمت واحد</span>
+        <span data-lang-fa="حذف" data-lang-en="Remove">حذف</span>
+      </div>
+      <div id="ig-items" class="ig-items"></div>
+      <p class="ig-hint" data-lang-fa="حداکثر ۱۰۰ ردیف؛ مبالغ تا دو رقم اعشار محاسبه می‌شوند." data-lang-en="Up to 100 lines; amounts are calculated to two decimal places.">حداکثر ۱۰۰ ردیف؛ مبالغ تا دو رقم اعشار محاسبه می‌شوند.</p>
+    </section>
+
+    <section class="ig-panel">
+      <h2 data-lang-fa="تخفیف و مالیات" data-lang-en="Discount and tax">تخفیف و مالیات</h2>
+      <div class="ig-grid">
+        <label for="ig-discount"><span data-lang-fa="تخفیف (درصد)" data-lang-en="Discount (%)">تخفیف (درصد)</span>
+          <input id="ig-discount" class="input" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal">
+        </label>
+        <label for="ig-tax"><span data-lang-fa="مالیات (درصد)" data-lang-en="Tax (%)">مالیات (درصد)</span>
+          <input id="ig-tax" class="input" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal">
+        </label>
+      </div>
+      <label for="ig-notes" class="ig-notes-label"><span data-lang-fa="توضیحات و شرایط پرداخت (اختیاری)" data-lang-en="Notes and payment terms (optional)">توضیحات و شرایط پرداخت (اختیاری)</span>
+        <textarea id="ig-notes" class="textarea" rows="3" maxlength="1000"></textarea>
+      </label>
+    </section>
+
+    <p id="ig-error" class="ig-error" role="alert" hidden></p>
+    <div class="ig-actions">
+      <button id="ig-print" type="button" class="btn btn-primary"><span data-lang-fa="چاپ / ذخیره PDF" data-lang-en="Print / Save PDF">چاپ / ذخیره PDF</span></button>
+    </div>
+    <p class="ig-hint" data-lang-fa="برای دریافت PDF، در پنجره چاپ مرورگر گزینه «ذخیره به‌صورت PDF» را انتخاب کنید. اطلاعات این فرم در مرورگر می‌ماند و پس از بستن صفحه ذخیره نخواهد بود." data-lang-en="To create a PDF, choose “Save as PDF” in your browser’s print dialog. Form entries stay in this page and are not saved when you close it.">برای دریافت PDF، در پنجره چاپ مرورگر گزینه «ذخیره به‌صورت PDF» را انتخاب کنید. اطلاعات این فرم در مرورگر می‌ماند و پس از بستن صفحه ذخیره نخواهد بود.</p>
+  </div>
+
+  <article id="ig-document" class="ig-document" dir="rtl">
+    <header class="ig-doc-header">
+      <div>
+        <p class="ig-eyebrow" data-lang-fa="سند فروش" data-lang-en="SALES DOCUMENT">سند فروش</p>
+        <h2 id="ig-p-title">فاکتور</h2>
+      </div>
+      <div class="ig-doc-number">
+        <span data-lang-fa="شماره سند" data-lang-en="Document no.">شماره سند</span>
+        <strong id="ig-p-number">—</strong>
+      </div>
+    </header>
+
+    <div class="ig-doc-dates">
+      <p><span data-lang-fa="تاریخ صدور" data-lang-en="Issue date">تاریخ صدور</span><strong id="ig-p-date">—</strong></p>
+      <p><span data-lang-fa="سررسید" data-lang-en="Due date">سررسید</span><strong id="ig-p-due">—</strong></p>
+      <p><span data-lang-fa="واحد پول" data-lang-en="Currency">واحد پول</span><strong id="ig-p-currency">IRT</strong></p>
+    </div>
+
+    <div class="ig-doc-parties">
+      <section>
+        <h3 data-lang-fa="فروشنده" data-lang-en="From">فروشنده</h3>
+        <strong id="ig-p-seller">—</strong>
+        <p id="ig-p-seller-contact"></p>
+        <p id="ig-p-seller-address"></p>
+      </section>
+      <section>
+        <h3 data-lang-fa="صورتحساب برای" data-lang-en="Bill to">صورتحساب برای</h3>
+        <strong id="ig-p-customer">—</strong>
+        <p id="ig-p-customer-contact"></p>
+        <p id="ig-p-customer-address"></p>
+      </section>
+    </div>
+
+    <div class="ig-doc-table-wrap">
+      <table class="ig-doc-table">
+        <thead>
+          <tr>
+            <th data-lang-fa="ردیف" data-lang-en="#">ردیف</th>
+            <th data-lang-fa="شرح کالا یا خدمات" data-lang-en="Description">شرح کالا یا خدمات</th>
+            <th data-lang-fa="تعداد" data-lang-en="Qty">تعداد</th>
+            <th data-lang-fa="قیمت واحد" data-lang-en="Unit price">قیمت واحد</th>
+            <th data-lang-fa="مبلغ" data-lang-en="Amount">مبلغ</th>
+          </tr>
+        </thead>
+        <tbody id="ig-p-items"></tbody>
+      </table>
+    </div>
+
+    <div class="ig-doc-bottom">
+      <div id="ig-p-notes-wrap" class="ig-doc-notes" hidden>
+        <h3 data-lang-fa="توضیحات" data-lang-en="Notes">توضیحات</h3>
+        <p id="ig-p-notes"></p>
+      </div>
+      <dl class="ig-totals">
+        <div><dt data-lang-fa="جمع جزء" data-lang-en="Subtotal">جمع جزء</dt><dd id="ig-p-subtotal">—</dd></div>
+        <div><dt id="ig-p-discount-label">تخفیف (۰٪)</dt><dd id="ig-p-discount">—</dd></div>
+        <div><dt id="ig-p-tax-label">مالیات (۰٪)</dt><dd id="ig-p-tax">—</dd></div>
+        <div class="ig-grand-total"><dt data-lang-fa="مبلغ نهایی" data-lang-en="Total due">مبلغ نهایی</dt><dd id="ig-p-total">—</dd></div>
+      </dl>
+    </div>
+    <footer class="ig-doc-footer" data-lang-fa="از همکاری شما سپاسگزاریم." data-lang-en="Thank you for your business.">از همکاری شما سپاسگزاریم.</footer>
+  </article>
+</div>
+
+<script is:inline>
+(() => {
+  const $ = id => document.getElementById(id);
+  const itemsContainer = $('ig-items');
+  const error = $('ig-error');
+  const documentPreview = $('ig-document');
+  const MAX_ITEMS = 100;
+  const MAX_QUANTITY = 1000000;
+  const MAX_UNIT_PRICE = 10000000000;
+
+  const english = () => document.documentElement.lang === 'en';
+  const msg = (fa, en) => english() ? en : fa;
+
+  function localDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+  }
+
+  const today = new Date();
+  const due = new Date(today.getTime());
+  due.setDate(due.getDate() + 14);
+  $('ig-date').value = localDate(today);
+  $('ig-due').value = localDate(due);
+  $('ig-number').value = 'INV-' + localDate(today).replace(/-/g, '');
+
+  function makeInput(field, type, value, faLabel, enLabel, min, max, step) {
+    const input = document.createElement('input');
+    input.type = type;
+    input.className = 'input ig-item-input ig-item-' + field;
+    input.dataset.field = field;
+    input.value = value;
+    input.setAttribute('aria-label', msg(faLabel, enLabel));
+    if (type === 'text') input.maxLength = 180;
+    if (type === 'number') {
+      input.min = String(min);
+      input.max = String(max);
+      input.step = String(step);
+      input.inputMode = 'decimal';
+    }
+    return input;
+  }
+
+  function addItemRow(description, quantity, unitPrice) {
+    if (itemsContainer.children.length >= MAX_ITEMS) return;
+    const row = document.createElement('div');
+    row.className = 'ig-item-row';
+    row.append(
+      makeInput('description', 'text', description, 'شرح کالا یا خدمات', 'Item or service description'),
+      makeInput('quantity', 'number', quantity, 'تعداد', 'Quantity', 0.01, MAX_QUANTITY, 0.01),
+      makeInput('unit-price', 'number', unitPrice, 'قیمت واحد', 'Unit price', 0, MAX_UNIT_PRICE, 0.01)
+    );
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn ig-remove-item';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', msg('حذف ردیف', 'Remove line'));
+    remove.title = msg('حذف ردیف', 'Remove line');
+    row.append(remove);
+    itemsContainer.append(row);
+    $('ig-add-item').disabled = itemsContainer.children.length >= MAX_ITEMS;
+  }
+
+  function readItems() {
+    return Array.from(itemsContainer.querySelectorAll('.ig-item-row')).map(row => ({
+      description: row.querySelector('[data-field="description"]').value.trim(),
+      quantity: row.querySelector('[data-field="quantity"]').value === '' ? NaN : Number(row.querySelector('[data-field="quantity"]').value),
+      unitPrice: row.querySelector('[data-field="unit-price"]').value === '' ? NaN : Number(row.querySelector('[data-field="unit-price"]').value)
+    }));
+  }
+
+  function calculateTotals(rows, discountPercent, taxPercent) {
+    if (rows.length === 0 || rows.length > MAX_ITEMS) throw new Error(msg('تعداد ردیف‌ها معتبر نیست.', 'The number of line items is invalid.'));
+    if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) throw new Error(msg('تخفیف باید بین صفر تا ۱۰۰ درصد باشد.', 'Discount must be between 0 and 100 percent.'));
+    if (!Number.isFinite(taxPercent) || taxPercent < 0 || taxPercent > 100) throw new Error(msg('مالیات باید بین صفر تا ۱۰۰ درصد باشد.', 'Tax must be between 0 and 100 percent.'));
+
+    let subtotalCents = 0;
+    for (const row of rows) {
+      if (!row.description) throw new Error(msg('شرح هر ردیف را وارد کنید.', 'Enter a description for every line item.'));
+      if (!Number.isFinite(row.quantity) || row.quantity <= 0 || row.quantity > MAX_QUANTITY) throw new Error(msg('تعداد باید بیشتر از صفر و در محدوده مجاز باشد.', 'Quantity must be greater than zero and within the allowed limit.'));
+      if (!Number.isFinite(row.unitPrice) || row.unitPrice < 0 || row.unitPrice > MAX_UNIT_PRICE) throw new Error(msg('قیمت واحد معتبر نیست.', 'Unit price is outside the allowed range.'));
+      const lineCents = Math.round(row.quantity * row.unitPrice * 100);
+      if (!Number.isSafeInteger(lineCents) || !Number.isSafeInteger(subtotalCents + lineCents)) throw new Error(msg('مبلغ از محدوده قابل محاسبه بیشتر است.', 'The amount exceeds the safe calculation range.'));
+      subtotalCents += lineCents;
+    }
+
+    const discountCents = Math.min(subtotalCents, Math.round(subtotalCents * discountPercent / 100));
+    const taxableCents = subtotalCents - discountCents;
+    const taxCents = Math.round(taxableCents * taxPercent / 100);
+    const totalCents = taxableCents + taxCents;
+    if (![discountCents, taxableCents, taxCents, totalCents].every(Number.isSafeInteger)) {
+      throw new Error(msg('مبلغ نهایی از محدوده قابل محاسبه بیشتر است.', 'The final total exceeds the safe calculation range.'));
+    }
+    return { subtotalCents, discountCents, taxableCents, taxCents, totalCents };
+  }
+
+  function currencyName(code) {
+    const names = {
+      IRT: ['تومان', 'Toman'], IRR: ['ریال', 'Iranian rial'],
+      USD: ['دلار آمریکا', 'US dollar'], EUR: ['یورو', 'Euro'],
+      GBP: ['پوند', 'Pound sterling'], RON: ['لئوی رومانی', 'Romanian leu'],
+      TRY: ['لیر ترکیه', 'Turkish lira']
+    };
+    return (names[code] || [code, code])[english() ? 1 : 0];
+  }
+
+  function formatNumber(value) {
+    return new Intl.NumberFormat(english() ? 'en-US' : 'fa-IR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(value);
+  }
+
+  function formatMoney(cents) {
+    return formatNumber(cents / 100) + ' ' + currencyName($('ig-currency').value);
+  }
+
+  function formatDate(value) {
+    if (!value) return '—';
+    const date = new Date(value + 'T12:00:00');
+    if (!Number.isFinite(date.getTime())) return '—';
+    return new Intl.DateTimeFormat(english() ? 'en-GB' : 'fa-IR', { dateStyle: 'medium' }).format(date);
+  }
+
+  function setText(id, value) {
+    $(id).textContent = value || '—';
+  }
+
+  function addCell(row, value, tag) {
+    const cell = document.createElement(tag || 'td');
+    cell.textContent = value;
+    row.append(cell);
+    return cell;
+  }
+
+  function updatePreview() {
+    const rows = readItems();
+    const currency = $('ig-currency').value;
+    const discountText = $('ig-discount').value;
+    const taxText = $('ig-tax').value;
+    const discount = discountText === '' ? 0 : Number(discountText);
+    const tax = taxText === '' ? 0 : Number(taxText);
+    const code = currency;
+    documentPreview.dir = english() ? 'ltr' : 'rtl';
+    documentPreview.lang = english() ? 'en' : 'fa';
+
+    $('ig-p-title').textContent = $('ig-type').value === 'quote' ? msg('پیش‌فاکتور', 'Quotation') : msg('فاکتور', 'Invoice');
+    setText('ig-p-number', $('ig-number').value.trim());
+    setText('ig-p-date', formatDate($('ig-date').value));
+    setText('ig-p-due', formatDate($('ig-due').value));
+    setText('ig-p-currency', code + ' · ' + currencyName(code));
+    setText('ig-p-seller', $('ig-seller').value.trim());
+    setText('ig-p-seller-contact', $('ig-seller-contact').value.trim());
+    setText('ig-p-seller-address', $('ig-seller-address').value.trim());
+    setText('ig-p-customer', $('ig-customer').value.trim());
+    setText('ig-p-customer-contact', $('ig-customer-contact').value.trim());
+    setText('ig-p-customer-address', $('ig-customer-address').value.trim());
+
+    const previewItems = $('ig-p-items');
+    previewItems.replaceChildren();
+    rows.forEach((item, index) => {
+      const row = document.createElement('tr');
+      addCell(row, String(index + 1));
+      addCell(row, item.description || '—');
+      addCell(row, Number.isFinite(item.quantity) ? formatNumber(item.quantity) : '—');
+      addCell(row, Number.isFinite(item.unitPrice) ? formatMoney(Math.round(item.unitPrice * 100)) : '—');
+      const lineCents = item.quantity > 0 && item.unitPrice >= 0 && Number.isFinite(item.quantity * item.unitPrice)
+        ? Math.round(item.quantity * item.unitPrice * 100) : NaN;
+      addCell(row, Number.isSafeInteger(lineCents) ? formatMoney(lineCents) : '—');
+      previewItems.append(row);
+    });
+
+    const totalsLabels = {
+      discount: msg('تخفیف', 'Discount'),
+      tax: msg('مالیات', 'Tax')
+    };
+    $('ig-p-discount-label').textContent = totalsLabels.discount + ' (' + formatNumber(discount) + '%)';
+    $('ig-p-tax-label').textContent = totalsLabels.tax + ' (' + formatNumber(tax) + '%)';
+    setText('ig-p-notes', $('ig-notes').value.trim());
+    $('ig-p-notes-wrap').hidden = !$('ig-notes').value.trim();
+
+    try {
+      const totals = calculateTotals(rows, discount, tax);
+      setText('ig-p-subtotal', formatMoney(totals.subtotalCents));
+      setText('ig-p-discount', '− ' + formatMoney(totals.discountCents));
+      setText('ig-p-tax', formatMoney(totals.taxCents));
+      setText('ig-p-total', formatMoney(totals.totalCents));
+      error.hidden = true;
+      return true;
+    } catch (reason) {
+      setText('ig-p-subtotal', '—');
+      setText('ig-p-discount', '—');
+      setText('ig-p-tax', '—');
+      setText('ig-p-total', '—');
+      error.textContent = reason instanceof Error ? reason.message : msg('اطلاعات فاکتور معتبر نیست.', 'The invoice details are invalid.');
+      error.hidden = false;
+      return false;
+    }
+  }
+
+  $('ig-add-item').addEventListener('click', () => {
+    addItemRow('', '1', '0');
+    updatePreview();
+  });
+
+  itemsContainer.addEventListener('input', updatePreview);
+  itemsContainer.addEventListener('click', event => {
+    const remove = event.target.closest('.ig-remove-item');
+    if (!remove) return;
+    const row = remove.closest('.ig-item-row');
+    if (itemsContainer.children.length === 1) {
+      row.querySelector('[data-field="description"]').value = '';
+      row.querySelector('[data-field="quantity"]').value = '1';
+      row.querySelector('[data-field="unit-price"]').value = '0';
+    } else {
+      row.remove();
+    }
+    $('ig-add-item').disabled = false;
+    updatePreview();
+  });
+
+  ['ig-type', 'ig-number', 'ig-date', 'ig-due', 'ig-currency', 'ig-seller', 'ig-seller-contact',
+    'ig-seller-address', 'ig-customer', 'ig-customer-contact', 'ig-customer-address',
+    'ig-discount', 'ig-tax', 'ig-notes'].forEach(id => {
+      $(id).addEventListener('input', updatePreview);
+      $(id).addEventListener('change', updatePreview);
+    });
+
+  $('ig-print').addEventListener('click', () => {
+    if (updatePreview()) window.print();
+  });
+
+  document.addEventListener('app:languagechange', () => {
+    itemsContainer.querySelectorAll('.ig-item-row').forEach(row => {
+      const remove = row.querySelector('.ig-remove-item');
+      remove.setAttribute('aria-label', msg('حذف ردیف', 'Remove line'));
+      remove.title = msg('حذف ردیف', 'Remove line');
+      row.querySelector('[data-field="description"]').setAttribute('aria-label', msg('شرح کالا یا خدمات', 'Item or service description'));
+      row.querySelector('[data-field="quantity"]').setAttribute('aria-label', msg('تعداد', 'Quantity'));
+      row.querySelector('[data-field="unit-price"]').setAttribute('aria-label', msg('قیمت واحد', 'Unit price'));
+    });
+    updatePreview();
+  });
+
+  addItemRow(msg('خدمات', 'Service'), '1', '0');
+  updatePreview();
+})();
+</script>
+
+<style>
+  .ig-tool{display:flex;flex-direction:column;gap:var(--space-4)}
+  .ig-controls{display:flex;flex-direction:column;gap:var(--space-3)}
+  .ig-panel{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md)}
+  .ig-panel h2{font-size:1rem;margin:0}
+  .ig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:var(--space-3)}
+  .ig-grid label,.ig-fields label{display:flex;flex-direction:column;gap:var(--space-1);min-width:0;font-size:.88rem}
+  .ig-parties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+  .ig-fields{display:grid;gap:var(--space-2)}
+  .ig-section-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}
+  .ig-item-head,.ig-item-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(5rem,.7fr) minmax(7rem,1fr) 2.8rem;gap:var(--space-2);align-items:center}
+  .ig-item-head{font-size:.78rem;color:var(--color-text-muted);font-weight:700}
+  .ig-items{display:flex;flex-direction:column;gap:var(--space-2)}
+  .ig-item-input{min-width:0;direction:auto}
+  .ig-remove-item{min-width:2.5rem;padding-inline:.5rem;font-size:1.15rem}
+  .ig-hint{margin:0;color:var(--color-text-muted);font-size:.8rem}
+  .ig-notes-label{display:flex;flex-direction:column;gap:var(--space-1);font-size:.88rem}
+  .ig-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+  .ig-error{margin:0;padding:var(--space-2) var(--space-3);color:var(--color-danger);border:1px solid var(--color-danger);border-radius:var(--radius-sm);font-size:.9rem}
+  .ig-document{background:#fff;color:#172033;border:1px solid #dfe3eb;border-radius:var(--radius-md);padding:clamp(1rem,3vw,2rem);direction:rtl;text-align:start;box-shadow:0 8px 28px rgba(20,30,50,.06);color-scheme:light}
+  .ig-doc-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding-bottom:1.2rem;border-bottom:2px solid #27344a}
+  .ig-eyebrow{font-size:.72rem;letter-spacing:.08em;color:#68748a;margin:0 0 .35rem}
+  .ig-doc-header h2{font-size:1.8rem;margin:0;color:#172033}
+  .ig-doc-number{display:flex;flex-direction:column;gap:.3rem;align-items:flex-end;font-size:.82rem;color:#68748a}
+  .ig-doc-number strong{font-size:1rem;color:#172033;direction:ltr}
+  .ig-doc-dates{display:flex;gap:1rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid #e6e9ef}
+  .ig-doc-dates p{display:flex;flex-direction:column;gap:.2rem;margin:0;font-size:.78rem;color:#68748a}
+  .ig-doc-dates strong{color:#172033;font-size:.88rem}
+  .ig-doc-parties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;padding:1.25rem 0}
+  .ig-doc-parties section{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+  .ig-doc-parties h3,.ig-doc-notes h3{margin:0 0 .25rem;font-size:.82rem;color:#68748a}
+  .ig-doc-parties strong{font-size:1rem;color:#172033;overflow-wrap:anywhere}
+  .ig-doc-parties p{font-size:.82rem;color:#536075;margin:0;overflow-wrap:anywhere}
+  .ig-doc-table-wrap{overflow:auto}
+  .ig-doc-table{width:100%;border-collapse:collapse;font-size:.82rem}
+  .ig-doc-table th,.ig-doc-table td{padding:.7rem .55rem;border-bottom:1px solid #e7eaf0;text-align:start}
+  .ig-doc-table th{background:#f4f6fa;color:#46536a;font-weight:700;white-space:nowrap}
+  .ig-doc-table td{color:#202b3e}
+  .ig-doc-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(14rem,18rem);gap:1.5rem;padding-top:1.2rem}
+  .ig-doc-notes{font-size:.82rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ig-doc-notes p{margin:0;color:#536075}
+  .ig-totals{margin:0;display:flex;flex-direction:column;gap:.45rem}
+  .ig-totals div{display:flex;justify-content:space-between;gap:.8rem;font-size:.84rem;color:#536075}
+  .ig-totals dt,.ig-totals dd{margin:0}
+  .ig-totals dd{font-variant-numeric:tabular-nums;text-align:end;direction:auto}
+  .ig-grand-total{margin-top:.4rem;padding-top:.75rem;border-top:1px solid #cfd5df;font-size:1rem!important;font-weight:800;color:#172033!important}
+  .ig-grand-total dd{font-size:1.1rem;color:#172033}
+  .ig-doc-footer{margin-top:1.6rem;padding-top:.8rem;border-top:1px solid #e6e9ef;text-align:center;color:#68748a;font-size:.78rem}
+  @media(max-width:680px){
+    .ig-parties{grid-template-columns:1fr}
+    .ig-item-head{display:none}
+    .ig-item-row{grid-template-columns:minmax(0,1fr) minmax(5rem,.6fr) minmax(6.5rem,.8fr) 2.5rem}
+    .ig-doc-parties{gap:.8rem}
+    .ig-doc-bottom{grid-template-columns:1fr}
+    .ig-totals{max-width:100%}
+  }
+  @media(max-width:420px){
+    .ig-item-row{grid-template-columns:minmax(0,1fr) 2.5rem}
+    .ig-item-description{grid-column:1}
+    .ig-item-quantity,.ig-item-unit-price{grid-row:2}
+    .ig-item-quantity{grid-column:1}
+    .ig-item-unit-price{grid-column:1}
+    .ig-remove-item{grid-column:2;grid-row:1}
+  }
+  @media print{
+    @page{size:A4;margin:12mm}
+    html,body{background:#fff!important}
+    body *{visibility:hidden!important}
+    #ig-document,#ig-document *{visibility:visible!important}
+    #ig-document{position:absolute!important;inset:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+    .ig-doc-header,.ig-doc-dates,.ig-doc-parties,.ig-doc-table,.ig-doc-bottom,.ig-doc-footer{break-inside:avoid}
+    .ig-doc-table-wrap{overflow:visible!important}
+  }
+</style>
