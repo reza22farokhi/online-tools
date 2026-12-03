@@ -1,0 +1,278 @@
+<div class="ipcalc-tool">
+  <form id="ipcalc-form" class="ipcalc-form" novalidate>
+    <div class="ipcalc-input-grid">
+      <label class="ipcalc-field" for="ipcalc-address">
+        <span data-lang-fa="آدرس IPv4 یا CIDR" data-lang-en="IPv4 address or CIDR">آدرس IPv4 یا CIDR</span>
+        <input id="ipcalc-address" class="input" type="text" inputmode="decimal" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.10/24" data-lang-placeholder-fa="مثلاً 192.168.1.10/24" data-lang-placeholder-en="e.g. 192.168.1.10/24" aria-describedby="ipcalc-hint" required>
+      </label>
+      <label class="ipcalc-field" for="ipcalc-prefix">
+        <span data-lang-fa="پیشوند شبکه (۰ تا ۳۲)" data-lang-en="Network prefix (0 to 32)">پیشوند شبکه (۰ تا ۳۲)</span>
+        <input id="ipcalc-prefix" class="input" type="number" min="0" max="32" step="1" value="24" inputmode="numeric">
+      </label>
+    </div>
+
+    <p id="ipcalc-hint" class="ipcalc-hint" data-lang-fa="می‌توانید CIDR را داخل همان فیلد IP وارد کنید یا پیشوند را جداگانه تنظیم کنید." data-lang-en="Enter CIDR in the address field or set the prefix separately.">می‌توانید CIDR را داخل همان فیلد IP وارد کنید یا پیشوند را جداگانه تنظیم کنید.</p>
+
+    <div class="ipcalc-examples">
+      <span data-lang-fa="نمونه‌ها:" data-lang-en="Examples:">نمونه‌ها:</span>
+      <button type="button" class="btn ipcalc-example" data-ipcalc-example="192.168.1.10/24">192.168.1.10/24</button>
+      <button type="button" class="btn ipcalc-example" data-ipcalc-example="10.20.30.40/20">10.20.30.40/20</button>
+      <button type="button" class="btn ipcalc-example" data-ipcalc-example="192.0.2.10/31">192.0.2.10/31</button>
+    </div>
+
+    <div class="ipcalc-actions">
+      <button type="submit" class="btn btn-primary" id="ipcalc-calculate">
+        <span data-lang-fa="محاسبه شبکه" data-lang-en="Calculate subnet">محاسبه شبکه</span>
+      </button>
+      <button type="button" class="btn" id="ipcalc-copy" disabled>
+        <span data-lang-fa="کپی گزارش" data-lang-en="Copy report">کپی گزارش</span>
+      </button>
+    </div>
+    <p id="ipcalc-error" class="ipcalc-error" role="alert" hidden></p>
+  </form>
+
+  <section id="ipcalc-results" class="ipcalc-results" aria-live="polite" hidden>
+    <div class="ipcalc-result-heading">
+      <div>
+        <p class="ipcalc-eyebrow" data-lang-fa="نتیجه محاسبه" data-lang-en="CALCULATION RESULT">نتیجه محاسبه</p>
+        <h2 id="ipcalc-network-title">192.168.1.0/24</h2>
+      </div>
+      <span id="ipcalc-address-type" class="ipcalc-type"></span>
+    </div>
+
+    <dl class="ipcalc-result-grid">
+      <div><dt data-lang-fa="آدرس شبکه" data-lang-en="Network address">آدرس شبکه</dt><dd id="ipcalc-network">—</dd></div>
+      <div><dt data-lang-fa="Subnet Mask" data-lang-en="Subnet mask">Subnet Mask</dt><dd id="ipcalc-mask">—</dd></div>
+      <div><dt data-lang-fa="Broadcast" data-lang-en="Broadcast">Broadcast</dt><dd id="ipcalc-broadcast">—</dd></div>
+      <div><dt data-lang-fa="Wildcard Mask" data-lang-en="Wildcard mask">Wildcard Mask</dt><dd id="ipcalc-wildcard">—</dd></div>
+      <div><dt data-lang-fa="اولین میزبان قابل‌استفاده" data-lang-en="First usable host">اولین میزبان قابل‌استفاده</dt><dd id="ipcalc-first">—</dd></div>
+      <div><dt data-lang-fa="آخرین میزبان قابل‌استفاده" data-lang-en="Last usable host">آخرین میزبان قابل‌استفاده</dt><dd id="ipcalc-last">—</dd></div>
+      <div><dt data-lang-fa="تعداد کل آدرس‌ها" data-lang-en="Total addresses">تعداد کل آدرس‌ها</dt><dd id="ipcalc-total">—</dd></div>
+      <div><dt data-lang-fa="تعداد میزبان‌های قابل‌استفاده" data-lang-en="Usable hosts">تعداد میزبان‌های قابل‌استفاده</dt><dd id="ipcalc-usable">—</dd></div>
+      <div><dt data-lang-fa="جایگاه آدرس واردشده" data-lang-en="Entered address role">جایگاه آدرس واردشده</dt><dd id="ipcalc-role">—</dd></div>
+      <div><dt data-lang-fa="رده آدرس" data-lang-en="Address range">رده آدرس</dt><dd id="ipcalc-class">—</dd></div>
+    </dl>
+    <p class="ipcalc-footnote" data-lang-fa="این ابزار محاسبات آدرس‌دهی IPv4 را انجام می‌دهد؛ قابل‌دسترسی بودن IP در شبکه یا اینترنت را آزمایش نمی‌کند." data-lang-en="This tool calculates IPv4 addressing details; it does not test whether an address is reachable on a network or the Internet.">این ابزار محاسبات آدرس‌دهی IPv4 را انجام می‌دهد؛ قابل‌دسترسی بودن IP در شبکه یا اینترنت را آزمایش نمی‌کند.</p>
+    <p id="ipcalc-copy-status" class="ipcalc-copy-status" role="status" aria-live="polite"></p>
+  </section>
+</div>
+
+<script is:inline>
+(() => {
+  const $ = id => document.getElementById(id);
+  const form = $('ipcalc-form');
+  const addressInput = $('ipcalc-address');
+  const prefixInput = $('ipcalc-prefix');
+  const resultPanel = $('ipcalc-results');
+  const errorPanel = $('ipcalc-error');
+  const copyButton = $('ipcalc-copy');
+  let lastReport = '';
+
+  const isEnglish = () => document.documentElement.lang === 'en';
+  const msg = (fa, en) => isEnglish() ? en : fa;
+  const normalizeDigits = value => String(value).replace(/[۰-۹٠-٩]/g, ch => {
+    const fa = '۰'.charCodeAt(0);
+    const ar = '٠'.charCodeAt(0);
+    const code = ch.charCodeAt(0);
+    return String(code >= ar && code <= ar + 9 ? code - ar : code - fa);
+  });
+
+  function parseIPv4(value) {
+    const text = normalizeDigits(value).trim();
+    const parts = text.split('.');
+    if (parts.length !== 4 || parts.some(part => !/^(0|[1-9]\\d{0,2})$/.test(part))) {
+      throw new Error(msg('آدرس باید IPv4 معتبر با چهار بخش عددی باشد.', 'Enter a valid IPv4 address with four decimal octets.'));
+    }
+    const octets = parts.map(Number);
+    if (octets.some(part => part < 0 || part > 255)) {
+      throw new Error(msg('هر بخش آدرس باید بین صفر تا ۲۵۵ باشد.', 'Each IPv4 octet must be between 0 and 255.'));
+    }
+    return {
+      octets,
+      value: (((octets[0] * 0x1000000) + (octets[1] << 16) + (octets[2] << 8) + octets[3]) >>> 0)
+    };
+  }
+
+  function toIPv4(value) {
+    const n = value >>> 0;
+    return [
+      (n >>> 24) & 255,
+      (n >>> 16) & 255,
+      (n >>> 8) & 255,
+      n & 255
+    ].join('.');
+  }
+
+  function classifyAddress(octets) {
+    const a = octets[0], b = octets[1], c = octets[2];
+    if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) {
+      return msg('خصوصی (Private)', 'Private');
+    }
+    if (a === 100 && b >= 64 && b <= 127) return msg('اشتراکی اپراتورها (CGNAT)', 'Shared address space (CGNAT)');
+    if (a === 127) return msg('Loopback', 'Loopback');
+    if (a === 169 && b === 254) return msg('لینک محلی (Link-local)', 'Link-local');
+    if (a === 0) return msg('شبکه جاری / نامشخص', 'Current network / unspecified');
+    if (a === 192 && b === 0 && c === 2) return msg('محدوده مستندسازی', 'Documentation range');
+    if (a === 198 && ((b === 18) || (b === 19))) return msg('آزمون عملکرد شبکه', 'Benchmarking range');
+    if (a === 198 && b === 51 && c === 100) return msg('محدوده مستندسازی', 'Documentation range');
+    if (a === 203 && b === 0 && c === 113) return msg('محدوده مستندسازی', 'Documentation range');
+    if (a === 192 && b === 168) return msg('خصوصی (Private)', 'Private');
+    if (a === 192 && b === 0 && c === 0) return msg('تخصیص‌های پروتکلی', 'Protocol assignments');
+    if (a >= 224 && a <= 239) return msg('چندپخشی (Multicast)', 'Multicast');
+    if (a >= 240) return msg('رزروشده', 'Reserved');
+    return msg('سایر محدوده‌ها', 'Other address range');
+  }
+
+  function addressRole(address, network, broadcast, prefix) {
+    if (prefix === 32) return msg('میزبان تکی (/32)', 'Single host (/32)');
+    if (prefix === 31) return msg('میزبان نقطه‌به‌نقطه (/31)', 'Point-to-point host (/31)');
+    if (address === network) return msg('آدرس شبکه', 'Network address');
+    if (address === broadcast) return msg('آدرس Broadcast', 'Broadcast address');
+    return msg('میزبان قابل‌استفاده', 'Usable host');
+  }
+
+  function formatInteger(value) {
+    return new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR', { maximumFractionDigits: 0 }).format(value);
+  }
+
+  function setText(id, value) {
+    $(id).textContent = String(value);
+  }
+
+  function getInput() {
+    const raw = normalizeDigits(addressInput.value).trim();
+    if (!raw) throw new Error(msg('آدرس IP را وارد کنید.', 'Enter an IP address.'));
+    const cidrParts = raw.split('/');
+    if (cidrParts.length > 2) throw new Error(msg('ساختار CIDR معتبر نیست.', 'The CIDR notation is invalid.'));
+    const parsed = parseIPv4(cidrParts[0]);
+    let prefix = prefixInput.value === '' ? NaN : Number(normalizeDigits(prefixInput.value));
+    if (cidrParts.length === 2) {
+      if (!/^(0|[1-9]\\d?)$/.test(cidrParts[1])) {
+        throw new Error(msg('پیشوند CIDR باید عددی بین صفر تا ۳۲ باشد.', 'The CIDR prefix must be a whole number from 0 to 32.'));
+      }
+      prefix = Number(cidrParts[1]);
+      prefixInput.value = String(prefix);
+    }
+    if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) {
+      throw new Error(msg('پیشوند شبکه باید عددی بین صفر تا ۳۲ باشد.', 'The network prefix must be a whole number from 0 to 32.'));
+    }
+    return { address: parsed.value, octets: parsed.octets, prefix };
+  }
+
+  function calculate() {
+    try {
+      const input = getInput();
+      const prefix = input.prefix;
+      const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+      const wildcard = (~mask) >>> 0;
+      const network = (input.address & mask) >>> 0;
+      const broadcast = (network | wildcard) >>> 0;
+      const total = 2 ** (32 - prefix);
+
+      let first = network;
+      let last = broadcast;
+      let usable = total;
+      let broadcastLabel = toIPv4(broadcast);
+      if (prefix <= 30) {
+        first = network + 1;
+        last = broadcast - 1;
+        usable = total - 2;
+      } else if (prefix === 31) {
+        usable = 2;
+        broadcastLabel = msg('ندارد (RFC 3021)', 'None (RFC 3021)');
+      } else {
+        usable = 1;
+        last = network;
+        broadcastLabel = msg('ندارد (/32)', 'None (/32)');
+      }
+
+      const values = {
+        network: toIPv4(network),
+        mask: toIPv4(mask),
+        broadcast: broadcastLabel,
+        wildcard: toIPv4(wildcard),
+        first: toIPv4(first),
+        last: toIPv4(last),
+        total: formatInteger(total),
+        usable: formatInteger(usable),
+        role: addressRole(input.address, network, broadcast, prefix),
+        classification: classifyAddress(input.octets)
+      };
+
+      setText('ipcalc-network-title', values.network + '/' + prefix);
+      setText('ipcalc-network', values.network);
+      setText('ipcalc-mask', values.mask);
+      setText('ipcalc-broadcast', values.broadcast);
+      setText('ipcalc-wildcard', values.wildcard);
+      setText('ipcalc-first', values.first);
+      setText('ipcalc-last', values.last);
+      setText('ipcalc-total', values.total);
+      setText('ipcalc-usable', values.usable);
+      setText('ipcalc-role', values.role);
+      setText('ipcalc-class', values.classification);
+      setText('ipcalc-address-type', '/' + prefix);
+      lastReport = [
+        'IPv4 subnet: ' + values.network + '/' + prefix,
+        'Network: ' + values.network,
+        'Subnet mask: ' + values.mask,
+        'Broadcast: ' + values.broadcast,
+        'Wildcard mask: ' + values.wildcard,
+        'First usable: ' + values.first,
+        'Last usable: ' + values.last,
+        'Total addresses: ' + values.total,
+        'Usable hosts: ' + values.usable,
+        'Address role: ' + values.role,
+        'Address range: ' + values.classification
+      ].join('\\n');
+      errorPanel.hidden = true;
+      resultPanel.hidden = false;
+      copyButton.disabled = false;
+    } catch (reason) {
+      resultPanel.hidden = true;
+      copyButton.disabled = true;
+      lastReport = '';
+      errorPanel.textContent = reason instanceof Error ? reason.message : msg('ورودی معتبر نیست.', 'The input is invalid.');
+      errorPanel.hidden = false;
+    }
+  }
+
+  async function copyReport() {
+    if (!lastReport) return;
+    const status = $('ipcalc-copy-status');
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(lastReport);
+      } else {
+        const area = document.createElement('textarea');
+        area.value = lastReport;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const copied = document.execCommand('copy');
+        area.remove();
+        if (!copied) throw new Error('copy_failed');
+      }
+      status.textContent = msg('گزارش کپی شد.', 'Report copied.');
+    } catch {
+      status.textContent = msg('کپی خودکار ممکن نشد؛ نتیجه را انتخاب و کپی کنید.', 'Automatic copy failed. Select and copy the result manually.');
+    }
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    calculate();
+  });
+  document.querySelectorAll('[data-ipcalc-example]').forEach(button => {
+    button.addEventListener('click', () => {
+      addressInput.value = button.dataset.ipcalcExample;
+      calculate();
+    });
+  });
+  copyButton.addEventListener('click', copyReport);
+  document.addEventListener('app:languagechange', () => {
+    if (!resultPanel.hidden) calculate();
+  });
+})();
+</script>
