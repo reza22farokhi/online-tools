@@ -31,7 +31,8 @@ export function buildUrl(parts: {
 }): string {
   const protocol = parts.protocol.endsWith(':') ? parts.protocol : parts.protocol + ':';
   if (!['http:', 'https:', 'ftp:'].includes(protocol.toLowerCase())) throw new Error('Unsupported URL scheme.');
-  if (!parts.hostname || parts.hostname.length > 253) throw new Error('Invalid hostname.');
+  if (!parts.hostname || parts.hostname.length > 253 || /[\\s\\/?#@]/.test(parts.hostname)) throw new Error('Invalid hostname.');
+  if (parts.port && (!/^\\d{1,5}$/.test(parts.port) || Number(parts.port) < 1 || Number(parts.port) > 65535)) throw new Error('Invalid port.');
   if ((parts.query?.length ?? 0) > 500) throw new Error('Too many query parameters.');
   const url = new URL(protocol + '//' + parts.hostname);
   if (parts.username || parts.password) {
@@ -43,5 +44,6 @@ export function buildUrl(parts: {
   url.hash = parts.hash ? (parts.hash.startsWith('#') ? parts.hash : '#' + parts.hash) : '';
   url.search = '';
   for (const item of parts.query ?? []) url.searchParams.append(item.key, item.value);
+  if (url.href.length > MAX_URL_LENGTH) throw new Error('Rebuilt URL exceeds the 8,192-character limit.');
   return url.href;
 }
