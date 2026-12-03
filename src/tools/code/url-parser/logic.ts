@@ -1,0 +1,44 @@
+export type QueryEntry = { key: string; value: string };
+export type ParsedUrl = {
+  href: string; protocol: string; username: string; password: string;
+  hostname: string; port: string; pathname: string; search: string; hash: string;
+  origin: string; query: QueryEntry[];
+};
+export type ParseResult = { ok: true; value: ParsedUrl } | { ok: false; error: string };
+export const MAX_URL_LENGTH = 8192;
+export function parseUrl(input: string): ParseResult {
+  const source = input.trim();
+  if (!source) return { ok: false, error: 'URL is required.' };
+  if (source.length > MAX_URL_LENGTH) return { ok: false, error: 'URL exceeds the 8,192-character limit.' };
+  try {
+    const url = new URL(source);
+    if (!['http:', 'https:', 'ftp:', 'mailto:', 'tel:'].includes(url.protocol)) {
+      return { ok: false, error: 'Unsupported URL scheme.' };
+    }
+    return { ok: true, value: {
+      href: url.href, protocol: url.protocol, username: url.username, password: url.password,
+      hostname: url.hostname, port: url.port, pathname: url.pathname, search: url.search,
+      hash: url.hash, origin: url.origin,
+      query: Array.from(url.searchParams.entries(), ([key, value]) => ({ key, value }))
+    }};
+  } catch {
+    return { ok: false, error: 'Enter a valid absolute URL, including its scheme (for example https://).' };
+  }
+}
+export function buildUrl(parts: {
+  protocol: string; username?: string; password?: string; hostname: string; port?: string;
+  pathname?: string; hash?: string; query?: QueryEntry[];
+}): string {
+  const protocol = parts.protocol.endsWith(':') ? parts.protocol : parts.protocol + ':';
+  const url = new URL(protocol + '//' + parts.hostname);
+  if (parts.username || parts.password) {
+    url.username = parts.username ?? '';
+    url.password = parts.password ?? '';
+  }
+  if (parts.port) url.port = parts.port;
+  url.pathname = parts.pathname?.startsWith('/') ? parts.pathname : '/' + (parts.pathname ?? '');
+  url.hash = parts.hash ? (parts.hash.startsWith('#') ? parts.hash : '#' + parts.hash) : '';
+  url.search = '';
+  for (const item of parts.query ?? []) url.searchParams.append(item.key, item.value);
+  return url.href;
+}
