@@ -46,6 +46,7 @@ function buildSchedule(principal: number, annualRate: number, termMonths: number
     const amountDue = roundMoney(openingBalance + interestPaid);
     const payment = Math.min(amountDue, roundMoney(regularPayment + extraMonthlyPayment));
     const principalPaid = roundMoney(Math.max(0, payment - interestPaid));
+    if (principalPaid <= 0) throw new RangeError('The payment must exceed monthly interest at the selected precision.');
     balance = roundMoney(Math.max(0, openingBalance - principalPaid));
 
     rows.push({
@@ -76,7 +77,7 @@ function summarize(schedule: AmortizationRow[]): Pick<LoanPlan, 'firstPayment' |
 
 export function validateLoanInput(input: LoanInput): void {
   const { principal, annualRate, termMonths, extraMonthlyPayment = 0 } = input;
-  if (!Number.isFinite(principal) || principal <= 0 || principal > 1_000_000_000_000_000) {
+  if (!Number.isFinite(principal) || principal < 0.01 || principal > 1_000_000_000_000) {
     throw new RangeError('Principal must be greater than zero and within the supported limit.');
   }
   if (!Number.isFinite(annualRate) || annualRate < 0 || annualRate > 1000) {
@@ -85,7 +86,7 @@ export function validateLoanInput(input: LoanInput): void {
   if (!Number.isInteger(termMonths) || termMonths < 1 || termMonths > 1200) {
     throw new RangeError('Loan term must be a whole number between 1 and 1200 months.');
   }
-  if (!Number.isFinite(extraMonthlyPayment) || extraMonthlyPayment < 0 || extraMonthlyPayment > 1_000_000_000_000_000) {
+  if (!Number.isFinite(extraMonthlyPayment) || extraMonthlyPayment < 0 || extraMonthlyPayment > 1_000_000_000_000) {
     throw new RangeError('Extra monthly payment must be zero or greater and within the supported limit.');
   }
 }
