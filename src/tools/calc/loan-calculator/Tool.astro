@@ -1,0 +1,291 @@
+---
+---
+<div class="lc-tool" data-lc-root>
+  <div class="lc-fields">
+    <div class="lc-field">
+      <label for="lc-principal" data-lang-fa="مبلغ وام" data-lang-en="Loan amount">مبلغ وام</label>
+      <input id="lc-principal" class="input" type="number" min="0.01" step="any" inputmode="decimal" placeholder="100000" />
+    </div>
+    <div class="lc-field">
+      <label for="lc-currency" data-lang-fa="واحد پول (فقط برای نمایش)" data-lang-en="Currency (display only)">واحد پول (فقط برای نمایش)</label>
+      <select id="lc-currency" class="input">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+        <option value="IRR">IRR</option>
+        <option value="AED">AED</option>
+        <option value="GBP">GBP</option>
+        <option value="TRY">TRY</option>
+      </select>
+    </div>
+    <div class="lc-field">
+      <label for="lc-rate" data-lang-fa="نرخ سود سالانه (درصد)" data-lang-en="Annual interest rate (%)">نرخ سود سالانه (درصد)</label>
+      <input id="lc-rate" class="input" type="number" min="0" max="1000" step="any" inputmode="decimal" placeholder="12" />
+    </div>
+    <div class="lc-field">
+      <label for="lc-months" data-lang-fa="مدت بازپرداخت (ماه)" data-lang-en="Loan term (months)">مدت بازپرداخت (ماه)</label>
+      <input id="lc-months" class="input" type="number" min="1" max="1200" step="1" inputmode="numeric" placeholder="240" />
+    </div>
+    <div class="lc-field lc-field-wide">
+      <label for="lc-extra" data-lang-fa="پرداخت اضافه ماهانه به اصل وام (اختیاری)" data-lang-en="Extra monthly principal payment (optional)">پرداخت اضافه ماهانه به اصل وام (اختیاری)</label>
+      <input id="lc-extra" class="input" type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="0" />
+    </div>
+  </div>
+
+  <p class="lc-note">
+    <span data-lang-fa="محاسبه با فرض نرخ اسمی سالانه، اقساط ماهانه و پرداخت در پایان هر ماه انجام می‌شود. کارمزد، بیمه و جریمه تسویه زودهنگام لحاظ نشده‌اند." data-lang-en="Estimates assume a nominal annual rate, monthly installments, and payments at the end of each month. Fees, insurance, and early-repayment penalties are not included.">محاسبه با فرض نرخ اسمی سالانه، اقساط ماهانه و پرداخت در پایان هر ماه انجام می‌شود. کارمزد، بیمه و جریمه تسویه زودهنگام لحاظ نشده‌اند.</span>
+  </p>
+
+  <p id="lc-error" class="lc-error" role="alert" hidden></p>
+
+  <section id="lc-results" class="lc-results" aria-live="polite" hidden>
+    <div class="lc-summary">
+      <article class="lc-stat lc-stat-primary">
+        <span data-lang-fa="قسط پایه ماهانه" data-lang-en="Regular monthly payment">قسط پایه ماهانه</span>
+        <strong id="lc-payment">—</strong>
+      </article>
+      <article class="lc-stat">
+        <span data-lang-fa="مدت واقعی بازپرداخت" data-lang-en="Actual payoff time">مدت واقعی بازپرداخت</span>
+        <strong><bdi id="lc-payoff-months">—</bdi> <small data-lang-fa="ماه" data-lang-en="months">ماه</small></strong>
+      </article>
+      <article class="lc-stat">
+        <span data-lang-fa="مجموع سود پرداختی" data-lang-en="Total interest paid">مجموع سود پرداختی</span>
+        <strong id="lc-total-interest">—</strong>
+      </article>
+      <article class="lc-stat">
+        <span data-lang-fa="مجموع کل پرداخت" data-lang-en="Total amount paid">مجموع کل پرداخت</span>
+        <strong id="lc-total-paid">—</strong>
+      </article>
+    </div>
+
+    <div class="lc-savings" id="lc-savings" hidden>
+      <span id="lc-interest-saved">—</span>
+      <span id="lc-months-saved">—</span>
+    </div>
+
+    <div class="lc-table-heading">
+      <div>
+        <h3 data-lang-fa="جدول بازپرداخت" data-lang-en="Amortization schedule">جدول بازپرداخت</h3>
+        <p data-lang-fa="مبالغ به واحد پول انتخاب‌شده نمایش داده می‌شوند." data-lang-en="Amounts are shown in the selected display currency.">مبالغ به واحد پول انتخاب‌شده نمایش داده می‌شوند.</p>
+      </div>
+      <button type="button" class="btn lc-export" id="lc-export" disabled>
+        <span data-lang-fa="دانلود CSV" data-lang-en="Download CSV">دانلود CSV</span>
+      </button>
+    </div>
+
+    <div class="lc-table-wrap" tabindex="0" role="region" aria-label="Amortization schedule">
+      <table id="lc-schedule" class="lc-table">
+        <thead>
+          <tr>
+            <th scope="col" data-lang-fa="قسط" data-lang-en="Month">قسط</th>
+            <th scope="col" data-lang-fa="مانده ابتدا" data-lang-en="Opening balance">مانده ابتدا</th>
+            <th scope="col" data-lang-fa="مبلغ پرداخت" data-lang-en="Payment">مبلغ پرداخت</th>
+            <th scope="col" data-lang-fa="اصل قسط" data-lang-en="Principal">اصل قسط</th>
+            <th scope="col" data-lang-fa="سود قسط" data-lang-en="Interest">سود قسط</th>
+            <th scope="col" data-lang-fa="مانده پایان" data-lang-en="Closing balance">مانده پایان</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { calculateLoan } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-lc-root]');
+  const principalInput = document.getElementById('lc-principal') as HTMLInputElement | null;
+  const rateInput = document.getElementById('lc-rate') as HTMLInputElement | null;
+  const monthsInput = document.getElementById('lc-months') as HTMLInputElement | null;
+  const extraInput = document.getElementById('lc-extra') as HTMLInputElement | null;
+  const currencyInput = document.getElementById('lc-currency') as HTMLSelectElement | null;
+  const errorEl = document.getElementById('lc-error');
+  const resultsEl = document.getElementById('lc-results');
+  const paymentEl = document.getElementById('lc-payment');
+  const payoffEl = document.getElementById('lc-payoff-months');
+  const interestEl = document.getElementById('lc-total-interest');
+  const totalPaidEl = document.getElementById('lc-total-paid');
+  const savingsEl = document.getElementById('lc-savings');
+  const interestSavedEl = document.getElementById('lc-interest-saved');
+  const monthsSavedEl = document.getElementById('lc-months-saved');
+  const scheduleBody = document.querySelector<HTMLTableSectionElement>('#lc-schedule tbody');
+  const exportButton = document.getElementById('lc-export') as HTMLButtonElement | null;
+  const isEnglish = () => document.documentElement.lang === 'en';
+
+  let latestSchedule: ReturnType<typeof calculateLoan>['schedule'] = [];
+
+  function numberFormat(value: number): string {
+    return new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR', {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    }).format(value);
+  }
+
+  function currencyFormat(value: number): string {
+    const currency = currencyInput?.value || 'USD';
+    try {
+      return new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR', {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(value);
+    } catch {
+      return numberFormat(value) + ' ' + currency;
+    }
+  }
+
+  function text(fa: string, en: string): string {
+    return isEnglish() ? en : fa;
+  }
+
+  function clearResults(): void {
+    if (resultsEl) resultsEl.hidden = true;
+    if (savingsEl) savingsEl.hidden = true;
+    if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
+    if (exportButton) exportButton.disabled = true;
+    latestSchedule = [];
+    if (scheduleBody) scheduleBody.replaceChildren();
+    for (const id of ['lc-payment', 'lc-payoff-months', 'lc-total-interest', 'lc-total-paid', 'lc-interest-saved', 'lc-months-saved']) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = '—';
+    }
+  }
+
+  function render(): void {
+    if (!principalInput || !rateInput || !monthsInput || !extraInput) return;
+    const values = [principalInput.value, rateInput.value, monthsInput.value, extraInput.value];
+    if (values.slice(0, 3).some(value => value.trim() === '') || values[3].trim() === '') {
+      clearResults();
+      return;
+    }
+
+    try {
+      const plan = calculateLoan({
+        principal: Number(principalInput.value),
+        annualRate: Number(rateInput.value),
+        termMonths: Number(monthsInput.value),
+        extraMonthlyPayment: Number(extraInput.value)
+      });
+      if (!resultsEl || !paymentEl || !payoffEl || !interestEl || !totalPaidEl || !scheduleBody) return;
+
+      if (errorEl) { errorEl.hidden = true; errorEl.textContent = ''; }
+      resultsEl.hidden = false;
+      paymentEl.textContent = currencyFormat(plan.regularPayment);
+      payoffEl.textContent = new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(plan.payoffMonths);
+      interestEl.textContent = currencyFormat(plan.totalInterest);
+      totalPaidEl.textContent = currencyFormat(plan.totalPaid);
+
+      const hasExtra = Number(extraInput.value) > 0;
+      if (savingsEl) savingsEl.hidden = !hasExtra;
+      if (hasExtra && interestSavedEl && monthsSavedEl) {
+        interestSavedEl.textContent = text('صرفه‌جویی سود: ', 'Interest saved: ') + currencyFormat(plan.interestSaved);
+        monthsSavedEl.textContent = text('کاهش مدت: ', 'Time saved: ') + new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(plan.monthsSaved) + text(' ماه', ' months');
+      }
+
+      latestSchedule = plan.schedule;
+      const fragment = document.createDocumentFragment();
+      for (const row of plan.schedule) {
+        const tr = document.createElement('tr');
+        const values = [
+          new Intl.NumberFormat(isEnglish() ? 'en-US' : 'fa-IR').format(row.month),
+          currencyFormat(row.openingBalance),
+          currencyFormat(row.payment),
+          currencyFormat(row.principalPaid),
+          currencyFormat(row.interestPaid),
+          currencyFormat(row.closingBalance)
+        ];
+        for (const value of values) {
+          const td = document.createElement('td');
+          td.textContent = value;
+          tr.append(td);
+        }
+        fragment.append(tr);
+      }
+      scheduleBody.replaceChildren(fragment);
+      if (exportButton) exportButton.disabled = false;
+    } catch (error) {
+      clearResults();
+      if (errorEl) {
+        const message = error instanceof Error ? error.message : '';
+        const known = message.includes('Principal') || message.includes('principal')
+          ? text('مبلغ وام باید بیشتر از صفر و در محدوده مجاز باشد.', 'Principal must be greater than zero and within the supported limit.')
+          : message.includes('interest rate')
+            ? text('نرخ سود باید بین صفر تا ۱۰۰۰ درصد باشد.', 'Annual interest rate must be between 0 and 1000 percent.')
+            : message.includes('term')
+              ? text('مدت وام باید عدد صحیحی بین ۱ تا ۱۲۰۰ ماه باشد.', 'Loan term must be a whole number between 1 and 1200 months.')
+              : message.includes('Extra') || message.includes('extra')
+                ? text('پرداخت اضافه باید صفر یا بیشتر باشد.', 'Extra monthly payment must be zero or greater.')
+                : text('این مقادیر قابل محاسبه نیستند؛ ورودی‌ها را بررسی کنید.', 'These values cannot be calculated. Please check the inputs.');
+        errorEl.textContent = known;
+        errorEl.hidden = false;
+      }
+    }
+  }
+
+  function exportCsv(): void {
+    if (!latestSchedule.length) return;
+    const headers = isEnglish()
+      ? ['Month', 'Opening balance', 'Payment', 'Principal', 'Interest', 'Closing balance']
+      : ['قسط', 'مانده ابتدا', 'مبلغ پرداخت', 'اصل قسط', 'سود قسط', 'مانده پایان'];
+    const rows = latestSchedule.map(row => [
+      row.month,
+      row.openingBalance.toFixed(2),
+      row.payment.toFixed(2),
+      row.principalPaid.toFixed(2),
+      row.interestPaid.toFixed(2),
+      row.closingBalance.toFixed(2)
+    ]);
+    const csv = '\uFEFF' + [headers, ...rows].map(row => row.join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'loan-amortization-' + new Date().toISOString().slice(0, 10) + '.csv';
+    anchor.hidden = true;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  for (const input of [principalInput, rateInput, monthsInput, extraInput, currencyInput]) {
+    input?.addEventListener('input', render);
+    input?.addEventListener('change', render);
+  }
+  exportButton?.addEventListener('click', exportCsv);
+  document.addEventListener('app:languagechange', render);
+  if (root) render();
+</script>
+
+<style>
+  .lc-tool { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .lc-fields { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
+  @media (min-width: 640px) { .lc-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .lc-field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+  .lc-field label { color: var(--color-text-muted); font-size: 0.88rem; font-weight: 600; }
+  .lc-field-wide { grid-column: 1 / -1; }
+  .lc-note { margin: 0; padding: var(--space-3); border-inline-start: 3px solid var(--color-primary); border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.8; }
+  .lc-error { margin: 0; padding: var(--space-3); color: var(--color-danger, #b42318); background: color-mix(in srgb, #b42318 8%, transparent); border: 1px solid color-mix(in srgb, #b42318 35%, transparent); border-radius: var(--radius-md); }
+  .lc-results { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+  .lc-summary { display: grid; grid-template-columns: 1fr; gap: var(--space-2); }
+  @media (min-width: 640px) { .lc-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .lc-stat { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-2); min-width: 0; }
+  .lc-stat > span { color: var(--color-text-muted); font-size: 0.82rem; }
+  .lc-stat strong { font-size: 1.08rem; line-height: 1.5; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .lc-stat small { color: var(--color-text-muted); font-size: 0.75rem; font-weight: 400; }
+  .lc-stat-primary { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
+  .lc-savings { display: flex; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--color-success, #16804a); border-radius: var(--radius-md); color: var(--color-text); font-size: 0.9rem; }
+  .lc-table-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+  .lc-table-heading h3 { margin: 0; font-size: 1rem; }
+  .lc-table-heading p { margin: 0.25rem 0 0; color: var(--color-text-muted); font-size: 0.8rem; }
+  .lc-export { flex: 0 0 auto; }
+  .lc-export:disabled { opacity: 0.55; cursor: not-allowed; }
+  .lc-table-wrap { max-width: 100%; max-height: 420px; overflow: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+  .lc-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  .lc-table th, .lc-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--color-border); text-align: end; white-space: nowrap; }
+  .lc-table th { position: sticky; top: 0; z-index: 1; background: var(--color-surface-2); color: var(--color-text-muted); font-weight: 700; }
+  .lc-table tbody tr:last-child td { border-bottom: 0; }
+  .lc-table tbody tr:hover { background: var(--color-surface-2); }
+  .lc-table-wrap:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+</style>
