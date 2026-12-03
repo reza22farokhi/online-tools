@@ -16,6 +16,7 @@ import { faqs as yaml_json_converter } from './faqs/yaml-json-converter';
 import { faqs as base64 } from './faqs/base64';
 import { faqs as html_escape } from './faqs/html-escape';
 import { faqs as url_encoder } from './faqs/url-encoder';
+import { faqs as url_parser } from './faqs/url-parser';
 import { faqs as uuid_generator } from './faqs/uuid-generator';
 import { faqs as hash_generator } from './faqs/hash-generator';
 import { faqs as regex_tester } from './faqs/regex-tester';
@@ -71,6 +72,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'base64': base64,
   'html-escape': html_escape,
   'url-encoder': url_encoder,
+  'url-parser': url_parser,
   'uuid-generator': uuid_generator,
   'hash-generator': hash_generator,
   'regex-tester': regex_tester,
