@@ -5,8 +5,8 @@ export const meta: ToolMeta = {
   name: { fa: 'تجزیه‌گر و ویرایشگر URL', en: 'URL Parser & Query Editor' },
   seoTitle: { fa: 'تجزیه و ویرایش آنلاین URL و پارامترهای Query', en: 'Free Online URL Parser and Query Parameter Editor' },
   description: {
-    fa: 'اجزای آدرس اینترنتی را استخراج کنید، پارامترهای Query را با حفظ موارد تکراری ویرایش کنید و URL جدید بسازید.',
-    en: 'Inspect URL components, edit query parameters while preserving duplicates, and rebuild URLs entirely in your browser.'
+    fa: 'آدرس‌های اینترنتی را به اجزای اصلی تقسیم کنید، پارامترهای جست‌وجو را ویرایش کنید و URL نهایی را بسازید؛ همه‌چیز سریع و امن در مرورگر شما انجام می‌شود.',
+    en: 'Parse URLs into components, edit query parameters, preserve repeated values, and rebuild addresses in your browser without uploading data.'
   },
   keywords: ['url parser', 'url builder', 'query parameter editor', 'url encoder', 'تجزیه آدرس', 'ویرایش پارامتر URL'],
   popular: false,
