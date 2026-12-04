@@ -137,8 +137,22 @@ describe('AI website designer Pages Function', () => {
     expect(new Headers(options.headers).get('Authorization')).toBe('Bearer server-only-secret');
     const sent = JSON.parse(String(options.body));
     expect(sent.messages[0].role).toBe('system');
-    expect(sent.messages[0].content).toContain('Do not include any script tags');
+    expect(sent.messages[0].content).toContain('Never include script');
     expect(sent.messages[1].content).toContain('استودیو نمونه');
+    expect(sent.max_tokens).toBe(3250);
+    expect(sent.temperature).toBe(0.45);
+  });
+
+  it('uses a smaller output budget for a single-page first draft', async () => {
+    const provider = mockProvider({ ...generated, files: generated.files.slice(0, 2) });
+    vi.stubGlobal('fetch', provider);
+    const response = await onRequestPost({
+      request: makeRequest({ ...validPayload, pages: ['index'] }),
+      env: { TOKENROUTER_API_KEY: 'test-secret' }
+    });
+    expect(response.status).toBe(200);
+    const [, options] = provider.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(options.body)).max_tokens).toBe(2600);
   });
 
   it('rejects output that omits one of the requested pages', async () => {
