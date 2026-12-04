@@ -235,7 +235,29 @@ describe('AI website designer Pages Function', () => {
       env: { TOKENROUTER_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(503);
-    expect(response.headers.get('Retry-After')).toBe('45');
+    expect(response.headers.get('Retry-After')).toBe('60');
+  });
+
+
+  it('returns an actionable timeout message when the AI provider exceeds the deadline', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('Timed out', 'TimeoutError')));
+    const response = await onRequestPost({
+      request: makeRequest(validPayload),
+      env: { TOKENROUTER_API_KEY: 'test-secret' }
+    });
+    const data = await response.json() as { error: string };
+    expect(response.status).toBe(504);
+    expect(data.error).toContain('۹۰ ثانیه');
+  });
+
+  it('maps provider authentication failures to a server configuration error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 401 })));
+    const response = await onRequestPost({
+      request: makeRequest(validPayload),
+      env: { TOKENROUTER_API_KEY: 'test-secret' }
+    });
+    expect(response.status).toBe(503);
+    expect((await response.json()).error).toContain('احراز هویت');
   });
 
   it('marks generated output as non-cacheable and prevents MIME sniffing', async () => {
