@@ -7,7 +7,8 @@ type PagesContext = {request:Request; env:{TOKENROUTER_API_KEY?:string}};
 type GeneratedFile = {path:string;content:string};
 const API_URL='https://api.tokenrouter.com/v1/chat/completions';
 const MODEL='deepseek/deepseek-v4.1-flash-1017-free';
-const UPSTREAM_TIMEOUT_MS=90000;
+const FALLBACK_MODEL='nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free';
+const UPSTREAM_TIMEOUT_MS=38000;
 const ALLOWED_PRODUCTION_HOSTS=new Set(['abzar-tools.ir','www.abzar-tools.ir']);
 const ALLOWED_PREVIEW_SUFFIXES=['.online-tools-c2h.pages.dev','.online-tools-swz.pages.dev'];
 const MAX_BODY_BYTES=16000, MAX_INPUT_CHARS=5000, MAX_FILES=8, MAX_FILE_CHARS=100000, MAX_TOTAL_FILE_CHARS=180000;
@@ -26,7 +27,7 @@ const SYSTEM_PROMPT=[
 'Do not claim forms, payments, authentication, booking, or databases work. Keep code clean and tailored to the brief; avoid generic filler.'
 ].join('\n');
 function outputTokenBudget(pageCount:number):number {
- return Math.min(5200,2600+Math.max(0,pageCount-1)*650);
+ return Math.min(3600,1800+Math.max(0,pageCount-1)*400);
 }
 function isAllowedSameOrigin(request:Request):boolean {
  const origin=request.headers.get('Origin');
@@ -121,10 +122,25 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
  const brief=parsePayload(payload);
  if(!brief) return json({error:'مشخصات پروژه ناقص یا نامعتبر است.'},400);
  try {
-  const upstream=await fetch(API_URL,{method:'POST',
-   headers:{Authorization:'Bearer '+env.TOKENROUTER_API_KEY,'Content-Type':'application/json'},
-   body:JSON.stringify({model:MODEL,messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify(brief)}],max_tokens:outputTokenBudget(brief.pages.length),temperature:0.45,stream:false}),
-   signal:AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)});
+  let upstream:Response|undefined;
+  let selectedModel=MODEL;
+  let lastRequestError:unknown;
+  for(const candidate of [MODEL,FALLBACK_MODEL]) {
+   selectedModel=candidate;
+   try {
+    const response=await fetch(API_URL,{method:'POST',
+     headers:{Authorization:'Bearer '+env.TOKENROUTER_API_KEY,'Content-Type':'application/json'},
+     body:JSON.stringify({model:candidate,messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify(brief)}],max_tokens:outputTokenBudget(brief.pages.length),temperature:0.45,stream:false}),
+     signal:AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)});
+    upstream=response;
+    if(response.ok||(response.status!==429&&response.status!==402&&response.status<500)) break;
+    console.warn('[website-designer] provider unavailable; trying fallback', {model:candidate,status:response.status});
+   } catch(error) {
+    lastRequestError=error;
+    console.warn('[website-designer] provider request failed; trying fallback', {model:candidate,errorName:error instanceof Error?error.name:'UnknownError'});
+   }
+  }
+  if(!upstream) throw lastRequestError||new Error('All AI providers failed.');
   if(!upstream.ok) {
    console.warn('[website-designer] provider rejected request', {status:upstream.status, requestId:upstream.headers.get('x-request-id')});
    if(upstream.status===429||upstream.status===402) return json({error:'ظرفیت یا سهمیه سرویس هوش مصنوعی فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.'},503,{'Retry-After':'60'});
@@ -144,12 +160,12 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
   try {generated=parseModelJson(content);} catch {return json({error:'ساختار پاسخ هوش مصنوعی قابل پردازش نیست؛ دوباره تلاش کنید.'},502);}
   const output=validateGeneratedFiles(generated,brief.pages);
   if(!output) return json({error:'خروجی تولیدشده از بررسی ساختار و امنیت عبور نکرد؛ دوباره تلاش کنید.'},502);
-  return json({...output,model:MODEL});
+  return json({...output,model:selectedModel});
  } catch(error) {
   const errorName=error instanceof Error?error.name:'UnknownError';
   console.warn('[website-designer] upstream request failed', {errorName});
   if(errorName==='TimeoutError'||errorName==='AbortError') {
-   return json({error:'تولید وب‌سایت بیش از ۹۰ ثانیه طول کشید و متوقف شد؛ تعداد صفحات یا جزئیات توضیحات را کمتر کنید و دوباره تلاش کنید.'},504,{'Retry-After':'15'});
+   return json({error:'دو مدل رایگان هوش مصنوعی در مهلت تعیین‌شده پاسخ ندادند؛ چند دقیقه دیگر دوباره تلاش کنید یا ابتدا فقط صفحه اصلی را بسازید.'},504,{'Retry-After':'30'});
   }
   return json({error:'اتصال به سرویس هوش مصنوعی برقرار نشد؛ اتصال شبکه یا وضعیت سرویس را بررسی کنید.'},502);
  }
