@@ -7,6 +7,7 @@ type PagesContext = {request:Request; env:{TOKENROUTER_API_KEY?:string}};
 type GeneratedFile = {path:string;content:string};
 const API_URL='https://api.tokenrouter.com/v1/chat/completions';
 const MODEL='deepseek/deepseek-v4.1-flash-1017-free';
+const UPSTREAM_TIMEOUT_MS=90000;
 const ALLOWED_PRODUCTION_HOSTS=new Set(['abzar-tools.ir','www.abzar-tools.ir']);
 const ALLOWED_PREVIEW_SUFFIXES=['.online-tools-c2h.pages.dev','.online-tools-swz.pages.dev'];
 const MAX_BODY_BYTES=16000, MAX_INPUT_CHARS=5000, MAX_FILES=8, MAX_FILE_CHARS=100000, MAX_TOTAL_FILE_CHARS=180000;
@@ -123,12 +124,20 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
   const upstream=await fetch(API_URL,{method:'POST',
    headers:{Authorization:'Bearer '+env.TOKENROUTER_API_KEY,'Content-Type':'application/json'},
    body:JSON.stringify({model:MODEL,messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify(brief)}],max_tokens:outputTokenBudget(brief.pages.length),temperature:0.45,stream:false}),
-   signal:AbortSignal.timeout(45000)});
+   signal:AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)});
   if(!upstream.ok) {
-   if(upstream.status===429) return json({error:'ظرفیت رایگان هوش مصنوعی فعلاً تکمیل است؛ کمی بعد دوباره تلاش کنید.'},503,{'Retry-After':'45'});
-   return json({error:'ارتباط با سرویس تولید وب‌سایت برقرار نشد.'},502);
+   console.warn('[website-designer] provider rejected request', {status:upstream.status, requestId:upstream.headers.get('x-request-id')});
+   if(upstream.status===429||upstream.status===402) return json({error:'ظرفیت یا سهمیه سرویس هوش مصنوعی فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.'},503,{'Retry-After':'60'});
+   if(upstream.status===401||upstream.status===403) return json({error:'احراز هویت سرویس هوش مصنوعی ناموفق است؛ پیکربندی سرور باید بررسی شود.'},503);
+   if(upstream.status>=500) return json({error:'سرویس هوش مصنوعی موقتاً پاسخ‌گو نیست؛ چند دقیقه دیگر تلاش کنید.'},503,{'Retry-After':'30'});
+   return json({error:'درخواست تولید توسط سرویس هوش مصنوعی پذیرفته نشد؛ مشخصات پروژه را بررسی کنید.'},502);
   }
-  const result=await upstream.json() as {choices?:Array<{message?:{content?:unknown}} >};
+  let result:{choices?:Array<{message?:{content?:unknown}} >};
+  try {result=await upstream.json() as typeof result;}
+  catch {
+   console.warn('[website-designer] provider returned invalid JSON');
+   return json({error:'پاسخ سرویس هوش مصنوعی قابل پردازش نیست؛ دوباره تلاش کنید.'},502);
+  }
   const content=result.choices?.[0]?.message?.content;
   if(typeof content!=='string'||content.length>MAX_TOTAL_FILE_CHARS+10000) return json({error:'پاسخ مدل معتبر یا کامل نیست؛ دوباره تلاش کنید.'},502);
   let generated:unknown;
@@ -136,5 +145,12 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
   const output=validateGeneratedFiles(generated,brief.pages);
   if(!output) return json({error:'خروجی تولیدشده از بررسی ساختار و امنیت عبور نکرد؛ دوباره تلاش کنید.'},502);
   return json({...output,model:MODEL});
- } catch {return json({error:'زمان پاسخ‌گویی هوش مصنوعی پایان یافت یا ارتباط قطع شد.'},504);}
+ } catch(error) {
+  const errorName=error instanceof Error?error.name:'UnknownError';
+  console.warn('[website-designer] upstream request failed', {errorName});
+  if(errorName==='TimeoutError'||errorName==='AbortError') {
+   return json({error:'تولید وب‌سایت بیش از ۹۰ ثانیه طول کشید و متوقف شد؛ تعداد صفحات یا جزئیات توضیحات را کمتر کنید و دوباره تلاش کنید.'},504,{'Retry-After':'15'});
+  }
+  return json({error:'اتصال به سرویس هوش مصنوعی برقرار نشد؛ اتصال شبکه یا وضعیت سرویس را بررسی کنید.'},502);
+ }
 }
