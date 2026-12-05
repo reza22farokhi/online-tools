@@ -27,7 +27,7 @@ test('every generated public HTML route has complete English navigation, copy, a
       const path = relative(distDirectory, file).split(sep).join('/');
       return (path === 'index.html' || path.endsWith('/index.html')) &&
         !path.startsWith('en/') &&
-        !/(^|\\/)(404|offline)\\/index\\.html$/.test(path);
+        !/(^|\/)(404|offline)\/index\.html$/.test(path);
     })
     .map(toRoute)
     .sort();
