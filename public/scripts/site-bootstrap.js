@@ -15,8 +15,8 @@
     var lang = pathLang || (queryLang === 'fa' || queryLang === 'en' ? queryLang : storedLang);
     if (lang !== 'fa' && lang !== 'en') lang = 'fa';
 
-    // Send query-selected or preference-selected English views to the
-    // prerendered /en/ URL so Google sees one stable indexable URL.
+    // Send legacy query-selected English views to the prerendered /en/
+    // URL; keep noindex utility routes on their local fallback path.
     var noindexPage = document.querySelector('meta[name="robots"]')?.content.toLowerCase().includes('noindex');
     if (queryLang === 'en' && !pathLang && !noindexPage) {
       var englishUrl = new URL(window.location.href);
