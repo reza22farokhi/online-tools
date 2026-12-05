@@ -1,4 +1,4 @@
-name: Live Yektanet Runtime Smoke
+name: Live No-Ad Runtime Smoke
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: live-yektanet-smoke
+  group: live-no-ad-smoke
   cancel-in-progress: false
 
 jobs:
@@ -32,14 +32,14 @@ jobs:
       - name: Verify Playwright
         run: npx playwright --version
 
-      - name: Test real production Yektanet runtime
+      - name: Test production no-ad runtime
         run: npx playwright test --config=playwright.live.config.ts
 
       - name: Upload browser trace on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: live-yektanet-browser-trace
+          name: live-no-ad-browser-trace
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
