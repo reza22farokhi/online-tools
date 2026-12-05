@@ -1,13 +1,13 @@
 ---
 ---
 <div class="vc-tool" data-video-converter>
-  <section class="vc-dropzone" id="vc-dropzone" tabindex="0" role="button" aria-label="Choose a video or audio file">
-    <input id="vc-file" class="sr-only" type="file" aria-label="Choose video or audio file" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv,.avi,.3gp,.ogv,.mp3,.wav,.m4a,.aac,.ogg,.flac" />
+  <label class="vc-dropzone" id="vc-dropzone">
+    <input id="vc-file" class="sr-only" type="file" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv,.avi,.3gp,.ogv,.mp3,.wav,.m4a,.aac,.ogg,.flac" />
     <div class="vc-drop-icon" aria-hidden="true">🎬</div>
     <strong data-lang-fa="ویدیو یا فایل صوتی را اینجا رها کنید" data-lang-en="Drop a video or audio file here">ویدیو یا فایل صوتی را اینجا رها کنید</strong>
     <span data-lang-fa="یا برای انتخاب فایل کلیک کنید" data-lang-en="or click to browse">یا برای انتخاب فایل کلیک کنید</span>
     <small data-lang-fa="حداکثر ۵۰۰ مگابایت؛ پردازش کاملاً محلی" data-lang-en="Up to 500 MB; processing stays on this device">حداکثر ۵۰۰ مگابایت؛ پردازش کاملاً محلی</small>
-  </section>
+  </label>
 
   <div id="vc-error" class="vc-message vc-error" role="alert" hidden></div>
   <div id="vc-warning" class="vc-message vc-warning" role="status" hidden></div>
@@ -139,12 +139,6 @@
     fileInput?.addEventListener('change', () => {
       const file = fileInput.files?.[0];
       if (file) selectFile(file);
-    });
-    dropzone?.addEventListener('click', () => fileInput?.click());
-    dropzone?.addEventListener('keydown', (event) => {
-      if (event instanceof KeyboardEvent && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault(); fileInput?.click();
-      }
     });
     dropzone?.addEventListener('dragover', (event) => {
       event.preventDefault();
@@ -287,7 +281,8 @@
 
 <style>
   .vc-tool { display:flex; flex-direction:column; gap:var(--space-4); min-width:0; }
-  .vc-dropzone { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-2); min-height:210px; padding:var(--space-6); text-align:center; border:2px dashed var(--color-border); border-radius:var(--radius-lg); background:var(--color-surface-2); cursor:pointer; transition:border-color .2s,background .2s; }
+  .vc-dropzone { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-2); min-height:210px; padding:var(--space-6); text-align:center; border:2px dashed var(--color-border); border-radius:var(--radius-lg); background:var(--color-surface-2); cursor:pointer; transition:border-color .2s,background .2s; outline-offset:5px; }
+  .vc-dropzone:focus-within { outline:2px solid var(--color-primary); }
   .vc-dropzone:hover,.vc-dropzone.is-dragging { border-color:var(--color-primary); background:color-mix(in srgb,var(--color-primary) 7%,var(--color-surface)); }
   .vc-drop-icon { font-size:2.8rem; }
   .vc-dropzone small,.vc-privacy,.vc-progress-wrap small { color:var(--color-text-muted); font-size:.82rem; line-height:1.7; }

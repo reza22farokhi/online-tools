@@ -6,6 +6,8 @@ test('video converter route renders localized metadata and browser-only controls
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
   await expect(page.locator('article h1')).toContainText('مبدل و فشرده‌ساز ویدیو');
   await expect(page.locator('#vc-dropzone')).toBeVisible();
+  await expect(page.locator('#vc-file')).toHaveAccessibleName(/ویدیو یا فایل صوتی را اینجا رها کنید/);
+  await expect(page.locator('#vc-dropzone')).not.toHaveAttribute('role');
   await expect(page.locator('#vc-format')).toHaveValue('mp4');
   await expect(page.locator('#vc-quality')).toHaveValue('medium');
   await expect(page.locator('.vc-privacy')).toContainText('به سرور سایت ارسال نمی‌شود');

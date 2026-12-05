@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 
 test('background remover rejects empty, unsupported and oversized files before loading the model', async ({ page }) => {
   await page.goto('/tools/background-remover/?lang=en');
+  await expect(page.locator('#br-file')).toHaveAccessibleName(/Drop an image here or click to choose/);
+  await expect(page.locator('#br-dropzone')).not.toHaveAttribute('role');
 
   await page.locator('#br-file').setInputFiles({
     name: 'empty.png',

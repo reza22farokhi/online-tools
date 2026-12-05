@@ -7,6 +7,7 @@ test('URL parser preserves duplicate query values and rebuilds edited parameters
 
   const rows = page.locator('#url-query .url-query-row');
   await expect(page.locator('#url-components')).toBeVisible();
+  await expect(page.locator('#url-components h2')).toHaveText('اجزای آدرس');
   await expect(rows).toHaveCount(2);
   await rows.nth(1).locator('input').nth(1).fill('three');
   await expect(page.locator('#url-output')).toHaveValue('https://example.com/a?tag=one&tag=three#part');
