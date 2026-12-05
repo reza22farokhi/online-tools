@@ -96,7 +96,12 @@ function transformEnglishHtml(html) {
       ? tag.replace(/\btype=["'][^"']+["']/i, 'type="' + type + '"')
       : tag.replace('<script', '<script type="' + type + '"');
   });
-  output = transformEnglishAttributes(output);\n  output = transformEnglishText(output);\n  return output;\n}\n\nconst htmlFiles = (await walk(dist)).filter(file => file.endsWith('.html'));
+  output = transformEnglishAttributes(output);
+  output = transformEnglishText(output);
+  return output;
+}
+
+const htmlFiles = (await walk(dist)).filter(file => file.endsWith('.html'));
 let generated = 0;
 for (const source of htmlFiles) {
   const relative = path.relative(dist, source).split(path.sep).join('/');
