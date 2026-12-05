@@ -6,14 +6,15 @@ describe('locale SEO URLs', () => {
     const urls = getLocaleSeoUrls('/tools/json-formatter/', 'https://abzar-tools.ir/');
     expect(urls.canonical).toBe('https://abzar-tools.ir/tools/json-formatter/');
     expect(urls.fa).toBe('https://abzar-tools.ir/tools/json-formatter/');
-    expect(urls.en).toBe('https://abzar-tools.ir/tools/json-formatter/?lang=en');
+    expect(urls.en).toBe('https://abzar-tools.ir/en/tools/json-formatter/');
     expect(urls.xDefault).toBe(urls.canonical);
   });
 
   it('uses the English URL as canonical for English documents', () => {
     const urls = getLocaleSeoUrls('/tools/json-formatter/?campaign=summer', 'https://abzar-tools.ir/', 'en');
-    expect(urls.canonical).toBe('https://abzar-tools.ir/tools/json-formatter/?campaign=summer&lang=en');
+    expect(urls.canonical).toBe('https://abzar-tools.ir/en/tools/json-formatter/?campaign=summer');
     expect(urls.fa).toBe('https://abzar-tools.ir/tools/json-formatter/?campaign=summer');
+    expect(urls.en).toBe('https://abzar-tools.ir/en/tools/json-formatter/?campaign=summer');
     expect(urls.xDefault).toBe('https://abzar-tools.ir/tools/json-formatter/?campaign=summer');
   });
 
@@ -21,6 +22,6 @@ describe('locale SEO URLs', () => {
     const urls = getLocaleSeoUrls('https://abzar-tools.ir/blog/example/?page=2', 'https://abzar-tools.ir/');
     expect(urls.canonical).toBe('https://abzar-tools.ir/blog/example/?page=2');
     expect(urls.fa).toBe('https://abzar-tools.ir/blog/example/?page=2');
-    expect(urls.en).toBe('https://abzar-tools.ir/blog/example/?page=2&lang=en');
+    expect(urls.en).toBe('https://abzar-tools.ir/en/blog/example/?page=2');
   });
 });
