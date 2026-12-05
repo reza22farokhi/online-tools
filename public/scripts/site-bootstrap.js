@@ -18,7 +18,7 @@
       var canonicalLink = document.querySelector('link[rel="canonical"]');
       if (canonicalLink) {
         var localizedCanonical = new URL(canonicalLink.href, window.location.origin);
-        var canonicalFaPath = localizedCanonical.pathname.replace(/^\/en(?=\\/|$)/, '') || '/';
+        var canonicalFaPath = localizedCanonical.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
         var canonicalEnPath = '/en' + (canonicalFaPath === '/' ? '/' : canonicalFaPath);
         localizedCanonical.pathname = lang === 'en' ? canonicalEnPath : canonicalFaPath;
         localizedCanonical.searchParams.delete('lang');
