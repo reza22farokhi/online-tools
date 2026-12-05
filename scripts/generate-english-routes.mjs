@@ -3,6 +3,7 @@ import path from 'node:path';
 
 const dist = path.resolve('dist');
 const siteOrigin = 'https://abzar-tools.ir';
+const englishDictionary = JSON.parse(await readFile(path.resolve('src/i18n/en.json'), 'utf8'));
 
 async function walk(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -22,6 +23,45 @@ function localizedPath(value, locale) {
   url.pathname = pathname;
   url.searchParams.delete('lang');
   return url.toString();
+}
+
+function setHtmlAttribute(attributes, name, value) {
+  const pattern = new RegExp('\\\\b' + name + '=(["\\\\'])(.*?)\\\\1', 'i');
+  return pattern.test(attributes)
+    ? attributes.replace(pattern, name + '="' + value + '"')
+    : attributes + ' ' + name + '="' + value + '"';
+}
+
+function transformEnglishText(html) {
+  return html.replace(/<([a-z][a-z0-9:-]*)(\\b[^>]*)>([^<]*)<\\/\\1>/gi, (match, tag, attributes, text) => {
+    if (/^(script|style|textarea|pre|code|title)$/i.test(tag)) return match;
+    const explicit = attributes.match(/\\bdata-lang-en=["']([^"']*)["']/i)?.[1];
+    const key = attributes.match(/\\bdata-i18n=["']([^"']*)["']/i)?.[1];
+    const translated = explicit ?? (key && Object.prototype.hasOwnProperty.call(englishDictionary, key)
+      ? String(englishDictionary[key]).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      : undefined);
+    return translated === undefined ? match : '<' + tag + attributes + '>' + translated + '</' + tag + '>';
+  });
+}
+
+function transformEnglishAttributes(html) {
+  let output = html.replace(/<([a-z][a-z0-9:-]*)([^>]*\\bdata-lang-only=["'](fa|en)["'][^>]*)>/gi, (_match, tag, attributes, locale) => {
+    const next = locale === 'fa'
+      ? (\\bhidden\\b/i.test(attributes) ? attributes : attributes + ' hidden')
+      : attributes.replace(/\\s+hidden(?:=["'][^"']*["'])?/i, '');
+    return '<' + tag + next + '>';
+  });
+
+  for (const [source, target] of [
+    ['data-lang-placeholder-en', 'placeholder'],
+    ['data-lang-aria-en', 'aria-label'],
+    ['data-lang-title-en', 'title']
+  ]) {
+    const pattern = new RegExp('<([a-z][a-z0-9:-]*)([^>]*\\\\b' + source + '=(["\\\\'])(.*?)\\\\3[^>]*)>', 'gi');
+    output = output.replace(pattern, (_match, tag, attributes, _quote, value) =>
+      '<' + tag + setHtmlAttribute(attributes, target, value) + '>');
+  }
+  return output;
 }
 
 function transformEnglishHtml(html) {
@@ -56,10 +96,7 @@ function transformEnglishHtml(html) {
       ? tag.replace(/\btype=["'][^"']+["']/i, 'type="' + type + '"')
       : tag.replace('<script', '<script type="' + type + '"');
   });
-  return output;
-}
-
-const htmlFiles = (await walk(dist)).filter(file => file.endsWith('.html'));
+  output = transformEnglishAttributes(output);\n  output = transformEnglishText(output);\n  return output;\n}\n\nconst htmlFiles = (await walk(dist)).filter(file => file.endsWith('.html'));
 let generated = 0;
 for (const source of htmlFiles) {
   const relative = path.relative(dist, source).split(path.sep).join('/');
