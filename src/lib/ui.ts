@@ -682,10 +682,18 @@ export function setLang(lang: Lang, dicts?: Record<Lang, Record<string, string>>
   try { localStorage.setItem(LANG_KEY, lang); } catch {}
   try {
     const url = new URL(window.location.href);
+    const noindexPage = document.querySelector('meta[name="robots"]')?.getAttribute('content')?.toLowerCase().includes('noindex') ?? false;
     const pathIsEnglish = /^\/en(?:\/|$)/.test(url.pathname);
-    if (lang === 'en' && !pathIsEnglish) url.pathname = '/en' + (url.pathname === '/' ? '/' : url.pathname);
-    if (lang === 'fa' && pathIsEnglish) url.pathname = url.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
-    url.searchParams.delete('lang');
+    if (noindexPage) {
+      url.searchParams.set('lang', lang);
+    } else {
+      if (lang === 'en' && !pathIsEnglish) url.pathname = '/en' + (url.pathname === '/' ? '/' : url.pathname);
+      if (lang === 'fa' && pathIsEnglish) url.pathname = url.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+      url.searchParams.delete('lang');
+      const canonicalUrl = url.origin + url.pathname + url.search;
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
+      document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl);
+    }
     window.history.replaceState({}, '', url);
   } catch {}
   applyLang(lang, dicts);
