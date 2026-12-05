@@ -690,8 +690,13 @@ export function setLang(lang: Lang, dicts?: Record<Lang, Record<string, string>>
       if (lang === 'en' && !pathIsEnglish) url.pathname = '/en' + (url.pathname === '/' ? '/' : url.pathname);
       if (lang === 'fa' && pathIsEnglish) url.pathname = url.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
       url.searchParams.delete('lang');
-      const canonicalUrl = url.origin + url.pathname + url.search;
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl);
+      const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      const canonicalBase = canonicalLink?.href ? new URL(canonicalLink.href) : new URL(url.origin);
+      canonicalBase.pathname = url.pathname;
+      canonicalBase.search = url.search;
+      canonicalBase.hash = '';
+      const canonicalUrl = canonicalBase.toString();
+      canonicalLink?.setAttribute('href', canonicalUrl);
       document.querySelector('meta[property="og:url"]')?.setAttribute('content', canonicalUrl);
     }
     window.history.replaceState({}, '', url);
