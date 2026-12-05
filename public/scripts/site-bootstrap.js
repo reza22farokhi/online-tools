@@ -19,7 +19,7 @@
     // prerendered /en/ URL so Google sees one stable indexable URL.
     if (lang === 'en' && !pathLang) {
       var englishUrl = new URL(window.location.href);
-      var faPathForRedirect = englishUrl.pathname.replace(/^\\/en(?=\\/|$)/, '') || '/';
+      var faPathForRedirect = englishUrl.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
       englishUrl.pathname = '/en' + (faPathForRedirect === '/' ? '/' : faPathForRedirect);
       englishUrl.searchParams.delete('lang');
       window.location.replace(englishUrl.pathname + englishUrl.search + englishUrl.hash);
