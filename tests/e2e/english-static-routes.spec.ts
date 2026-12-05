@@ -10,6 +10,6 @@ test('English tool routes ship translated content before client scripts run', as
   expect(html).toContain('Maximum 100,000 characters. Processing stays entirely in your browser.');
   expect(html).toContain('placeholder="Type or paste your text here..."');
   expect(html).toContain('aria-label="Conversion type"');
-  expect(html).not.toContain('تبدیل حروف کوچک و بزرگ');
+  expect(html).toContain('Frequently asked questions about Case Converter');
   expect(html).toMatch(/data-lang-only="fa"[^>]*hidden/);
 });
