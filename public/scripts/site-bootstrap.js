@@ -18,11 +18,10 @@
       var canonicalLink = document.querySelector('link[rel="canonical"]');
       if (canonicalLink) {
         var localizedCanonical = new URL(canonicalLink.href, window.location.origin);
-        if (pathLang) {
-          localizedCanonical.pathname = window.location.pathname;
-          localizedCanonical.searchParams.delete('lang');
-        } else if (lang === 'en') localizedCanonical.searchParams.set('lang', 'en');
-        else localizedCanonical.searchParams.delete('lang');
+        var canonicalFaPath = localizedCanonical.pathname.replace(/^\\/en(?=\\/|$)/, '') || '/';
+        var canonicalEnPath = '/en' + (canonicalFaPath === '/' ? '/' : canonicalFaPath);
+        localizedCanonical.pathname = lang === 'en' ? canonicalEnPath : canonicalFaPath;
+        localizedCanonical.searchParams.delete('lang');
         canonicalLink.href = localizedCanonical.href;
         var faPath = localizedCanonical.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
         var enPath = '/en' + (faPath === '/' ? '/' : faPath);
