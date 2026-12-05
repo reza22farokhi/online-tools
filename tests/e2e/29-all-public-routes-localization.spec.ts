@@ -105,7 +105,7 @@ test('every generated public HTML route has complete English navigation, copy, a
       (response?.status() ?? 0) >= 400 ||
       result.lang !== 'en' ||
       result.dir !== 'ltr' ||
-      result.canonical !== new URL(route + '?lang=en', 'https://abzar-tools.ir').toString() ||
+      result.canonical !== new URL('/en' + (route === '/' ? '/' : route), 'https://abzar-tools.ir').toString() ||
       result.ogUrl !== result.canonical ||
       result.hreflangFa !== new URL(route, 'https://abzar-tools.ir').toString() ||
       result.hreflangEn !== new URL('/en' + (route === '/' ? '/' : route), 'https://abzar-tools.ir').toString() ||
