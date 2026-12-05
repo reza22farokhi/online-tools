@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { test, expect } from '@playwright/test';
 
@@ -25,9 +25,9 @@ test('every generated public HTML route has complete English navigation, copy, a
   const routes = findHtmlFiles(distDirectory)
     .filter(file => {
       const path = relative(distDirectory, file).split(sep).join('/');
-      return (path === 'index.html' || path.endsWith('/index.html')) &&
-        !path.startsWith('en/') &&
-        !/(^|\/)(404|offline)\/index\.html$/.test(path);
+      if (!(path === 'index.html' || path.endsWith('/index.html')) || path.startsWith('en/')) return false;
+      const html = readFileSync(file, 'utf8');
+      return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
     })
     .map(toRoute)
     .sort();
