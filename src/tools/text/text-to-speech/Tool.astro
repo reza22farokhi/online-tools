@@ -39,7 +39,7 @@ const { isEnglish = false } = Astro.props;
 <script is:inline>
   const $ = (id) => document.getElementById(id);
   const input = $('tts-input');
-  const isEnglish = input.closest('[data-tts-root]')?.dataset.english === 'true' || new URLSearchParams(window.location.search).get('lang') === 'en';
+  const isEnglish = input.closest('[data-tts-root]')?.dataset.english === 'true' || window.location.pathname.startsWith('/en/') || new URLSearchParams(window.location.search).get('lang') === 'en';
   const textFor = (fa, en) => isEnglish ? en : fa;
   const numberFor = n => Number(n).toLocaleString(isEnglish ? 'en-US' : 'fa-IR');
   const labelText = (selector, fa, en) => {
