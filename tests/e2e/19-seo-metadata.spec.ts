@@ -15,7 +15,8 @@ const toolSlugs = [
 
 async function assertSeoMetadata(page: import('@playwright/test').Page, slug: string, lang: 'fa' | 'en') {
   const route = slug === 'home' ? '/' : `/tools/${slug}/`;
-  await page.goto(`${route}?lang=${lang}`);
+  const localizedRoute = lang === 'en' ? `/en${route === '/' ? '/' : route}` : route;
+  await page.goto(localizedRoute);
   await expect(page.locator('html')).toHaveAttribute('lang', lang);
   await expect(page.locator('h1')).toHaveCount(1);
 
@@ -27,7 +28,7 @@ async function assertSeoMetadata(page: import('@playwright/test').Page, slug: st
   expect(description?.length, `${slug} ${lang} description length`).toBeLessThanOrEqual(155);
 
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-  expect(canonical).toBe(`https://abzar-tools.ir${route}${lang === 'en' ? '?lang=en' : ''}`);
+  expect(canonical).toBe(`https://abzar-tools.ir${localizedRoute}`);
 
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', lang === 'fa' ? 'fa_IR' : 'en_US');
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical!);
