@@ -30,6 +30,8 @@ for (const pagePath of ['/tools/ai-website-designer/', '/en/tools/ai-website-des
     const tool = page.locator('[data-website-designer]');
     await expect(tool).toBeVisible();
     await expect(tool.locator('[data-designer-form]')).toBeVisible();
+    await expect(tool.locator('[data-page-selection]:checked')).toHaveCount(0);
+    await tool.locator('[data-page-selection][value="about"]').check();
 
     await tool.locator('[name="siteName"]').fill('Studio Demo');
     await tool.locator('[name="description"]').fill('A design studio website for growing teams.');
