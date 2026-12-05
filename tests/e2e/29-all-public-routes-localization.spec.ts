@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { test, expect } from '@playwright/test';
 
@@ -25,7 +25,9 @@ test('every generated public HTML route has complete English navigation, copy, a
   const routes = findHtmlFiles(distDirectory)
     .filter(file => {
       const path = relative(distDirectory, file).split(sep).join('/');
-      return (path === 'index.html' || path.endsWith('/index.html')) && !path.startsWith('en/');
+      if (!(path === 'index.html' || path.endsWith('/index.html')) || path.startsWith('en/')) return false;
+      const html = readFileSync(file, 'utf8');
+      return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
     })
     .map(toRoute)
     .sort();
@@ -44,7 +46,8 @@ test('every generated public HTML route has complete English navigation, copy, a
   }> = [];
 
   for (const route of routes) {
-    const response = await page.goto(`${route}?lang=en`, { waitUntil: 'domcontentloaded' });
+    const englishRoute = '/en' + (route === '/' ? '/' : route);
+    const response = await page.goto(englishRoute, { waitUntil: 'domcontentloaded' });
     const result = await page.evaluate(() => {
       const persian = /[\u0600-\u06FF]/;
       const isHidden = (element: Element): boolean => {
@@ -105,7 +108,7 @@ test('every generated public HTML route has complete English navigation, copy, a
       (response?.status() ?? 0) >= 400 ||
       result.lang !== 'en' ||
       result.dir !== 'ltr' ||
-      result.canonical !== new URL(route + '?lang=en', 'https://abzar-tools.ir').toString() ||
+      result.canonical !== new URL('/en' + (route === '/' ? '/' : route), 'https://abzar-tools.ir').toString() ||
       result.ogUrl !== result.canonical ||
       result.hreflangFa !== new URL(route, 'https://abzar-tools.ir').toString() ||
       result.hreflangEn !== new URL('/en' + (route === '/' ? '/' : route), 'https://abzar-tools.ir').toString() ||
@@ -127,6 +130,17 @@ test('every generated public HTML route has complete English navigation, copy, a
     failures,
     `English localization leaks or route failures detected:\n${JSON.stringify(failures, null, 2)}`
   ).toEqual([]);
+});
+
+
+test('legacy English query URLs redirect to their canonical /en/ routes', async ({ page }) => {
+  for (const route of ['/', '/tools/word-counter/', '/blog/date-conversion-guide/']) {
+    const target = '/en' + (route === '/' ? '/' : route);
+    await page.goto(`${route}?lang=en`, { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => new URL(page.url()).pathname).toBe(target);
+    expect(new URL(page.url()).searchParams.has('lang')).toBe(false);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  }
 });
 
 

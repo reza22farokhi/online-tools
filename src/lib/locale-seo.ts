@@ -8,8 +8,8 @@ export interface LocaleSeoUrls {
 }
 
 /**
- * Build canonical and hreflang URLs for the site's query-based language variants.
- * Persian uses the clean canonical URL; English uses the explicit ?lang=en URL.
+ * Build canonical and hreflang URLs for the site's path-based language variants.
+ * Persian uses the clean path; English uses the corresponding /en/ path.
  */
 export function getLocaleSeoUrls(
   canonical: string | URL,
@@ -23,15 +23,18 @@ export function getLocaleSeoUrls(
   const source = new URL(`${input.pathname}${input.search}${input.hash}`, siteUrl);
   const canonicalUrl = new URL(source);
   canonicalUrl.searchParams.delete('lang');
-  const en = new URL(canonicalUrl);
-  en.searchParams.set('lang', 'en');
+
+  // Use one stable path per language. Query-selected English views are
+  // duplicates of the prerendered /en/ route, not separate indexable pages.
+  const fa = new URL(canonicalUrl);
+  fa.pathname = fa.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+  const en = new URL(fa);
+  en.pathname = '/en' + (fa.pathname === '/' ? '/' : fa.pathname);
 
   return {
-    // The default Persian document uses the clean path listed in the sitemap.
-    // The explicit English variant remains independently canonicalized.
-    canonical: (locale === 'en' ? en : canonicalUrl).toString(),
-    fa: canonicalUrl.toString(),
+    canonical: (locale === 'en' ? en : fa).toString(),
+    fa: fa.toString(),
     en: en.toString(),
-    xDefault: canonicalUrl.toString()
+    xDefault: fa.toString()
   };
 }

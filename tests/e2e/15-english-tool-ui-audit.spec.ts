@@ -42,7 +42,7 @@ test('every registered tool has English UI and loads without first-party runtime
     failedRequests = [];
     httpErrors = [];
 
-    const response = await page.goto(`/tools/${slug}/?lang=en`);
+    const response = await page.goto(`/en/tools/${slug}/`);
     if (response && response.status() >= 400) httpErrors.push(`${response.status()} route response`);
 
     await expect(page.locator('article[data-tool-slug]')).toHaveAttribute('data-tool-slug', slug);
