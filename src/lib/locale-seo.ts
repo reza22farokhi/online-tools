@@ -27,7 +27,7 @@ export function getLocaleSeoUrls(
   // Use one stable path per language. Query-selected English views are
   // duplicates of the prerendered /en/ route, not separate indexable pages.
   const fa = new URL(canonicalUrl);
-  fa.pathname = fa.pathname.replace(/^\/en(?=\\/|$)/, '') || '/';
+  fa.pathname = fa.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
   const en = new URL(fa);
   en.pathname = '/en' + (fa.pathname === '/' ? '/' : fa.pathname);
 
