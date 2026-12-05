@@ -55,7 +55,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', provider);
     const response = await onRequestPost({
       request: makeRequest(validPayload, 'https://attacker.example'),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(403);
     expect(provider).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', provider);
     const response = await onRequestPost({
       request: makeRequest(validPayload, ORIGIN, 'text/plain'),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(415);
     expect(provider).not.toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', mockProvider(generated));
     const response = await onRequestPost({
       request: makeRequest(validPayload, previewOrigin),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(200);
   });
@@ -94,7 +94,7 @@ describe('AI website designer Pages Function', () => {
     );
     const response = await onRequestPost({
       request,
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(403);
     expect(provider).not.toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe('AI website designer Pages Function', () => {
     const invalid = { ...validPayload, primaryColor: 'red' };
     const response = await onRequestPost({
       request: makeRequest(invalid),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(400);
     expect(provider).not.toHaveBeenCalled();
@@ -125,15 +125,15 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', provider);
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'server-only-secret' }
+      env: { ASHNA_API_KEY: 'server-only-secret' }
     });
     const data = await response.json() as { title: string; files: Array<{ path: string }>; model: string };
     expect(response.status).toBe(200);
     expect(data.title).toBe('استودیو نمونه');
     expect(data.files.map(file => file.path)).toEqual(['index.html', 'styles.css', 'about.html']);
-    expect(data.model).toBe('deepseek/deepseek-v4.1-flash-1017-free');
+    expect(data.model).toBe('ashna-x1');
     const [url, options] = provider.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://api.tokenrouter.com/v1/chat/completions');
+    expect(url).toBe('https://api.ashna.ai/v1/api/chat/completions');
     expect(new Headers(options.headers).get('Authorization')).toBe('Bearer server-only-secret');
     const sent = JSON.parse(String(options.body));
     expect(sent.messages[0].role).toBe('system');
@@ -148,7 +148,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', provider);
     const response = await onRequestPost({
       request: makeRequest({ ...validPayload, pages: ['index'] }),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(200);
     const [, options] = provider.mock.calls[0] as [string, RequestInit];
@@ -159,7 +159,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', mockProvider(generated));
     const response = await onRequestPost({
       request: makeRequest({ ...validPayload, pages: ['index', 'about', 'services'] }),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(502);
   });
@@ -175,7 +175,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', mockProvider(unsafe));
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(502);
   });
@@ -191,7 +191,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', mockProvider(unsafe));
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(502);
   });
@@ -207,7 +207,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', mockProvider(unsafe));
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(502);
   });
@@ -223,7 +223,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', mockProvider(unsafe));
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(502);
   });
@@ -232,7 +232,7 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 429 })));
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(503);
     expect(response.headers.get('Retry-After')).toBe('60');
@@ -243,38 +243,35 @@ describe('AI website designer Pages Function', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('Timed out', 'TimeoutError')));
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     const data = await response.json() as { error: string };
     expect(response.status).toBe(504);
-    expect(data.error).toContain('دو مدل رایگان');
+    expect(data.error).toContain('AshnaAI');
   });
 
 
-  it('falls back to the second free model when the primary model times out', async () => {
-    const provider = vi.fn()
-      .mockRejectedValueOnce(new DOMException('Timed out', 'TimeoutError'))
-      .mockResolvedValueOnce(new Response(JSON.stringify({
-        choices: [{ message: { content: JSON.stringify(generated) } }]
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  it('uses only the AshnaAI model and does not silently switch providers', async () => {
+    const provider = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(generated) } }]
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
     vi.stubGlobal('fetch', provider);
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     const data = await response.json() as { model: string };
     expect(response.status).toBe(200);
-    expect(provider).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(String(provider.mock.calls[1][1].body)).model)
-      .toBe('nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free');
-    expect(data.model).toBe('nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free');
+    expect(provider).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(provider.mock.calls[0][1].body)).model).toBe('ashna-x1');
+    expect(data.model).toBe('ashna-x1');
   });
 
   it('maps provider authentication failures to a server configuration error', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 401 })));
     const response = await onRequestPost({
       request: makeRequest(validPayload),
-      env: { TOKENROUTER_API_KEY: 'test-secret' }
+      env: { ASHNA_API_KEY: 'test-secret' }
     });
     expect(response.status).toBe(503);
     expect((await response.json()).error).toContain('احراز هویت');
