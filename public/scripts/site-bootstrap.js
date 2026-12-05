@@ -17,7 +17,8 @@
 
     // Send query-selected or preference-selected English views to the
     // prerendered /en/ URL so Google sees one stable indexable URL.
-    if (queryLang === 'en' && !pathLang && !/^\/(?:offline|404)(?:\/|$)/.test(window.location.pathname)) {
+    var noindexPage = document.querySelector('meta[name="robots"]')?.content.toLowerCase().includes('noindex');
+    if (queryLang === 'en' && !pathLang && !noindexPage) {
       var englishUrl = new URL(window.location.href);
       var faPathForRedirect = englishUrl.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
       englishUrl.pathname = '/en' + (faPathForRedirect === '/' ? '/' : faPathForRedirect);
