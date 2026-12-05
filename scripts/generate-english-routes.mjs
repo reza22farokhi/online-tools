@@ -45,7 +45,7 @@ function transformEnglishAttributes(html) {
     ['data-lang-aria-en', 'aria-label'],
     ['data-lang-title-en', 'title']
   ]) {
-    const pattern = new RegExp('<([a-z][a-z0-9:-]*)([^>]*\\b' + source + '=(["\\'])(.*?)\\3[^>]*)>', 'gi');
+    const pattern = new RegExp(`<([a-z][a-z0-9:-]*)([^>]*\\b${source}=(['"])(.*?)\\3[^>]*)>`, 'gi');
     output = output.replace(pattern, (_match, tag, attributes, _quote, value) =>
       '<' + tag + setHtmlAttribute(attributes, target, value) + '>');
   }
