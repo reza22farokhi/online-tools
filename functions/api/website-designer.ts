@@ -3,10 +3,10 @@ type DesignerPayload = {
  language:'fa'|'en'|'fa-en'; style:'modern'|'minimal'|'bold'|'elegant'|'creative';
  primaryColor:string; accentColor:string; pages:string[]; notes:string;
 };
-type PagesContext = {request:Request; env:{ASHNA_API_KEY?:string}};
+type PagesContext = {request:Request; env:{GEMINI_API_KEY?:string}};
 type GeneratedFile = {path:string;content:string};
-const API_URL='https://api.ashna.ai/v1/api/chat/completions';
-const MODEL='ashna-x1';
+const API_URL='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const MODEL='gemini-3.8-flash';
 const UPSTREAM_TIMEOUT_MS=38000;
 const ALLOWED_PRODUCTION_HOSTS=new Set(['abzar-tools.ir','www.abzar-tools.ir']);
 const ALLOWED_PREVIEW_SUFFIXES=['.online-tools-c2h.pages.dev','.online-tools-swz.pages.dev'];
@@ -111,7 +111,7 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
  if(!request.headers.get('Content-Type')?.toLowerCase().includes('application/json')) return json({error:'فرمت درخواست باید JSON باشد.'},415);
  const declaredLength=Number(request.headers.get('Content-Length')||0);
  if(declaredLength>MAX_BODY_BYTES) return json({error:'حجم درخواست بیش از حد مجاز است.'},413);
- if(!env.ASHNA_API_KEY) return json({error:'سرویس هوش مصنوعی موقتاً پیکربندی نشده است.'},503);
+ if(!env.GEMINI_API_KEY) return json({error:'سرویس هوش مصنوعی موقتاً پیکربندی نشده است.'},503);
  let payload:unknown;
  try {
   const rawBody=await request.text();
@@ -128,7 +128,7 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
    selectedModel=candidate;
    try {
     const response=await fetch(API_URL,{method:'POST',
-     headers:{Authorization:'Bearer '+env.ASHNA_API_KEY,'Content-Type':'application/json'},
+     headers:{Authorization:'Bearer '+env.GEMINI_API_KEY,'Content-Type':'application/json'},
      body:JSON.stringify({model:candidate,messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify(brief)}],max_tokens:outputTokenBudget(brief.pages.length),temperature:0.45,stream:false}),
      signal:AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)});
     upstream=response;
@@ -164,7 +164,7 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
   const errorName=error instanceof Error?error.name:'UnknownError';
   console.warn('[website-designer] upstream request failed', {errorName});
   if(errorName==='TimeoutError'||errorName==='AbortError') {
-   return json({error:'مدل هوش مصنوعی AshnaAI در مهلت تعیین‌شده پاسخ نداد؛ چند دقیقه دیگر دوباره تلاش کنید یا ابتدا فقط صفحه اصلی را بسازید.'},504,{'Retry-After':'30'});
+   return json({error:'مدل هوش مصنوعی Gemini در مهلت تعیین‌شده پاسخ نداد؛ چند دقیقه دیگر دوباره تلاش کنید یا ابتدا فقط صفحه اصلی را بسازید.'},504,{'Retry-After':'30'});
   }
   return json({error:'اتصال به سرویس هوش مصنوعی برقرار نشد؛ اتصال شبکه یا وضعیت سرویس را بررسی کنید.'},502);
  }
