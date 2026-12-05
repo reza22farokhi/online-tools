@@ -3,7 +3,7 @@
 <div class="br-tool" data-background-remover>
   <div class="br-upload" id="br-upload">
     <input id="br-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" class="sr-only" />
-    <label for="br-file" class="br-upload-label" id="br-dropzone" tabindex="0" role="button" aria-describedby="br-upload-hint">
+    <label for="br-file" class="br-upload-label" id="br-dropzone" aria-describedby="br-upload-hint">
       <span class="br-upload-icon" aria-hidden="true">✂️</span>
       <strong data-lang-fa="عکس را اینجا رها کنید یا برای انتخاب کلیک کنید" data-lang-en="Drop an image here or click to choose">عکس را اینجا رها کنید یا برای انتخاب کلیک کنید</strong>
       <span class="br-hint" id="br-upload-hint" data-lang-fa="JPG، PNG، WebP یا AVIF · حداکثر ۱۰ مگابایت" data-lang-en="JPG, PNG, WebP, or AVIF · up to 10 MB">JPG، PNG، WebP یا AVIF · حداکثر ۱۰ مگابایت</span>
@@ -62,7 +62,6 @@
       return element;
     };
     const fileInput = $('br-file') as HTMLInputElement;
-    const dropzone = $('br-dropzone');
     const upload = $('br-upload');
     const progress = $('br-progress');
     const progressBar = $('br-progress-bar');
@@ -218,12 +217,6 @@
       const file = target.files?.[0];
       if (file) void processFile(file);
     });
-    dropzone.addEventListener('keydown', (event: KeyboardEvent): void => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        fileInput.click();
-      }
-    });
     upload.addEventListener('dragover', (event: DragEvent): void => {
       event.preventDefault();
       upload.classList.add('is-dragging');
@@ -259,6 +252,7 @@
   .br-upload { border: 2px dashed var(--color-border); border-radius: var(--radius-lg); padding: clamp(2rem, 7vw, 4rem) var(--space-4); background: var(--color-surface-2); transition: border-color .2s, background .2s; }
   .br-upload.is-dragging { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface-2)); }
   .br-upload-label { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3); text-align: center; cursor: pointer; outline-offset: 5px; }
+  .br-upload:focus-within .br-upload-label { outline: 2px solid var(--color-primary); }
   .br-upload-icon { font-size: 3rem; }
   .br-hint, .br-privacy { color: var(--color-text-muted); font-size: .9rem; }
   .br-error { padding: var(--space-3); border: 1px solid var(--color-danger); border-radius: var(--radius-md); color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 10%, transparent); }
