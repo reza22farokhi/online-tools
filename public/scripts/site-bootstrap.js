@@ -14,15 +14,26 @@
     var storedLang = readStorage('pot.lang');
     var lang = pathLang || (queryLang === 'fa' || queryLang === 'en' ? queryLang : storedLang);
     if (lang !== 'fa' && lang !== 'en') lang = 'fa';
+
+    // Send query-selected or preference-selected English views to the
+    // prerendered /en/ URL so Google sees one stable indexable URL.
+    if (lang === 'en' && !pathLang) {
+      var englishUrl = new URL(window.location.href);
+      var faPathForRedirect = englishUrl.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+      englishUrl.pathname = '/en' + (faPathForRedirect === '/' ? '/' : faPathForRedirect);
+      englishUrl.searchParams.delete('lang');
+      window.location.replace(englishUrl.pathname + englishUrl.search + englishUrl.hash);
+      return;
+    }
+
     if (lang === 'fa' || lang === 'en') {
       var canonicalLink = document.querySelector('link[rel="canonical"]');
       if (canonicalLink) {
         var localizedCanonical = new URL(canonicalLink.href, window.location.origin);
-        if (pathLang) {
-          localizedCanonical.pathname = window.location.pathname;
-          localizedCanonical.searchParams.delete('lang');
-        } else if (lang === 'en') localizedCanonical.searchParams.set('lang', 'en');
-        else localizedCanonical.searchParams.delete('lang');
+        var canonicalFaPath = localizedCanonical.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+        var canonicalEnPath = '/en' + (canonicalFaPath === '/' ? '/' : canonicalFaPath);
+        localizedCanonical.pathname = lang === 'en' ? canonicalEnPath : canonicalFaPath;
+        localizedCanonical.searchParams.delete('lang');
         canonicalLink.href = localizedCanonical.href;
         var faPath = localizedCanonical.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
         var enPath = '/en' + (faPath === '/' ? '/' : faPath);
