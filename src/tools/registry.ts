@@ -1,5 +1,6 @@
 import { meta as dateConverterMeta } from './date/date-converter/meta';
 import { meta as passwordGeneratorMeta } from './code/password-generator/meta';
+import { meta as passwordStrengthCheckerMeta } from './code/password-strength-checker/meta';
 import { meta as qrCodeMeta } from './image/qr-code-generator/meta';
 import type { ToolMeta, ToolCategory, CategoryMeta, RegisteredToolMeta } from './types';
 import { meta as wordCounterMeta } from './text/word-counter/meta';
