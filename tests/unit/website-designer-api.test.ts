@@ -114,7 +114,7 @@ describe('AI website designer Pages Function with Cloudflare Workers AI', () => 
     expect(data.model).toBe(MODEL);
     expect(AI.run).toHaveBeenCalledOnce();
     expect(AI.run).toHaveBeenCalledWith(MODEL, expect.objectContaining({
-      max_completion_tokens: 2200,
+      max_completion_tokens: 6000,
       temperature: 0.45,
       chat_template_kwargs: { enable_thinking: false },
       stream: false,
