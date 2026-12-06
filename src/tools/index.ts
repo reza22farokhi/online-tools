@@ -1,5 +1,6 @@
 import DateConverterTool from './date/date-converter/Tool.astro';
 import PasswordGeneratorTool from './code/password-generator/Tool.astro';
+import PasswordStrengthCheckerTool from './code/password-strength-checker/Tool.astro';
 import QrCodeGeneratorTool from './image/qr-code-generator/Tool.astro';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import WordCounterTool from './text/word-counter/Tool.astro';
