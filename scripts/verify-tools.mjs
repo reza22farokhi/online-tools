@@ -119,8 +119,8 @@ for (const slug of expectedBuiltSlugs) {
   if (!fs.existsSync(builtPage)) errors.push('Missing built route: ' + path.relative(root, builtPage));
 }
 
-if (registrySlugs.length < 42) {
-  errors.push('Registered tool count dropped below the required baseline of 42: ' + registrySlugs.length);
+if (registrySlugs.length < 58) {
+  errors.push('Registered tool count dropped below the required baseline of 58: ' + registrySlugs.length);
 }
 
 console.log('Registered tools:          ' + registrySlugs.length);
