@@ -166,7 +166,7 @@
 </section>
 
 <script>
-  import { buildPreviewDocument, createZipArchive, type WebsiteFile } from './logic';
+  import { buildPreviewDocument, createZipArchive, parseWebsiteDesignerResponse, type WebsiteFile } from './logic';
 
   const root = document.querySelector<HTMLElement>('[data-website-designer]');
   if (root) {
@@ -279,8 +279,13 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const data = await response.json() as { title?: string; summary?: string; files?: WebsiteFile[]; error?: string };
-        if (!response.ok) throw new Error(data.error || copy('تولید وب‌سایت ناموفق بود.', 'Website generation failed.'));
+        const data = await parseWebsiteDesignerResponse(
+          response,
+          copy(
+            'پاسخ سرور قابل پردازش نیست یا ارتباط با سرویس قطع شده است. چند لحظه دیگر دوباره تلاش کنید.',
+            'The server returned an unreadable response or the connection was interrupted. Please try again shortly.'
+          )
+        );
         if (!Array.isArray(data.files) || !data.files.some(file => file.path === 'index.html')) {
           throw new Error(copy('ساختار فایل‌های دریافتی معتبر نیست.', 'The returned file structure is invalid.'));
         }
