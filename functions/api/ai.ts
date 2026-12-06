@@ -9,6 +9,7 @@ type AiRunInput = {
   temperature: number;
   chat_template_kwargs: { enable_thinking: boolean };
   stream: false;
+  store: false;
 };
 
 type WorkersAI = {
@@ -135,7 +136,8 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
       max_completion_tokens: 700,
       temperature: 0.4,
       chat_template_kwargs: { enable_thinking: false },
-      stream: false
+      stream: false,
+      store: false
     }) as {
       choices?: Array<{ message?: { content?: unknown } }>;
     };
