@@ -21,7 +21,7 @@ test('XML formatter formats, validates, minifies, and rejects malformed input', 
 
   await input.fill('<root>');
   await page.locator('.xf-mode[data-mode="format"]').click();
-  await expect(page.locator('#xf-status')).toContainText(/error|Invalid/i);
+  await expect(page.locator('#xf-status')).toHaveClass(/error/);
 
   await page.goto('/tools/xml-formatter/?lang=fa');
   await expect(page.locator('.xf-mode[data-mode="format"]')).toHaveText('قالب‌بندی');
@@ -155,7 +155,7 @@ test('Text to Speech uses browser speech synthesis and clears local text', async
   await expect(page.locator('#tts-play')).toBeEnabled();
   await page.locator('#tts-play').click();
   await expect(page.locator('#tts-status')).toHaveText('Reading complete.');
-  await expect(page.locator('#tts-progress-bar')).toHaveCSS('width', /.+/);
+  await expect(page.locator('#tts-progress-bar')).toHaveAttribute('style', /width:\\s*100%/);
 
   await page.locator('#tts-clear').click();
   await expect(input).toHaveValue('');
