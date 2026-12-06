@@ -29,7 +29,7 @@
   function run() {
     const result = formatSql(input.value, Number(indent.value) as 2 | 4);
     error.hidden = result.ok;
-    error.textContent = result.error ?? '';
+    error.textContent = result.ok ? '' : (document.documentElement.lang === 'en' ? (input.value.trim() ? 'SQL could not be formatted. Check the syntax and 100,000-character limit.' : 'Enter a SQL query.') : (result.error ?? 'فرمت‌بندی SQL ناموفق بود.'));
     output.value = result.output;
     copy.disabled = !result.ok || !result.output;
   }

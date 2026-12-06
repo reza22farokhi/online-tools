@@ -41,7 +41,7 @@
     } catch (e) {
       output.textContent = '';
       copy.disabled = true;
-      error.textContent = (english() ? 'Could not parse JSON: ' : 'JSON قابل پردازش نیست: ') + (e instanceof Error ? e.message : 'Unknown error');
+      error.textContent = english() ? 'Could not parse JSON. Check the input syntax.' : 'ساختار JSON معتبر نیست یا قابل پردازش نیست.';
       error.hidden = false;
     }
   }

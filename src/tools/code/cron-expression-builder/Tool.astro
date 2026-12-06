@@ -58,7 +58,7 @@
     expression.textContent = text;
     const result = buildCron(parts);
     error.hidden = result.ok;
-    error.textContent = result.ok ? '' : result.error;
+    error.textContent = result.ok ? '' : (isEnglish() ? 'Invalid cron expression. Check the five fields and their allowed ranges.' : 'عبارت Cron نامعتبر است؛ پنج فیلد و محدوده مجاز مقادیر را بررسی کنید.');
     copy.disabled = !result.ok;
     runs.replaceChildren();
     if (result.ok && result.nextRuns.length) {

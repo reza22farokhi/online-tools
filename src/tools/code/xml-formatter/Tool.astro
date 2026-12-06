@@ -5,13 +5,13 @@
   <textarea id="xf-input" class="textarea xf-area" spellcheck="false" maxlength="100000" placeholder="<root><item>value</item></root>" aria-describedby="xf-help"></textarea>
   <p id="xf-help" class="xf-help" data-lang-fa="حداکثر ۱۰۰ هزار کاراکتر؛ DOCTYPE پذیرفته نمی‌شود. پردازش کاملاً محلی است." data-lang-en="Maximum 100,000 characters. DOCTYPE is rejected. Processing stays in your browser.">حداکثر ۱۰۰ هزار کاراکتر؛ DOCTYPE پذیرفته نمی‌شود. پردازش کاملاً محلی است.</p>
   <div class="xf-controls">
-    <div class="xf-modes" role="group" aria-label="XML operation">
-      <button type="button" class="btn xf-mode active" data-mode="format" aria-pressed="true">Format</button>
-      <button type="button" class="btn xf-mode" data-mode="minify" aria-pressed="false">Minify</button>
-      <button type="button" class="btn xf-mode" data-mode="validate" aria-pressed="false">Validate</button>
+    <div class="xf-modes" role="group" aria-label="XML operation" data-lang-aria-fa="عملیات XML" data-lang-aria-en="XML operation">
+      <button type="button" class="btn xf-mode active" data-mode="format" aria-pressed="true" data-lang-fa="قالب‌بندی" data-lang-en="Format">Format</button>
+      <button type="button" class="btn xf-mode" data-mode="minify" aria-pressed="false" data-lang-fa="فشرده‌سازی" data-lang-en="Minify">Minify</button>
+      <button type="button" class="btn xf-mode" data-mode="validate" aria-pressed="false" data-lang-fa="اعتبارسنجی" data-lang-en="Validate">Validate</button>
     </div>
     <label class="xf-indent" for="xf-indent"><span data-lang-fa="تورفتگی" data-lang-en="Indent">تورفتگی</span>
-      <select id="xf-indent" class="select"><option value="2">2 spaces</option><option value="4">4 spaces</option></select>
+      <select id="xf-indent" class="select"><option value="2" data-lang-fa="۲ فاصله" data-lang-en="2 spaces">2 spaces</option><option value="4" data-lang-fa="۴ فاصله" data-lang-en="4 spaces">4 spaces</option></select>
     </label>
   </div>
   <div id="xf-status" class="xf-status" role="status" aria-live="polite"></div>
@@ -40,7 +40,7 @@
     output.value = result.output;
     status.textContent = result.ok
       ? (mode === 'validate' ? (isEnglish() ? 'Valid XML.' : 'ساختار XML معتبر است.') : (isEnglish() ? 'Done.' : 'عملیات انجام شد.'))
-      : (result.error || (isEnglish() ? 'Invalid XML.' : 'XML نامعتبر است.'));
+      : (isEnglish() ? (result.error || 'Invalid XML.') : 'ساختار XML نامعتبر است یا از محدودیت‌های مجاز عبور کرده است.');
     status.className = result.ok ? 'xf-status success' : 'xf-status error';
     copy.disabled = !result.ok || mode === 'validate' || !result.output;
     if (indentLabel) indentLabel.hidden = mode !== 'format';

@@ -2,7 +2,7 @@
 ---
 <div class="yjc-tool">
   <div class="yjc-head">
-    <label for="yjc-mode"><strong data-lang-fa="جهت تبدیل" data-lang-en="Conversion direction">جهت تبدیل</strong><select id="yjc-mode" class="input"><option value="yaml-json">YAML ← JSON</option><option value="json-yaml">YAML → JSON</option></select></label>
+    <label for="yjc-mode"><strong data-lang-fa="جهت تبدیل" data-lang-en="Conversion direction">جهت تبدیل</strong><select id="yjc-mode" class="input"><option value="yaml-json" data-lang-fa="YAML به JSON" data-lang-en="YAML to JSON">YAML به JSON</option><option value="json-yaml" data-lang-fa="JSON به YAML" data-lang-en="JSON to YAML">JSON به YAML</option></select></label>
   </div>
   <div class="yjc-grid">
     <label for="yjc-input"><strong id="yjc-input-label" data-lang-fa="ورودی YAML" data-lang-en="YAML input">ورودی YAML</strong><textarea id="yjc-input" class="textarea yjc-area" rows="14" dir="ltr" spellcheck="false"></textarea></label>
@@ -42,7 +42,7 @@
       status.className = 'yjc-status yjc-ok';
     } catch (error) {
       output.value = '';
-      status.textContent = error instanceof Error ? error.message : 'Conversion failed';
+      status.textContent = en() ? 'Conversion failed. Check the syntax and supported YAML/JSON subset.' : (error instanceof Error ? error.message : 'تبدیل انجام نشد. ساختار ورودی را بررسی کنید.');
       status.className = 'yjc-status yjc-error';
     }
   }
