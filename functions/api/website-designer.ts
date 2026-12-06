@@ -7,7 +7,7 @@ type PagesContext = {request:Request; env:{GEMINI_API_KEY?:string}};
 type GeneratedFile = {path:string;content:string};
 const API_URL='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 const MODEL='gemini-3.8-flash';
-const UPSTREAM_TIMEOUT_MS=38000;
+const UPSTREAM_TIMEOUT_MS=65000;
 const ALLOWED_PRODUCTION_HOSTS=new Set(['abzar-tools.ir','www.abzar-tools.ir']);
 const ALLOWED_PREVIEW_SUFFIXES=['.online-tools-c2h.pages.dev','.online-tools-swz.pages.dev'];
 const MAX_BODY_BYTES=16000, MAX_INPUT_CHARS=5000, MAX_FILES=8, MAX_FILE_CHARS=100000, MAX_TOTAL_FILE_CHARS=180000;
@@ -129,7 +129,7 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
    try {
     const response=await fetch(API_URL,{method:'POST',
      headers:{Authorization:'Bearer '+env.GEMINI_API_KEY,'Content-Type':'application/json'},
-     body:JSON.stringify({model:candidate,messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify(brief)}],max_tokens:outputTokenBudget(brief.pages.length),temperature:0.45,stream:false}),
+     body:JSON.stringify({model:candidate,messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify(brief)}],max_tokens:outputTokenBudget(brief.pages.length),temperature:0.45,reasoning_effort:'low',stream:false}),
      signal:AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)});
     upstream=response;
     if(response.ok||(response.status!==429&&response.status!==402&&response.status<500)) break;
