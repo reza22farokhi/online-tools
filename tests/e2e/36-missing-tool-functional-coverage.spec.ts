@@ -178,7 +178,7 @@ test('Text to Speech uses browser speech synthesis and clears local text', async
   await expect(page.locator('#tts-play')).toBeEnabled();
   await page.locator('#tts-play').click();
   await expect(page.locator('#tts-status')).toHaveText('Reading complete.');
-  await expect(page.locator('#tts-progress-bar')).toHaveAttribute('style', /width:\\s*100%/);
+  await expect(page.locator('#tts-progress-bar')).toHaveAttribute('style', /width:\s*100%/);
 
   await page.locator('#tts-clear').click();
   await expect(input).toHaveValue('');
