@@ -40,7 +40,7 @@
     output.value = result.output;
     status.textContent = result.ok
       ? (mode === 'validate' ? (isEnglish() ? 'Valid XML.' : 'ساختار XML معتبر است.') : (isEnglish() ? 'Done.' : 'عملیات انجام شد.'))
-      : (result.error || (isEnglish() ? 'Invalid XML.' : 'XML نامعتبر است.'));
+      : (isEnglish() ? (result.error || 'Invalid XML.') : 'ساختار XML نامعتبر است یا از محدودیت‌های مجاز عبور کرده است.');
     status.className = result.ok ? 'xf-status success' : 'xf-status error';
     copy.disabled = !result.ok || mode === 'validate' || !result.output;
     if (indentLabel) indentLabel.hidden = mode !== 'format';
