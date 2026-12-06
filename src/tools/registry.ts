@@ -69,7 +69,7 @@ export const categories: CategoryMeta[] = [
   { slug: 'file', fa: 'فایل', en: 'File', icon: '📁' }
 ];
 const registeredTools: Omit<ToolMeta, 'qaProfile'>[] = [
-  dateConverterMeta, passwordGeneratorMeta, qrCodeMeta,
+  dateConverterMeta, passwordGeneratorMeta, passwordStrengthCheckerMeta, qrCodeMeta,
   wordCounterMeta, caseConverterMeta, removeExtraSpacesMeta, lineSorterMeta,
   removeDuplicatesMeta, slugGeneratorMeta,
   jsonFormatterMeta, xmlFormatterMeta, jsonToTypeScriptMeta, jsonSchemaValidatorMeta, jsonDiffMeta, yamlJsonConverterMeta, base64Meta, htmlEscapeMeta, urlEncoderMeta,
