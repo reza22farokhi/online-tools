@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 
 test('XML formatter formats, validates, minifies, and rejects malformed input', async ({ page }) => {
   await page.goto('/tools/xml-formatter/?lang=en');
+  await expect(page.locator('.xf-mode[data-mode="format"]')).toHaveText('Format');
+  await expect(page.locator('.xf-mode[data-mode="minify"]')).toHaveText('Minify');
+  await expect(page.locator('.xf-mode[data-mode="validate"]')).toHaveText('Validate');
   const input = page.locator('#xf-input');
   const output = page.locator('#xf-output');
   await input.fill('<root><item>value</item></root>');
@@ -19,6 +22,10 @@ test('XML formatter formats, validates, minifies, and rejects malformed input', 
   await input.fill('<root>');
   await page.locator('.xf-mode[data-mode="format"]').click();
   await expect(page.locator('#xf-status')).toContainText(/error|Invalid/i);
+
+  await page.goto('/tools/xml-formatter/?lang=fa');
+  await expect(page.locator('.xf-mode[data-mode="format"]')).toHaveText('قالب‌بندی');
+  await expect(page.locator('.xf-mode[data-mode="validate"]')).toHaveText('اعتبارسنجی');
 });
 
 test('JSON to TypeScript generates nested types and optional properties', async ({ page }) => {
@@ -70,6 +77,8 @@ test('YAML and JSON converter works in both directions', async ({ page }) => {
   const input = page.locator('#yjc-input');
   const output = page.locator('#yjc-output');
 
+  await expect(mode.locator('option[value="yaml-json"]')).toHaveText('YAML to JSON');
+  await expect(mode.locator('option[value="json-yaml"]')).toHaveText('JSON to YAML');
   await mode.selectOption('yaml-json');
   await input.fill('name: Ada\nage: 36\nactive: true');
   await page.locator('#yjc-convert').click();
@@ -81,6 +90,10 @@ test('YAML and JSON converter works in both directions', async ({ page }) => {
   await expect(output).toHaveValue(/name: "Ada"/);
   await expect(output).toHaveValue(/age: 36/);
   await expect(page.locator('#yjc-status')).toContainText('Conversion completed locally.');
+
+  await page.goto('/tools/yaml-json-converter/?lang=fa');
+  await expect(page.locator('#yjc-mode option[value="yaml-json"]')).toHaveText('YAML به JSON');
+  await expect(page.locator('#yjc-mode option[value="json-yaml"]')).toHaveText('JSON به YAML');
 });
 
 test('SQL formatter produces readable SQL and supports indentation settings', async ({ page }) => {
