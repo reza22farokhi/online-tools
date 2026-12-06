@@ -14,7 +14,7 @@
   <p class="jsv-note" data-lang-fa="پردازش کاملاً محلی است. این ابزار مجموعه‌ای از کلیدهای رایج JSON Schema را پشتیبانی می‌کند؛ جزئیات پشتیبانی در پرسش‌های متداول آمده است." data-lang-en="Processing is local. This tool supports a practical subset of common JSON Schema keywords; see the FAQ for supported features.">پردازش کاملاً محلی است. این ابزار مجموعه‌ای از کلیدهای رایج JSON Schema را پشتیبانی می‌کند؛ جزئیات پشتیبانی در پرسش‌های متداول آمده است.</p>
 </div>
 <script>
-  import { validateJsonSchema } from './logic';
+  import { validateJsonSchema, localizeValidationMessage } from './logic';
   const $ = (id: string) => document.getElementById(id);
   const data = $('jsv-data') as HTMLTextAreaElement;
   const schema = $('jsv-schema') as HTMLTextAreaElement;
@@ -24,6 +24,7 @@
   function validate() {
     result.hidden = false;
     result.replaceChildren();
+    const language = document.documentElement.lang === 'en' ? 'en' : 'fa';
     try {
       const r = validateJsonSchema(data.value, schema.value);
       const heading = document.createElement('p');
@@ -37,14 +38,14 @@
         const item = document.createElement('p');
         item.className = 'jsv-issue';
         const path = document.createElement('code'); path.textContent = issue.path;
-        const message = document.createElement('span'); message.textContent = issue.message;
+        const message = document.createElement('span'); message.textContent = localizeValidationMessage(issue.message, language);
         item.append(path, message); result.append(item);
       }
       if (!r.valid && r.issues.length === 100) {
         const note = document.createElement('p'); note.textContent = document.documentElement.lang === 'en' ? 'Output limited to the first 100 issues.' : 'نمایش خطاها به ۱۰۰ مورد اول محدود شده است.'; result.append(note);
       }
     } catch (e) {
-      const msg = document.createElement('p'); msg.className = 'jsv-fail'; msg.textContent = e instanceof Error ? e.message : 'Validation failed'; result.append(msg);
+      const msg = document.createElement('p'); msg.className = 'jsv-fail'; msg.textContent = localizeValidationMessage(e instanceof Error ? e.message : 'Validation failed', language); result.append(msg);
     }
   }
   $('jsv-validate')?.addEventListener('click', validate);
