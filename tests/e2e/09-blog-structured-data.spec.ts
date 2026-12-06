@@ -45,13 +45,13 @@ test.describe('blog structured data', () => {
         const schemas = scripts.map((raw) => JSON.parse(raw));
         const articles = schemas.filter((schema) => schema['@type'] === 'BlogPosting');
         expect(articles).toHaveLength(1);
-        expect(articles[0].datePublished).toMatch(/^\\d{4}-\\d{2}-\\d{2}$/);
+        expect(articles[0].datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(articles[0].inLanguage).toBe(lang);
         expect(articles[0].mainEntityOfPage).toBe(`https://abzar-tools.ir${route}`);
 
         const articleText = JSON.stringify(articles[0]);
-        if (lang === 'en') expect(articleText).not.toMatch(/[\\u0600-\\u06FF]/);
-        else expect(articleText).toMatch(/[\\u0600-\\u06FF]/);
+        if (lang === 'en') expect(articleText).not.toMatch(/[\u0600-\u06FF]/);
+        else expect(articleText).toMatch(/[\u0600-\u06FF]/);
 
         const faq = schemas.find((schema) => schema['@type'] === 'FAQPage');
         const visibleFaqCount = await page.locator(`.blog-faq[data-lang-only="${lang}"]`).count();
@@ -59,8 +59,8 @@ test.describe('blog structured data', () => {
         if (faq) {
           expect(faq.inLanguage).toBe(lang);
           const faqText = JSON.stringify(faq.mainEntity);
-          if (lang === 'en') expect(faqText).not.toMatch(/[\\u0600-\\u06FF]/);
-          else expect(faqText).toMatch(/[\\u0600-\\u06FF]/);
+          if (lang === 'en') expect(faqText).not.toMatch(/[\u0600-\u06FF]/);
+          else expect(faqText).toMatch(/[\u0600-\u06FF]/);
         }
       });
     }
