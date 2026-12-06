@@ -1,0 +1,15 @@
+name = "online-tools"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-14"
+compatibility_flags = []
+send_metrics = false
+
+[ai]
+binding = "AI"
+
+[vars]
+BASE_PATH = "/"
+SITE_URL = "https://abzar-tools.ir"
+
+[env.preview.vars]
+SITE_URL = "https://online-tools-swz.pages.dev"
