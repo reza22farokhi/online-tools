@@ -109,7 +109,7 @@ const { isEnglish = false } = Astro.props;
     const text = input.value.trim().slice(0, 10000);
     if (!text) return;
     speechSynthesis.cancel();
-    parts = text.match(/.{1,220}(?:\\s|$)/gu) || [text];
+    parts = text.match(/.{1,220}(?:\s|$)/gu) || [text];
     parts = parts.map(s => s.trim()).filter(Boolean);
     index = 0; stopped = false; progress(0); buttons(); next();
   });
