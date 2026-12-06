@@ -52,7 +52,7 @@ describe('privacy disclosures', () => {
     expect(privacy).toContain('Cloudflare Workers AI');
     expect(privacy).toContain('Gemma 4 26B A4B');
     expect(privacy).toContain('Workers AI data usage policy');
-    expect(privacy).toContain('Workers AI pricing');
+    expect(privacy).toContain('pricing and allocation');
     expect(privacy).toContain('Cloudflare may retain operational metadata');
     expect(privacy).toContain('10 most recent conversation messages');
     expect(privacy).toContain('Do not submit confidential information');
