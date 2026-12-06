@@ -28,7 +28,10 @@ describe('privacy disclosures', () => {
     expect(privacy).toContain('Paid Services');
     expect(privacy).toContain('United Kingdom');
     expect(privacy).toContain('https://ai.google.dev/gemini-api/terms');
-    expect(privacy).not.toMatch(/TokenRouter|DeepSeek/i);
+    expect(privacy).toContain('TokenRouter API');
+    expect(privacy).toContain('deepseek/deepseek-v4.1-flash-1017-free');
+    expect(privacy).toContain('https://www.tokenrouter.io/privacy');
+    expect(privacy).toContain('10 most recent conversation messages');
     expect(privacy).toContain('third-party AI provider');
     expect(privacy).toContain('Do not enter confidential information');
   });
