@@ -12,8 +12,7 @@ export interface Props {
 }
 
 const { faqs = [], faqsEn = [] } = Astro.props;
-const allFaqs = [...faqs, ...faqsEn];
-if (allFaqs.length === 0) return null;
+if (faqs.length === 0 && faqsEn.length === 0) return null;
 ---
 
 {faqs.length > 0 && (
@@ -42,7 +41,8 @@ if (allFaqs.length === 0) return null;
     </div>
   </section>
 )}
-<script type="application/ld+json" set:html={JSON.stringify(buildFaqJsonLd(allFaqs))} />
+{faqs.length > 0 && <script type="application/ld+json" data-jsonld-lang="fa" set:html={JSON.stringify(buildFaqJsonLd(faqs, 'fa'))} />}
+{faqsEn.length > 0 && <script type="application/ld+json" data-jsonld-lang="en" set:html={JSON.stringify(buildFaqJsonLd(faqsEn, 'en'))} />}
 <style>
   .blog-faq { margin-top: var(--space-5); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
   .blog-faq h2 { font-size: 1.3rem; margin-bottom: var(--space-3); color: var(--color-primary); }
