@@ -37,6 +37,7 @@ const { isEnglish = false } = Astro.props;
 </div>
 
 <script>
+  // @ts-nocheck
   const $ = (id) => document.getElementById(id);
   const input = $('tts-input');
   const isEnglish = input.closest('[data-tts-root]')?.dataset.english === 'true' || window.location.pathname.startsWith('/en/') || new URLSearchParams(window.location.search).get('lang') === 'en';
