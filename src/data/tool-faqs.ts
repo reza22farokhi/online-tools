@@ -109,6 +109,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'csv-analyzer': csv_analyzer,
   'qr-code-generator': qr_code_generator,
   'password-generator': password_generator,
+  'password-strength-checker': password_strength_checker,
   'date-converter': date_converter,
   'text-diff': text_diff,
   'persian-text-refiner': persian_text_refiner,
