@@ -139,11 +139,17 @@ describe('Cloudflare Workers AI assistant Pages Function', () => {
 
   it('rejects a streamed body over the byte limit before buffering it in full', async () => {
     const AI = makeAI();
-    const request = new Request(`${ORIGIN}/api/ai`, {
-      method: 'POST',
-      headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
-      body: 'x'.repeat(24_100)
-    });
+    const request = {
+      url: `${ORIGIN}/api/ai`,
+      headers: new Headers({ Origin: ORIGIN, 'Content-Type': 'application/json' }),
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('x'.repeat(24_100)));
+          controller.close();
+        }
+      }),
+      text: async () => { throw new Error('The streaming reader must be used.'); }
+    } as unknown as Request;
     const response = await onRequestPost({ request, env: { AI } });
     expect(response.status).toBe(413);
     expect(AI.run).not.toHaveBeenCalled();
