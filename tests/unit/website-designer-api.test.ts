@@ -94,6 +94,18 @@ describe('AI website designer Pages Function with Cloudflare Workers AI', () => 
     expect(response.status).toBe(503);
   });
 
+  it('rejects an oversized streamed request body before parsing it', async () => {
+    const AI = makeAI();
+    const request = new Request(`${ORIGIN}/api/website-designer`, {
+      method: 'POST',
+      headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
+      body: 'x'.repeat(16_001)
+    });
+    const response = await onRequestPost({ request, env: { AI } });
+    expect(response.status).toBe(413);
+    expect(AI.run).not.toHaveBeenCalled();
+  });
+
   it('validates brief fields before invoking the AI binding', async () => {
     const AI = makeAI();
     const response = await onRequestPost({
