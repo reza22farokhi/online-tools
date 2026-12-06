@@ -76,7 +76,10 @@ function isChatMessage(value: unknown): value is ChatMessage {
 
 async function readLimitedBody(request: Request, maxBytes: number): Promise<string | null> {
   const reader = request.body?.getReader();
-  if (!reader) return request.text();
+  if (!reader) {
+    const body = await request.text();
+    return new TextEncoder().encode(body).byteLength > maxBytes ? null : body;
+  }
 
   const decoder = new TextDecoder();
   let totalBytes = 0;
