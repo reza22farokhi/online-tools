@@ -14,8 +14,8 @@ const toolRoutes = fs.readdirSync(toolsDirectory, { withFileTypes: true })
   .filter(slug => fs.existsSync(path.join(toolsDirectory, slug, 'index.html')))
   .sort();
 
-if (toolRoutes.length < 43) {
-  throw new Error(`Expected at least 43 built tool routes, found ${toolRoutes.length}. Check the Astro build output.`);
+if (toolRoutes.length < 59) {
+  throw new Error(`Expected at least 59 built tool routes, found ${toolRoutes.length}. Check the Astro build output.`);
 }
 
 if (!toolRoutes.includes('jwt-inspector')) {
