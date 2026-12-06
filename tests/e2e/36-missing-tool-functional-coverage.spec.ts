@@ -55,6 +55,7 @@ test('JSON Schema validator accepts valid data and reports invalid data', async 
   await page.locator('#jsv-validate').click();
   await expect(result).toContainText('Invalid: 1 issue(s) found.');
   await expect(result.locator('.jsv-issue')).toHaveCount(1);
+  await expect(result.locator('.jsv-issue')).not.toContainText(/[\\u0600-\\u06FF]/);
 });
 
 test('JSON diff identifies changed, added, and removed values', async ({ page }) => {
