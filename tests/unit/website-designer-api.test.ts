@@ -96,11 +96,17 @@ describe('AI website designer Pages Function with Cloudflare Workers AI', () => 
 
   it('rejects an oversized streamed request body before parsing it', async () => {
     const AI = makeAI();
-    const request = new Request(`${ORIGIN}/api/website-designer`, {
-      method: 'POST',
-      headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
-      body: 'x'.repeat(16_001)
-    });
+    const request = {
+      url: `${ORIGIN}/api/website-designer`,
+      headers: new Headers({ Origin: ORIGIN, 'Content-Type': 'application/json' }),
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('x'.repeat(16_001)));
+          controller.close();
+        }
+      }),
+      text: async () => { throw new Error('The streaming reader must be used.'); }
+    } as unknown as Request;
     const response = await onRequestPost({ request, env: { AI } });
     expect(response.status).toBe(413);
     expect(AI.run).not.toHaveBeenCalled();
