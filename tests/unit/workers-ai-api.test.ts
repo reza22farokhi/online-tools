@@ -6,6 +6,7 @@ const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
 function makeRequest(body: unknown, origin = ORIGIN, contentType = 'application/json', extraHeaders: Record<string, string> = {}): Request {
   return {
+    url: `${origin}/api/ai`,
     headers: new Headers({ Origin: origin, 'Content-Type': contentType, ...extraHeaders }),
     text: async () => JSON.stringify(body)
   } as Request;
@@ -26,6 +27,29 @@ describe('Cloudflare Workers AI assistant Pages Function', () => {
       request: makeRequest({ messages: [{ role: 'user', content: 'سلام' }] }, 'https://attacker.example'),
       env: { AI }
     });
+    expect(response.status).toBe(403);
+    expect(AI.run).not.toHaveBeenCalled();
+  });
+
+  it('allows same-origin Cloudflare Pages preview hosts', async () => {
+    const previewOrigin = 'https://3492d281.online-tools-swz.pages.dev';
+    const AI = makeAI();
+    const response = await onRequestPost({
+      request: makeRequest({ messages: [{ role: 'user', content: 'سلام' }] }, previewOrigin),
+      env: { AI }
+    });
+    expect(response.status).toBe(200);
+    expect(AI.run).toHaveBeenCalledOnce();
+  });
+
+  it('rejects a mismatched Origin even when the host is otherwise approved', async () => {
+    const AI = makeAI();
+    const request = {
+      url: 'https://abzar-tools.ir/api/ai',
+      headers: new Headers({ Origin: 'https://www.abzar-tools.ir', 'Content-Type': 'application/json' }),
+      text: async () => JSON.stringify({ messages: [{ role: 'user', content: 'سلام' }] })
+    } as Request;
+    const response = await onRequestPost({ request, env: { AI } });
     expect(response.status).toBe(403);
     expect(AI.run).not.toHaveBeenCalled();
   });
