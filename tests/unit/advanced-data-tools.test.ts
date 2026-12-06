@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateTypeScript } from '../../src/tools/code/json-to-typescript/logic';
-import { validateJsonSchema } from '../../src/tools/code/json-schema-validator/logic';
+import { validateJsonSchema, localizeValidationMessage } from '../../src/tools/code/json-schema-validator/logic';
 import { compareJsonTexts } from '../../src/tools/code/json-diff/logic';
 import { parseYaml, stringifyYaml } from '../../src/tools/code/yaml-json-converter/logic';
 import { buildCron, validateCron } from '../../src/tools/code/cron-expression-builder/logic';
@@ -61,6 +61,12 @@ describe('JSON Schema validator', () => {
     expect(result.issues.some(issue => issue.path.endsWith('/name'))).toBe(true);
     expect(result.issues.some(issue => issue.path.endsWith('/age'))).toBe(true);
     expect(result.issues.some(issue => issue.path.endsWith('/extra'))).toBe(true);
+  });
+
+  it('localizes validation issue messages without changing Persian output', () => {
+    const message = 'ویژگی اضافی مجاز نیست.';
+    expect(localizeValidationMessage(message, 'en')).toBe('An additional property is not allowed.');
+    expect(localizeValidationMessage(message, 'fa')).toBe(message);
   });
 
   it('rejects malformed JSON and non-object schema roots', () => {
