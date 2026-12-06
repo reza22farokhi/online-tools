@@ -57,6 +57,7 @@ test('JSON Schema validator accepts valid data and reports invalid data', async 
   const result = page.locator('#jsv-result');
   await expect(result).toContainText('Valid: data matches the supported schema rules.');
 
+  await page.locator('#jsv-schema').fill(JSON.stringify({ type: 'object', required: ['name', 'age'], properties: { name: { type: 'string' }, age: { type: 'integer', minimum: 0 } } }));
   await page.locator('#jsv-data').fill('{"name":"Ada","age":-1}');
   await page.locator('#jsv-validate').click();
   await expect(result).toContainText('Invalid: 1 issue(s) found.');
@@ -104,7 +105,7 @@ test('YAML and JSON converter works in both directions', async ({ page }) => {
   await expect(page.locator('#yjc-status')).toContainText('Conversion completed locally.');
 
   await mode.selectOption('yaml-json');
-  await input.fill('name: [broken');
+  await input.fill('name: Ada\nname: Grace');
   await page.locator('#yjc-convert').click();
   await expect(page.locator('#yjc-status')).toContainText('Conversion failed.');
   await expect(page.locator('#yjc-status')).not.toContainText(/[\u0600-\u06FF]/);
