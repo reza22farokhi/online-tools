@@ -590,14 +590,16 @@ Ali,"Tehran, Iran"</code></pre>
 <p>Accurate date differences require calendar-aware calculations. Month lengths, leap years, inclusive counting, and local working-day rules all matter. Use the right calculator for the task and confirm the convention when the result affects an official deadline.</p>`
   },
   'date-conversion-guide': {
-    description: 'Understand the Persian Solar Hijri, Gregorian, and Islamic Hijri calendars, their different structures, and how to convert dates carefully.',
+    description: 'Use our free Persian calendar converter to switch between Jalali, Gregorian, and Hijri dates. Learn leap-year rules and verify conversions.',
     faqs: [
+      { q: 'What is a Persian calendar converter?', a: 'A Persian calendar converter maps dates between the Solar Hijri (Jalali), Gregorian, and, when supported, Islamic Hijri calendars. Use the free multi-calendar converter to compare equivalent dates.' },
       { q: 'Can a Persian date be converted to Gregorian?', a: 'Yes. A calendar conversion algorithm can map a valid Persian Solar Hijri date to its Gregorian equivalent. Verify the date range and implementation used by the tool.' },
       { q: 'Why can Islamic Hijri dates differ by one day?', a: 'Some Islamic calendars are based on calculated rules, while others follow local moon sighting or official announcements. Dates may therefore differ by region or authority.' },
       { q: 'Are leap years the same in Persian and Gregorian calendars?', a: 'No. The calendars use different leap-year rules and month structures, so conversion must account for the specific calendar algorithms.' },
       { q: 'Which calendar should I use for official documents?', a: 'Use the calendar and date format requested by the issuing authority. For legal or immigration documents, verify the converted date against the official source.' }
     ],
     body: String.raw`<p>Dates are written differently around the world. In Iran, the Persian Solar Hijri calendar is used for many official and everyday purposes, while the Gregorian calendar is common in international systems. The Islamic Hijri calendar is also used for religious dates. Converting between them requires more than changing the year number.</p>
+<p>Use our free <a href="/tools/multi-calendar-converter/">Persian calendar converter</a> to switch between Jalali, Gregorian, and Hijri dates. This guide explains the calendar rules, leap years, and common conversion pitfalls.</p>
 <h2>The three calendar systems</h2>
 <h3>1. Persian Solar Hijri calendar</h3>
 <p>The Persian calendar is a solar calendar whose year begins around the March equinox. It has six 31-day months, five 30-day months, and a final month whose length depends on the calendar's leap-year rule. The calendar's exact conversion should be handled with a tested algorithm.</p>
