@@ -3,15 +3,24 @@ type ChatMessage = {
   content: string;
 };
 
-type PagesContext = {
-  request: Request;
-  env: {
-    TOKENROUTER_API_KEY?: string;
-  };
+type AiRunInput = {
+  messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>;
+  max_completion_tokens: number;
+  temperature: number;
+  chat_template_kwargs: { enable_thinking: boolean };
+  stream: false;
 };
 
-const API_URL = 'https://api.tokenrouter.com/v1/chat/completions';
-const MODEL = 'deepseek/deepseek-v4.1-flash-1017-free';
+type WorkersAI = {
+  run(model: string, input: AiRunInput): Promise<unknown>;
+};
+
+type PagesContext = {
+  request: Request;
+  env: { AI?: WorkersAI };
+};
+
+const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const ALLOWED_ORIGINS = new Set([
   'https://abzar-tools.ir',
   'https://www.abzar-tools.ir'
@@ -61,7 +70,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ error: 'حجم درخواست بیش از حد مجاز است.' }, 413);
   }
 
-  if (!env.TOKENROUTER_API_KEY) {
+  if (!env.AI) {
     return json({ error: 'سرویس هوش مصنوعی موقتاً پیکربندی نشده است.' }, 503);
   }
 
@@ -96,48 +105,35 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   }
 
   try {
-    const upstream = await fetch(API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.TOKENROUTER_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are the Abzar Tools assistant. Answer accurately and concisely. Support Persian and English, reply in the language used by the user, and never claim to have performed actions you have not performed.'
-          },
-          ...messages
-        ],
-        max_tokens: 700,
-        temperature: 0.4,
-        stream: false
-      }),
-      signal: AbortSignal.timeout(25_000)
-    });
-
-    if (!upstream.ok) {
-      const status = upstream.status === 429 ? 503 : 502;
-      return json(
-        { error: upstream.status === 429 ? 'ظرفیت رایگان سرویس موقتاً تکمیل شده است؛ کمی بعد دوباره تلاش کنید.' : 'ارتباط با سرویس هوش مصنوعی برقرار نشد.' },
-        status,
-        upstream.status === 429 ? { 'Retry-After': '30' } : {}
-      );
-    }
-
-    const result = await upstream.json() as {
+    const result = await env.AI.run(MODEL, {
+      messages: [
+        {
+          role: 'system',
+          content: 'You are the Abzar Tools assistant. Answer accurately and concisely. Support Persian and English, reply in the language used by the user, and never claim to have performed actions you have not performed.'
+        },
+        ...messages
+      ],
+      max_completion_tokens: 700,
+      temperature: 0.4,
+      chat_template_kwargs: { enable_thinking: false },
+      stream: false
+    }) as {
       choices?: Array<{ message?: { content?: unknown } }>;
     };
-    const answer = result.choices?.[0]?.message?.content;
 
+    const answer = result.choices?.[0]?.message?.content;
     if (typeof answer !== 'string' || !answer.trim()) {
       return json({ error: 'پاسخ معتبری از سرویس هوش مصنوعی دریافت نشد.' }, 502);
     }
 
     return json({ answer: answer.trim(), model: MODEL });
-  } catch {
-    return json({ error: 'زمان پاسخ‌گویی سرویس به پایان رسید یا ارتباط قطع شد.' }, 504);
+  } catch (error) {
+    const errorName = error instanceof Error ? error.name : 'UnknownError';
+    console.warn('[ai-assistant] Workers AI request failed', { errorName });
+    return json(
+      { error: 'ظرفیت روزانه یا ظرفیت فعلی سرویس هوش مصنوعی تکمیل شده است؛ کمی بعد دوباره تلاش کنید.' },
+      503,
+      { 'Retry-After': '60' }
+    );
   }
 }
