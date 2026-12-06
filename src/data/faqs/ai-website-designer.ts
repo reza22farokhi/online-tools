@@ -21,8 +21,8 @@ export const faqs: ToolFaqItem[] = [
   },
   {
     q: 'آیا اطلاعات پروژه برای هوش مصنوعی ارسال می‌شود؟',
-    a: 'بله. نام و شرح پروژه، تنظیمات طراحی و فهرست صفحات برای تولید کد به سرویس هوش مصنوعی ارسال می‌شود. اطلاعات حساس، رمز عبور یا کلید API وارد نکنید.',
+    a: 'بله. نام و شرح پروژه، تنظیمات طراحی و فهرست صفحات برای تولید کد به Cloudflare Workers AI ارسال می‌شود. Cloudflare می‌گوید محتوای درخواست‌های استنتاج معمولی پس از پردازش نگهداری نمی‌شود و برای آموزش مدل استفاده نمی‌شود؛ فراداده فنی ممکن است نگهداری شود. اطلاعات حساس، رمز عبور یا کلید API وارد نکنید.',
     qEn: 'Is my project brief sent to an AI provider?',
-    aEn: 'Yes. Your project name, description, design settings, and selected pages are sent to the AI service to generate the website. Do not submit sensitive information, passwords, or API keys.'
+    aEn: 'Yes. Your project name, description, design settings, and selected pages are sent to Cloudflare Workers AI to generate the website. Cloudflare states that standard inference content is not retained after processing or used to train models; operational metadata may be retained. Do not submit sensitive information, passwords, or API keys.'
   }
 ];
