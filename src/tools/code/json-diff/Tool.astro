@@ -12,10 +12,13 @@
     <button type="button" class="btn" id="jd-copy" data-lang-fa="کپی گزارش" data-lang-en="Copy report" disabled>کپی گزارش</button>
   </div>
   <section id="jd-result" class="jd-result" aria-live="polite" hidden></section>
+  <label id="jd-copy-fallback-label" for="jd-copy-fallback" hidden data-lang-fa="گزارش برای کپی دستی" data-lang-en="Report for manual copying">گزارش برای کپی دستی</label>
+  <textarea id="jd-copy-fallback" class="textarea jd-area" rows="8" dir="ltr" readonly hidden aria-label="Report for manual copying"></textarea>
   <p class="jd-note" data-lang-fa="مقایسه به‌صورت محلی انجام می‌شود. ترتیب کلیدهای اشیای JSON نادیده گرفته می‌شود؛ اعضای آرایه بر اساس موقعیت مقایسه می‌شوند." data-lang-en="Comparison runs locally. Object key order is ignored; array items are compared by index.">مقایسه به‌صورت محلی انجام می‌شود. ترتیب کلیدهای اشیای JSON نادیده گرفته می‌شود؛ اعضای آرایه بر اساس موقعیت مقایسه می‌شوند.</p>
 </div>
 <script>
   import { compareJsonTexts } from './logic';
+  import { copyText } from '../../../lib/ui';
   const $ = (id: string) => document.getElementById(id);
   const before = $('jd-before') as HTMLTextAreaElement;
   const after = $('jd-after') as HTMLTextAreaElement;
@@ -68,9 +71,24 @@
   $('jd-compare')?.addEventListener('click', compare);
   $('jd-sample')?.addEventListener('click', () => { before.value = sampleA; after.value = sampleB; compare(); });
   $('jd-clear')?.addEventListener('click', () => { before.value = ''; after.value = ''; result.replaceChildren(); result.hidden = true; copy.disabled = true; report = ''; before.focus(); });
+  const copyFallback = $('jd-copy-fallback') as HTMLTextAreaElement;
+  const copyFallbackLabel = $('jd-copy-fallback-label') as HTMLLabelElement;
   copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(report); copy.textContent = document.documentElement.lang === 'en' ? 'Copied' : 'کپی شد'; }
-    catch { copy.textContent = document.documentElement.lang === 'en' ? 'Copy failed' : 'کپی ناموفق بود'; }
+    const copied = await copyText(report);
+    const en = document.documentElement.lang === 'en';
+    if (copied) {
+      copyFallback.value = '';
+      copyFallback.hidden = true;
+      copyFallbackLabel.hidden = true;
+      copy.textContent = en ? 'Copied ✓' : 'کپی شد ✓';
+      return;
+    }
+    copyFallback.value = report;
+    copyFallbackLabel.hidden = false;
+    copyFallback.hidden = false;
+    copyFallback.focus();
+    copyFallback.select();
+    copy.textContent = en ? 'Select and copy the report below' : 'گزارش زیر را دستی کپی کنید';
   });
   before.value = sampleA; after.value = sampleB; compare();
 </script>

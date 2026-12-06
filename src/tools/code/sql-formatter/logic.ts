@@ -81,7 +81,6 @@ export function formatSql(input: string, indentSize: 2 | 4 = 2): { ok: boolean; 
       if (!line) line = value;
       else line += (space && !/[.(]$/.test(line) && !/^[,.)]/.test(value) ? ' ' : '') + value;
     };
-    const newline = () => flush();
     const isWord = (t: Token) => t.kind === 'word' || t.kind === 'number' || t.kind === 'quoted' || t.kind === 'string';
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
@@ -90,7 +89,6 @@ export function formatSql(input: string, indentSize: 2 | 4 = 2): { ok: boolean; 
       const next = tokens[i + 1];
       const nextUpper = next?.kind === 'word' ? next.value.toUpperCase() : '';
       const twoWord = upper + (nextUpper ? ' ' + nextUpper : '');
-      const threeWord = twoWord + (tokens[i + 2]?.kind === 'word' ? ' ' + tokens[i + 2].value.toUpperCase() : '');
       if (token.kind === 'word' && (['GROUP BY','ORDER BY','PARTITION BY'].includes(twoWord) || ['INSERT INTO','DELETE FROM','LEFT JOIN','RIGHT JOIN','FULL JOIN','INNER JOIN','CROSS JOIN','LEFT OUTER JOIN','RIGHT OUTER JOIN','FULL OUTER JOIN'].includes(twoWord))) {
         value = twoWord; i++;
         if (twoWord.endsWith('OUTER JOIN') && tokens[i + 1]?.kind === 'word' && tokens[i + 1].value.toUpperCase() === 'JOIN') { value += ' JOIN'; i++; }

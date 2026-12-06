@@ -166,18 +166,16 @@
   });
   copy.addEventListener('click', async () => {
     try {
-      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(output.value);
-      else {
-        output.focus();
-        output.select();
-        if (!document.execCommand('copy')) throw new Error('Copy failed');
-      }
+      if (!window.isSecureContext || !navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(output.value);
       status.textContent = message('URL کپی شد.', 'URL copied.');
       status.hidden = false;
       error.hidden = true;
     } catch {
+      output.focus();
+      output.select();
       status.hidden = true;
-      error.textContent = message('کپی انجام نشد.', 'Copy failed.');
+      error.textContent = message('کپی خودکار در دسترس نیست؛ خروجی انتخاب شده است و می‌توانید دستی کپی کنید.', 'Automatic copy is unavailable; the output is selected for manual copying.');
       error.hidden = false;
     }
   });

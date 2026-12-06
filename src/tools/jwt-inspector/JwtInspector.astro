@@ -1,6 +1,5 @@
 ---
 // کامپوننت ابزار — منطق خالص از jwt.ts و claims.ts وارد می‌شود
-import { STANDARD_CLAIMS } from './claims';
 ---
 
 <section class="jwt-inspector">
@@ -112,6 +111,11 @@ import { STANDARD_CLAIMS } from './claims';
       </section>
     </div>
   </div>
+  <p id="jwt-copy-status" class="jwt-copy-status" role="status" aria-live="polite" hidden></p>
+  <div id="jwt-copy-fallback-wrap" hidden>
+    <label for="jwt-copy-fallback" class="jwt-label" data-lang-fa="متن برای کپی دستی" data-lang-en="Text for manual copying">متن برای کپی دستی</label>
+    <textarea id="jwt-copy-fallback" class="jwt-textarea" rows="8" readonly></textarea>
+  </div>
 </section>
 
 <style>
@@ -199,6 +203,7 @@ import { STANDARD_CLAIMS } from './claims';
   .jwt-exp-status.warn { background: rgba(245, 158, 11, 0.1); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.2); }
   
   .jwt-placeholder { color: var(--color-text-muted); background: var(--color-surface); text-align: center; padding: 3rem 1rem; border: 2px dashed var(--color-border); border-radius: 12px; }
+  .jwt-copy-status { margin: 1rem 0 .5rem; color: var(--color-text-muted); font-size: .9rem; }
   
   .jwt-warn-item { padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; font-size: 0.85rem; border: 1px solid transparent; }
   .jwt-warn-item.info { background: rgba(59, 130, 246, 0.1); color: #93c5fd; border-color: rgba(59, 130, 246, 0.2); }
@@ -208,6 +213,7 @@ import { STANDARD_CLAIMS } from './claims';
 
 <script>
   import { decode, verify, checkExpiration, analyzeSecurity, JwtError } from './jwt';
+  import { copyText } from '../../lib/ui';
   import { STANDARD_CLAIMS, formatClaimValue } from './claims';
 
   // DOM refs
@@ -380,18 +386,33 @@ import { STANDARD_CLAIMS } from './claims';
     }
   });
 
-  // Copy buttons
+  // Copy buttons: use the shared secure clipboard API and provide a manual fallback.
+  const copyStatus = document.getElementById('jwt-copy-status') as HTMLParagraphElement;
+  const copyFallbackWrap = document.getElementById('jwt-copy-fallback-wrap') as HTMLDivElement;
+  const copyFallback = document.getElementById('jwt-copy-fallback') as HTMLTextAreaElement;
   document.querySelectorAll('.jwt-copy').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const target = (btn as HTMLElement).dataset.target!;
       const el = document.getElementById(target);
       if (!el) return;
-      try {
-        await navigator.clipboard.writeText(el.textContent ?? '');
-        const old = (btn as HTMLElement).textContent;
-        (btn as HTMLElement).textContent = document.documentElement.lang === 'en' ? 'Copied ✓' : 'کپی شد ✓';
-        setTimeout(() => { (btn as HTMLElement).textContent = old; }, 1500);
-      } catch { /* silent */ }
+      const text = el.textContent ?? '';
+      const copied = await copyText(text);
+      const isEn = document.documentElement.lang === 'en';
+      copyStatus.hidden = false;
+      if (copied) {
+        copyFallback.value = '';
+        copyFallbackWrap.hidden = true;
+        copyStatus.textContent = isEn ? 'Copied to clipboard.' : 'متن در کلیپ‌بورد کپی شد.';
+        (btn as HTMLElement).textContent = isEn ? 'Copied ✓' : 'کپی شد ✓';
+      } else {
+        copyFallback.value = text;
+        copyFallbackWrap.hidden = false;
+        copyFallback.focus();
+        copyFallback.select();
+        copyStatus.textContent = isEn
+          ? 'Automatic copy is unavailable; the text is selected below for manual copying.'
+          : 'کپی خودکار در دسترس نیست؛ متن زیر انتخاب شده و می‌توانید دستی کپی کنید.';
+      }
     });
   });
 
