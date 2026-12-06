@@ -29,7 +29,6 @@ describe('privacy disclosures', () => {
     expect(privacy).toContain('United Kingdom');
     expect(privacy).toContain('https://ai.google.dev/gemini-api/terms');
     expect(privacy).not.toMatch(/TokenRouter|DeepSeek/i);
-    expect(privacy).not.toMatch(/TokenRouter|DeepSeek/i);
     expect(privacy).toContain('third-party AI provider');
     expect(privacy).toContain('Do not enter confidential information');
   });
