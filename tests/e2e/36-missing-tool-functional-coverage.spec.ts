@@ -22,7 +22,7 @@ test('XML formatter formats, validates, minifies, and rejects malformed input', 
   await input.fill('<root>');
   await page.locator('.xf-mode[data-mode="format"]').click();
   await expect(page.locator('#xf-status')).toHaveClass(/error/);
-  await expect(page.locator('#xf-status')).not.toContainText(/[\\u0600-\\u06FF]/);
+  await expect(page.locator('#xf-status')).not.toContainText(/[\u0600-\u06FF]/);
 
   await page.goto('/tools/xml-formatter/?lang=fa');
   await expect(page.locator('.xf-mode[data-mode="format"]')).toHaveText('قالب‌بندی');
@@ -49,7 +49,7 @@ test('JSON to TypeScript generates nested types and optional properties', async 
   await page.locator('#jts-input').fill('{invalid');
   await page.locator('#jts-generate').click();
   await expect(page.locator('#jts-error')).toContainText('Could not parse JSON. Check the input syntax.');
-  await expect(page.locator('#jts-error')).not.toContainText(/[\\u0600-\\u06FF]/);
+  await expect(page.locator('#jts-error')).not.toContainText(/[\u0600-\u06FF]/);
 });
 
 test('JSON Schema validator accepts valid data and reports invalid data', async ({ page }) => {
@@ -61,7 +61,7 @@ test('JSON Schema validator accepts valid data and reports invalid data', async 
   await page.locator('#jsv-validate').click();
   await expect(result).toContainText('Invalid: 1 issue(s) found.');
   await expect(result.locator('.jsv-issue')).toHaveCount(1);
-  await expect(result.locator('.jsv-issue')).not.toContainText(/[\\u0600-\\u06FF]/);
+  await expect(result.locator('.jsv-issue')).not.toContainText(/[\u0600-\u06FF]/);
 });
 
 test('JSON diff identifies changed, added, and removed values', async ({ page }) => {
@@ -80,7 +80,7 @@ test('JSON diff identifies changed, added, and removed values', async ({ page })
   await page.locator('#jd-before').fill('{');
   await page.locator('#jd-compare').click();
   await expect(page.locator('.jd-error')).toHaveText('The first JSON document is invalid.');
-  await expect(page.locator('.jd-error')).not.toContainText(/[\\u0600-\\u06FF]/);
+  await expect(page.locator('.jd-error')).not.toContainText(/[\u0600-\u06FF]/);
 });
 
 test('YAML and JSON converter works in both directions', async ({ page }) => {
@@ -107,7 +107,7 @@ test('YAML and JSON converter works in both directions', async ({ page }) => {
   await input.fill('name: [broken');
   await page.locator('#yjc-convert').click();
   await expect(page.locator('#yjc-status')).toContainText('Conversion failed.');
-  await expect(page.locator('#yjc-status')).not.toContainText(/[\\u0600-\\u06FF]/);
+  await expect(page.locator('#yjc-status')).not.toContainText(/[\u0600-\u06FF]/);
 
   await page.goto('/tools/yaml-json-converter/?lang=fa');
   await expect(page.locator('#yjc-mode option[value="yaml-json"]')).toHaveText('YAML به JSON');
