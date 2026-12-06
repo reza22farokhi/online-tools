@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 const headers = readFileSync('public/_headers', 'utf8');
@@ -46,9 +47,14 @@ describe('Content Security Policy allowlist', () => {
     expect(directive('script-src')).not.toContain("'unsafe-eval'");
     expect(directive('style-src')).toContain("'self' 'unsafe-inline'");
   });
-  it('bundles tool scripts instead of shipping CSP-blocked inline JavaScript', () => {
-    for (const source of inlineScriptTools) {
-      expect(source).not.toMatch(/<script\s+is:inline(?:\s|>)/i);
+  it('allows only exact hashes for trusted first-party inline tool scripts', () => {
+    const hashes = inlineScriptTools.flatMap(source =>
+      [...source.matchAll(/<script\\s+is:inline(?:\\s|>)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+        .map(([, body]) => createHash('sha256').update(body).digest('base64'))
+    );
+    expect(hashes).toHaveLength(5);
+    for (const hash of hashes) {
+      expect(directive('script-src')).toContain(`'sha256-${hash}'`);
     }
   });
   it('keeps the offline retry action compatible with the strict script CSP', () => {
