@@ -115,6 +115,7 @@ describe('Cloudflare Workers AI assistant Pages Function', () => {
   it('rejects malformed JSON without invoking the AI binding', async () => {
     const AI = makeAI();
     const request = {
+      url: `${ORIGIN}/api/ai`,
       headers: new Headers({ Origin: ORIGIN, 'Content-Type': 'application/json' }),
       text: async () => '{"messages":'
     } as Request;
@@ -126,6 +127,7 @@ describe('Cloudflare Workers AI assistant Pages Function', () => {
   it('rejects a body larger than the byte limit', async () => {
     const AI = makeAI();
     const request = {
+      url: `${ORIGIN}/api/ai`,
       headers: new Headers({ Origin: ORIGIN, 'Content-Type': 'application/json' }),
       text: async () => JSON.stringify({ messages: [{ role: 'user', content: 'x'.repeat(24_100) }] })
     } as Request;
