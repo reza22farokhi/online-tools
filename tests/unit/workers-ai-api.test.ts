@@ -85,7 +85,8 @@ describe('Cloudflare Workers AI assistant Pages Function', () => {
       max_completion_tokens: 700,
       temperature: 0.4,
       chat_template_kwargs: { enable_thinking: false },
-      stream: false
+      stream: false,
+      store: false
     }));
     const input = AI.run.mock.calls[0][1];
     expect(input.messages[0].role).toBe('system');
