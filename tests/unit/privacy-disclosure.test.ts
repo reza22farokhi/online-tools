@@ -25,6 +25,12 @@ describe('privacy disclosures', () => {
     expect(privacy).toMatch(/نشانی IP/);
     expect(privacy).toContain('browser and device information');
   });
+  it('discloses that browser speech synthesis may use a remote voice provider', () => {
+    expect(privacy).toContain('موتور گفتار مرورگر یا سیستم‌عامل');
+    expect(privacy).toContain('سرویس بیرونی');
+    expect(privacy).toContain('browser or operating system speech engine');
+    expect(privacy).toContain('remote service');
+  });
   it('explains that browser speech voices may use remote services', () => {
     expect(textToSpeechTool).toContain('پردازش ممکن است محلی یا بیرونی باشد');
     expect(textToSpeechTool).toContain('processing may be local or remote');
