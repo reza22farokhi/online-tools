@@ -117,7 +117,8 @@ describe('AI website designer Pages Function with Cloudflare Workers AI', () => 
       max_completion_tokens: 2200,
       temperature: 0.45,
       chat_template_kwargs: { enable_thinking: false },
-      stream: false
+      stream: false,
+      store: false
     }));
     const input = AI.run.mock.calls[0][1];
     expect(input.messages[0].role).toBe('system');
