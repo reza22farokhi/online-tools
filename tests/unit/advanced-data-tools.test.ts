@@ -31,7 +31,9 @@ describe('JSON to TypeScript', () => {
 
   it('rejects invalid JSON and resource-limit violations', () => {
     expect(() => generateTypeScript('{invalid')).toThrow();
-    expect(() => generateTypeScript('{"a":1}', { rootName: 'Invalid Name' })).not.toThrow();
+    const normalized = generateTypeScript('{"default":1}', { rootName: 'Invalid Name' });
+    expect(normalized).toContain('export interface InvalidName');
+    expect(normalized).toContain('"default": number;');
   });
 });
 
