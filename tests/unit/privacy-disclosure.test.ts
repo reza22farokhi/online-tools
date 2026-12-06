@@ -1,9 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 const privacy = readFileSync('src/pages/privacy.astro', 'utf8');
+const homepage = readFileSync('src/pages/index.astro', 'utf8');
+const faDictionary = JSON.parse(readFileSync('src/i18n/fa.json', 'utf8')) as Record<string, string>;
+const enDictionary = JSON.parse(readFileSync('src/i18n/en.json', 'utf8')) as Record<string, string>;
 const about = readFileSync('src/pages/about.astro', 'utf8');
 const toolLayout = readFileSync('src/layouts/ToolLayout.astro', 'utf8');
+const textToSpeechTool = readFileSync('src/tools/text/text-to-speech/Tool.astro', 'utf8');
+const textToSpeechFaq = readFileSync('src/data/faqs/text-to-speech.ts', 'utf8');
 describe('privacy disclosures', () => {
+  it('does not claim that every tool processes locally when AI features use external providers', () => {
+    expect(homepage).not.toContain('data-lang-fa="۱۰۰٪"');
+    expect(homepage).not.toContain('data-lang-en="100%"');
+    expect(faDictionary['site.heroSubtitle']).toContain('سرویس‌های بیرونی');
+    expect(enDictionary['site.heroSubtitle']).toContain('external services');
+    expect(faDictionary['tools.localProcessing']).toContain('بسیاری از ابزارها');
+    expect(enDictionary['tools.localProcessing']).toContain('many tools');
+  });
   it('explains local tool-input processing and accurately states the no-ad policy', () => {
     expect(privacy).toContain('محتوای واردشده در ابزارها');
     expect(privacy).toContain('این وب‌سایت تبلیغات نمایشی یا تبلیغات شبکه‌ای ارائه نمی‌کند');
@@ -11,6 +24,19 @@ describe('privacy disclosures', () => {
     expect(privacy).not.toMatch(/یکتانت|Yektanet|تپسل|Tapsell|MediaAd/i);
     expect(privacy).toMatch(/نشانی IP/);
     expect(privacy).toContain('browser and device information');
+  });
+  it('discloses that browser speech synthesis may use a remote voice provider', () => {
+    expect(privacy).toContain('موتور گفتار مرورگر یا سیستم‌عامل');
+    expect(privacy).toContain('سرویس بیرونی');
+    expect(privacy).toContain('browser or operating system speech engine');
+    expect(privacy).toContain('remote service');
+  });
+  it('explains that browser speech voices may use remote services', () => {
+    expect(textToSpeechTool).toContain('پردازش ممکن است محلی یا بیرونی باشد');
+    expect(textToSpeechTool).toContain('processing may be local or remote');
+    expect(textToSpeechFaq).toContain('سرویس بیرونی');
+    expect(textToSpeechFaq).toContain('remote service');
+    expect(textToSpeechFaq).not.toContain('generated and played locally by your browser');
   });
   it('does not promise ad-funded operation in the platform charter', () => {
     expect(about).not.toMatch(/یکتانت|Yektanet|تپسل|Tapsell|MediaAd|نمایش محدود و کنترل‌شده تبلیغات|limited, carefully placed advertising/i);
@@ -23,8 +49,17 @@ describe('privacy disclosures', () => {
     expect(toolLayout).toContain('.tool-privacy a { text-decoration: underline;');
   });
   it('discloses third-party AI processing for the website designer', () => {
-    expect(privacy).toContain('TokenRouter');
-    expect(privacy).toContain('مدل DeepSeek');
+    expect(privacy).toContain('Google Gemini API');
+    expect(privacy).toContain('gemini-3.8-flash');
+    expect(privacy).toContain('Paid Services');
+    expect(privacy).toContain('United Kingdom');
+    expect(privacy).toContain('https://ai.google.dev/gemini-api/terms');
+    expect(privacy).toContain('TokenRouter API');
+    expect(privacy).toContain('deepseek/deepseek-v4.1-flash-1017-free');
+    expect(privacy).toContain('https://www.tokenrouter.com/docs/conditions-of-use/');
+    expect(privacy).toContain('https://www.tokenrouter.com/docs/global-dpa/');
+    expect(privacy).toContain('has not verified');
+    expect(privacy).toContain('10 most recent conversation messages');
     expect(privacy).toContain('third-party AI provider');
     expect(privacy).toContain('Do not enter confidential information');
   });

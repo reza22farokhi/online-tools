@@ -104,10 +104,16 @@ test('every registered tool has English UI and loads without first-party runtime
 });
 
 
-test('English homepage localizes search and percentage statistics', async ({ page }) => {
+test('homepage accurately describes local processing in English and Persian', async ({ page }) => {
   await page.goto('/?lang=en');
   await expect(page.locator('#tool-search')).toHaveAttribute('placeholder', 'Search tools...');
-  await expect(page.locator('.stat-num').filter({ hasText: '100%' })).toBeVisible();
+  await expect(page.locator('.stat-num').filter({ hasText: 'Local' })).toBeVisible();
+  await expect(page.locator('.stat-label').filter({ hasText: 'Local processing in many tools' })).toBeVisible();
+  await expect(page.locator('.hero-sub')).toContainText('AI features use external services');
+
+  await page.goto('/?lang=fa');
+  await expect(page.locator('.stat-label').filter({ hasText: 'پردازش محلی برای بسیاری از ابزارها' })).toBeVisible();
+  await expect(page.locator('.hero-sub')).toContainText('سرویس‌های بیرونی');
 });
 
 test('empty JSON and Regex tools do not display validation errors before input', async ({ page }) => {
