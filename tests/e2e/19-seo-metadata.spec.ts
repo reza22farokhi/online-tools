@@ -148,6 +148,16 @@ test('date conversion guide targets Persian calendar converter search intent', a
   await expect(page.getByRole('link', { name: /مبدل رایگان تاریخ شمسی/ })).toHaveAttribute('href', '/tools/multi-calendar-converter/');
 });
 
+test('age guide targets exact age calculator search intent', async ({ page }) => {
+  await page.goto('/en/blog/age-calculation-guide/');
+  await expect(page).toHaveTitle(/Exact Age Calculator/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /exact age calculator/);
+  await expect(page.getByRole('link', { name: /exact age calculator/i }).first()).toHaveAttribute('href', '/tools/age/');
+
+  await page.goto('/blog/age-calculation-guide/');
+  await expect(page.getByRole('link', { name: /ابزار رایگان محاسبه سن دقیق/ })).toHaveAttribute('href', '/tools/age/');
+});
+
 test('offline fallback is excluded from search indexing', async ({ page }) => {
   const response = await page.goto('/offline/');
   expect(response?.status()).toBe(200);
