@@ -3,6 +3,34 @@ export interface WebsiteFile {
   content: string;
 }
 
+export interface WebsiteDesignerApiResponse {
+  title?: string;
+  summary?: string;
+  files?: WebsiteFile[];
+  error?: string;
+}
+
+export async function parseWebsiteDesignerResponse(
+  response: Response,
+  fallbackError: string
+): Promise<WebsiteDesignerApiResponse> {
+  const body = await response.text();
+  let data: WebsiteDesignerApiResponse;
+  try {
+    const parsed: unknown = JSON.parse(body);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Invalid API response.');
+    }
+    data = parsed as WebsiteDesignerApiResponse;
+  } catch {
+    throw new Error(fallbackError);
+  }
+  if (!response.ok) throw new Error(
+    typeof data.error === 'string' && data.error.trim() ? data.error : fallbackError
+  );
+  return data;
+}
+
 const encoder = new TextEncoder();
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);

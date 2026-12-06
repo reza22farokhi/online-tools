@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPreviewDocument, createZipArchive } from '../../src/tools/code/ai-website-designer/logic';
+import { buildPreviewDocument, createZipArchive, parseWebsiteDesignerResponse } from '../../src/tools/code/ai-website-designer/logic';
 
 const files = [
   {
@@ -51,5 +51,48 @@ describe('AI website designer export helpers', () => {
   it('rejects empty or excessively large archives', () => {
     expect(() => createZipArchive([])).toThrow();
     expect(() => createZipArchive([{ path: 'index.html', content: 'x'.repeat(100_001) }])).toThrow();
+  });
+});
+
+
+describe('AI website designer API response handling', () => {
+  it('parses a successful JSON response', async () => {
+    const response = new Response(JSON.stringify({ title: 'نمونه', files }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+    await expect(parseWebsiteDesignerResponse(response, 'fallback')).resolves.toMatchObject({
+      title: 'نمونه',
+      files
+    });
+  });
+
+  it('uses the server error when a non-success JSON response is returned', async () => {
+    const response = new Response(JSON.stringify({ error: 'سهمیه سرویس تمام شده است.' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' }
+    });
+    await expect(parseWebsiteDesignerResponse(response, 'fallback'))
+      .rejects.toThrow('سهمیه سرویس تمام شده است.');
+  });
+
+  it('handles Cloudflare HTML and plain-text error responses without a JSON parse exception', async () => {
+    for (const body of ['<!DOCTYPE html><html><body>Bad gateway</body></html>', 'error code: 502']) {
+      const response = new Response(body, {
+        status: 502,
+        headers: { 'Content-Type': 'text/html' }
+      });
+      await expect(parseWebsiteDesignerResponse(response, 'خطای ارتباط با سرور'))
+        .rejects.toThrow('خطای ارتباط با سرور');
+    }
+  });
+
+  it('rejects malformed JSON even when the response status is successful', async () => {
+    const response = new Response('{not-json', {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+    await expect(parseWebsiteDesignerResponse(response, 'پاسخ نامعتبر'))
+      .rejects.toThrow('پاسخ نامعتبر');
   });
 });
