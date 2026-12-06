@@ -74,6 +74,33 @@ function isChatMessage(value: unknown): value is ChatMessage {
   );
 }
 
+async function readLimitedBody(request: Request, maxBytes: number): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return request.text();
+
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let body = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    return body + decoder.decode();
+  } catch (error) {
+    await reader.cancel().catch(() => undefined);
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function onRequestPost(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 
@@ -96,8 +123,8 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
 
   let payload: unknown;
   try {
-    const rawBody = await request.text();
-    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+    const rawBody = await readLimitedBody(request, MAX_BODY_BYTES);
+    if (rawBody === null) {
       return json({ error: 'حجم درخواست بیش از حد مجاز است.' }, 413);
     }
     payload = JSON.parse(rawBody);
