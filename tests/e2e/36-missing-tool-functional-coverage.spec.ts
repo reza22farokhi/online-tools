@@ -5,8 +5,8 @@ test('XML formatter formats, validates, minifies, and rejects malformed input', 
   const input = page.locator('#xf-input');
   const output = page.locator('#xf-output');
   await input.fill('<root><item>value</item></root>');
-  await expect(output).toHaveValue(/<\\?xml version="1.0"\\?>/);
-  await expect(output).toHaveValue(/<item>value<\\/item>/);
+  await expect(output).toHaveValue(/<\?xml version="1.0"\?>/);
+  await expect(output).toHaveValue(/<item>value<\/item>/);
   await expect(page.locator('#xf-status')).toHaveText('Done.');
 
   await page.locator('.xf-mode[data-mode="validate"]').click();
@@ -14,7 +14,7 @@ test('XML formatter formats, validates, minifies, and rejects malformed input', 
   await expect(page.locator('#xf-copy')).toBeDisabled();
 
   await page.locator('.xf-mode[data-mode="minify"]').click();
-  await expect(output).toHaveValue(/<root><item>value<\\/item><\\/root>/);
+  await expect(output).toHaveValue(/<root><item>value<\/item><\/root>/);
 
   await input.fill('<root>');
   await page.locator('.xf-mode[data-mode="format"]').click();
@@ -94,7 +94,7 @@ test('SQL formatter produces readable SQL and supports indentation settings', as
   expect(output).toContain('FROM');
   expect(output).toContain('WHERE');
   expect(output).toContain('ORDER BY');
-  expect(output.split('\\n').length).toBeGreaterThan(2);
+  expect(output.split('\n').length).toBeGreaterThan(2);
   await expect(page.locator('#sqlf-copy')).toBeEnabled();
 });
 
