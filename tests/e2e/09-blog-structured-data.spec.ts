@@ -49,6 +49,10 @@ test.describe('blog structured data', () => {
         expect(articles[0].inLanguage).toBe(lang);
         expect(articles[0].mainEntityOfPage).toBe(`https://abzar-tools.ir${route}`);
 
+        const breadcrumb = schemas.find((schema) => schema['@type'] === 'BreadcrumbList');
+        expect(breadcrumb).toBeTruthy();
+        expect(breadcrumb.inLanguage).toBe(lang);
+
         const articleText = JSON.stringify(articles[0]);
         if (lang === 'en') expect(articleText).not.toMatch(/[\u0600-\u06FF]/);
         else expect(articleText).toMatch(/[\u0600-\u06FF]/);
