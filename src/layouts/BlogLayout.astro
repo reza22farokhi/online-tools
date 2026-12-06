@@ -81,7 +81,7 @@ const breadcrumbLd = buildBreadcrumbJsonLd([
   { name: 'خانه', url: site },
   { name: 'وبلاگ', url: new URL(`${base}blog/`.replace(/^\//, ''), site).toString() },
   { name: title, url: canonical }
-]);
+], 'fa');
 
 const canonicalEn = new URL(`${base}en/blog/${slug}/`.replace(/^\\//, ''), site).toString();
 const articleLdEn = {
