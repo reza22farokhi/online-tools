@@ -4,6 +4,45 @@ const MAX_INPUT = 100_000;
 const MAX_DEPTH = 30;
 const MAX_ISSUES = 100;
 const MAX_VALIDATION_WORK = 5_000;
+const EN_MESSAGES: Record<string, string> = {
+  'ساختار JSON بیش از ۲۰٬۰۰۰ گره دارد.': 'JSON structure exceeds the 20,000-node limit.',
+  'عمق ساختار JSON بیش از ۱۰۰ سطح است.': 'JSON structure exceeds the 100-level depth limit.',
+  'هر ورودی باید حداکثر ۱۰۰٬۰۰۰ کاراکتر باشد.': 'Each input must be 100,000 characters or fewer.',
+  'JSON ورودی معتبر نیست.': 'Input JSON is invalid.',
+  'JSON Schema معتبر نیست.': 'JSON Schema is invalid.',
+  'ریشه Schema باید یک شیء یا مقدار بولی باشد.': 'The schema root must be an object or boolean.',
+  'تعداد عملیات اعتبارسنجی از سقف ۵٬۰۰۰ عبور کرد.': 'Validation exceeded the 5,000-operation limit.',
+  'حداکثر عمق بررسی مجاز رد شد.': 'Maximum validation depth exceeded.',
+  'این مقدار با schema ممنوع شده است.': 'This value is prohibited by the schema.',
+  'تعریف schema نامعتبر است.': 'Invalid schema definition.',
+  'نوع داده با type تعریف‌شده مطابقت ندارد.': 'The value type does not match the schema type.',
+  'مقدار باید یکی از گزینه‌های enum باشد.': 'The value must match one of the enum options.',
+  'مقدار با const تعریف‌شده برابر نیست.': 'The value does not match the schema const.',
+  'طول متن کمتر از minLength است.': 'The string is shorter than minLength.',
+  'طول متن بیشتر از maxLength است.': 'The string is longer than maxLength.',
+  'متن با الگوی pattern مطابقت ندارد.': 'The string does not match the pattern.',
+  'عبارت منظم pattern نامعتبر است.': 'The pattern regular expression is invalid.',
+  'مقدار کمتر از minimum است.': 'The value is below minimum.',
+  'مقدار بیشتر از maximum است.': 'The value exceeds maximum.',
+  'تعریف multipleOf باید عددی بزرگ‌تر از صفر باشد.': 'multipleOf must be greater than zero.',
+  'مقدار باید مضرب multipleOf باشد.': 'The value must be a multiple of multipleOf.',
+  'مقدار باید بزرگ‌تر از exclusiveMinimum باشد.': 'The value must be greater than exclusiveMinimum.',
+  'مقدار باید کوچک‌تر از exclusiveMaximum باشد.': 'The value must be less than exclusiveMaximum.',
+  'تعداد آیتم‌ها کمتر از minItems است.': 'The array has fewer items than minItems.',
+  'تعداد آیتم‌ها بیشتر از maxItems است.': 'The array has more items than maxItems.',
+  'آرایه باید آیتم‌های یکتا داشته باشد.': 'Array items must be unique.',
+  'تعداد ویژگی‌ها کمتر از minProperties است.': 'The object has fewer properties than minProperties.',
+  'تعداد ویژگی‌ها بیشتر از maxProperties است.': 'The object has more properties than maxProperties.',
+  'ویژگی الزامی وجود ندارد.': 'A required property is missing.',
+  'عبارت منظم patternProperties نامعتبر است.': 'A patternProperties regular expression is invalid.',
+  'ویژگی اضافی مجاز نیست.': 'An additional property is not allowed.',
+  'مقدار با هیچ‌یک از گزینه‌های anyOf مطابقت ندارد.': 'The value does not match any anyOf option.',
+  'مقدار باید دقیقاً با یک گزینه oneOf مطابقت داشته باشد.': 'The value must match exactly one oneOf option.'
+};
+
+export function localizeValidationMessage(message: string, language: 'fa' | 'en'): string {
+  return language === 'en' ? (EN_MESSAGES[message] ?? 'Validation failed. Check the JSON data and schema.') : message;
+}
 export const MAX_JSON_NODES = 20_000;
 export const MAX_JSON_TREE_DEPTH = 100;
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
