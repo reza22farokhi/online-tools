@@ -65,7 +65,7 @@ describe('Content Security Policy allowlist', () => {
   });
 
   it('bundles the password checker script instead of shipping CSP-blocked inline JavaScript', () => {
-    expect(passwordChecker).not.toMatch(/<script\\s+is:inline(?:\\s|>)/i);
+    expect(passwordChecker).not.toMatch(/<script\s+is:inline(?:\s|>)/i);
     expect(passwordChecker).toMatch(/<script>/);
   });
   it('keeps the offline retry action compatible with the strict script CSP', () => {
