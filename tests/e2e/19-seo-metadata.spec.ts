@@ -138,6 +138,16 @@ test('language toggle keeps structured data synchronized without reloading', asy
 });
 
 
+test('date conversion guide targets Persian calendar converter search intent', async ({ page }) => {
+  await page.goto('/en/blog/date-conversion-guide/');
+  await expect(page).toHaveTitle(/Persian Calendar Converter/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Persian calendar converter/);
+  await expect(page.getByRole('link', { name: /Persian calendar converter/i }).first()).toHaveAttribute('href', '/tools/multi-calendar-converter/');
+
+  await page.goto('/blog/date-conversion-guide/');
+  await expect(page.getByRole('link', { name: /مبدل رایگان تاریخ شمسی/ })).toHaveAttribute('href', '/tools/multi-calendar-converter/');
+});
+
 test('offline fallback is excluded from search indexing', async ({ page }) => {
   const response = await page.goto('/offline/');
   expect(response?.status()).toBe(200);
