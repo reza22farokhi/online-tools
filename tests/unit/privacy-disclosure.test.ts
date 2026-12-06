@@ -6,6 +6,8 @@ const faDictionary = JSON.parse(readFileSync('src/i18n/fa.json', 'utf8')) as Rec
 const enDictionary = JSON.parse(readFileSync('src/i18n/en.json', 'utf8')) as Record<string, string>;
 const about = readFileSync('src/pages/about.astro', 'utf8');
 const toolLayout = readFileSync('src/layouts/ToolLayout.astro', 'utf8');
+const textToSpeechTool = readFileSync('src/tools/text/text-to-speech/Tool.astro', 'utf8');
+const textToSpeechFaq = readFileSync('src/data/faqs/text-to-speech.ts', 'utf8');
 describe('privacy disclosures', () => {
   it('does not claim that every tool processes locally when AI features use external providers', () => {
     expect(homepage).not.toContain('data-lang-fa="۱۰۰٪"');
@@ -22,6 +24,13 @@ describe('privacy disclosures', () => {
     expect(privacy).not.toMatch(/یکتانت|Yektanet|تپسل|Tapsell|MediaAd/i);
     expect(privacy).toMatch(/نشانی IP/);
     expect(privacy).toContain('browser and device information');
+  });
+  it('explains that browser speech voices may use remote services', () => {
+    expect(textToSpeechTool).toContain('پردازش ممکن است محلی یا بیرونی باشد');
+    expect(textToSpeechTool).toContain('processing may be local or remote');
+    expect(textToSpeechFaq).toContain('سرویس بیرونی');
+    expect(textToSpeechFaq).toContain('remote service');
+    expect(textToSpeechFaq).not.toContain('generated and played locally by your browser');
   });
   it('does not promise ad-funded operation in the platform charter', () => {
     expect(about).not.toMatch(/یکتانت|Yektanet|تپسل|Tapsell|MediaAd|نمایش محدود و کنترل‌شده تبلیغات|limited, carefully placed advertising/i);
