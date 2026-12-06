@@ -25,6 +25,9 @@ describe('privacy disclosures', () => {
   it('discloses third-party AI processing for the website designer', () => {
     expect(privacy).toContain('Google Gemini API');
     expect(privacy).toContain('gemini-3.8-flash');
+    expect(privacy).toContain('Paid Services');
+    expect(privacy).toContain('United Kingdom');
+    expect(privacy).toContain('https://ai.google.dev/gemini-api/terms');
     expect(privacy).not.toMatch(/TokenRouter|DeepSeek/i);
     expect(privacy).not.toMatch(/TokenRouter|DeepSeek/i);
     expect(privacy).toContain('third-party AI provider');
