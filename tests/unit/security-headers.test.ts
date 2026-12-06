@@ -49,7 +49,7 @@ describe('Content Security Policy allowlist', () => {
   });
   it('allows only exact hashes for trusted first-party inline tool scripts', () => {
     const hashes = inlineScriptTools.flatMap(source =>
-      [...source.matchAll(/<script\\s+is:inline(?:\\s|>)[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+      [...source.matchAll(/<script\s+is:inline[^>]*>([\s\S]*?)<\/script>/gi)]
         .map(([, body]) => createHash('sha256').update(body).digest('base64'))
     );
     expect(hashes).toHaveLength(5);
