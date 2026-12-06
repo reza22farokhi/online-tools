@@ -239,7 +239,7 @@ Ali,"Tehran, Iran"</code></pre>
 <p>CSV is a practical format for flat tables, while JSON is better suited to structured application data. Before converting, check headers, quoting, delimiters, missing values, and data types. Always inspect the result and validate it against the requirements of the system that will consume it.</p>`
   },
   'age-calculation-guide': {
-    description: 'Learn how to calculate exact age in years, months, and days, account for birthdays and leap years, and understand differences between calendar systems.',
+    description: 'Use our free exact age calculator to find age in years, months, and days. Learn how birthdays, leap years, and calendar systems affect the result.',
     faqs: [
       { q: 'How do I calculate my exact age?', a: 'Compare your date of birth with the target date and account for whether the birthday has occurred yet in that year. An exact result is expressed in years, months, and days.' },
       { q: 'Can age differ between calendar systems?', a: 'Yes. Calendar systems have different month lengths and leap-year rules. For an official purpose, use the calendar and date convention required by the relevant authority.' },
@@ -247,6 +247,7 @@ Ali,"Tehran, Iran"</code></pre>
       { q: 'Can an online age calculator handle leap years?', a: 'A calendar-aware calculator can account for month lengths and leap days. Check the selected calendar and target date before relying on the result for an official decision.' }
     ],
     body: String.raw`<p>“How old are you?” sounds like a simple question, but an exact answer can require more than subtracting birth years. The result depends on whether the birthday has passed, the length of each month, leap days, and the calendar system being used.</p>
+<p>Use our free <a href="/tools/age/">exact age calculator</a> to calculate completed years, months, and days from a birth date and target date. This guide explains the date rules behind the result.</p>
 <h2>Why subtracting years is not enough</h2>
 <p>Suppose the current year is 2026 and someone was born in 1990. Subtracting the years gives 36, but if their birthday has not happened yet this year, their completed age is still 35. A precise calculation must compare the full birth date with the target date.</p>
 <ul>
