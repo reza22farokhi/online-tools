@@ -137,6 +137,18 @@ describe('Cloudflare Workers AI assistant Pages Function', () => {
     expect(AI.run).not.toHaveBeenCalled();
   });
 
+  it('rejects a streamed body over the byte limit before buffering it in full', async () => {
+    const AI = makeAI();
+    const request = new Request(`${ORIGIN}/api/ai`, {
+      method: 'POST',
+      headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
+      body: 'x'.repeat(24_100)
+    });
+    const response = await onRequestPost({ request, env: { AI } });
+    expect(response.status).toBe(413);
+    expect(AI.run).not.toHaveBeenCalled();
+  });
+
   it('rejects more than ten messages and requires the last message to be from the user', async () => {
     const AI = makeAI();
     const tooMany = Array.from({ length: 11 }, (_, index) => ({
