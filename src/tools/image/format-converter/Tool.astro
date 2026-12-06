@@ -56,7 +56,6 @@
   }
   document.addEventListener('app:languagechange', renderFileInfo);
   let objectUrl: string | null = null;
-  let isProcessing = false;
   let downloadUrl: string | null = null;
   let fileGeneration = 0;
   let conversionGeneration = 0;
@@ -76,7 +75,6 @@
   function showError(msg: string) {
     fileGeneration++;
     conversionGeneration++;
-    isProcessing = false;
     releaseImage();
     releaseDownload();
     if (processBtn) processBtn.disabled = false;
@@ -94,7 +92,6 @@
   function handleFile(file: File) {
     const requestId = ++fileGeneration;
     conversionGeneration++;
-    isProcessing = false;
     releaseImage();
     releaseDownload();
     originalSize = 0;
@@ -105,7 +102,6 @@
     if (!SUPPORTED_TYPES.includes(file.type)) { showError('فرمت تصویر پشتیبانی نمی‌شود. JPG، PNG، WebP، GIF، AVIF یا BMP انتخاب کنید.'); return; }
     const v = validateFileSize(file.size, MAX_IMAGE_SIZE, MAX_IMAGE_SIZE_LABEL);
     if (!v.ok) { showError(v.error ?? 'خطای نامشخص'); return; }
-    isProcessing = true;
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
     originalSize = file.size;
@@ -125,7 +121,6 @@
       if (uploadZone) uploadZone.hidden = true;
       if (workspace) workspace.hidden = false;
       if (downloadBtn) downloadBtn.style.display = 'none';
-      isProcessing = false;
     };
     img.onerror = () => { if (requestId !== fileGeneration) return; showError('فایل تصویری معتبر نیست.'); };
     img.src = objectUrl;

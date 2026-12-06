@@ -54,6 +54,7 @@
     </dl>
     <p class="ipcalc-footnote" data-lang-fa="این ابزار محاسبات آدرس‌دهی IPv4 را انجام می‌دهد؛ قابل‌دسترسی بودن IP در شبکه یا اینترنت را آزمایش نمی‌کند." data-lang-en="This tool calculates IPv4 addressing details; it does not test whether an address is reachable on a network or the Internet.">این ابزار محاسبات آدرس‌دهی IPv4 را انجام می‌دهد؛ قابل‌دسترسی بودن IP در شبکه یا اینترنت را آزمایش نمی‌کند.</p>
     <p id="ipcalc-copy-status" class="ipcalc-copy-status" role="status" aria-live="polite"></p>
+    <textarea id="ipcalc-copy-fallback" class="input" rows="8" readonly hidden aria-label="Copy report manually"></textarea>
   </section>
 </div>
 
@@ -239,24 +240,20 @@
   async function copyReport() {
     if (!lastReport) return;
     const status = $('ipcalc-copy-status');
+    const fallback = $('ipcalc-copy-fallback');
     try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(lastReport);
-      } else {
-        const area = document.createElement('textarea');
-        area.value = lastReport;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        const copied = document.execCommand('copy');
-        area.remove();
-        if (!copied) throw new Error('copy_failed');
-      }
+      if (!window.isSecureContext || !navigator.clipboard?.writeText) throw new Error('clipboard_unavailable');
+      await navigator.clipboard.writeText(lastReport);
+      if (fallback) { fallback.value = ''; fallback.hidden = true; }
       status.textContent = msg('گزارش کپی شد.', 'Report copied.');
     } catch {
-      status.textContent = msg('کپی خودکار ممکن نشد؛ نتیجه را انتخاب و کپی کنید.', 'Automatic copy failed. Select and copy the result manually.');
+      if (fallback) {
+        fallback.value = lastReport;
+        fallback.hidden = false;
+        fallback.focus();
+        fallback.select();
+      }
+      status.textContent = msg('کپی خودکار در دسترس نیست؛ گزارش در کادر زیر انتخاب شده است.', 'Automatic copy is unavailable; the report is selected below.');
     }
   }
 

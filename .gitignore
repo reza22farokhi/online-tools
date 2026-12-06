@@ -38,3 +38,6 @@ coverage/
 .vitest/
 playwright-report/
 test-results/
+
+# Generated same-origin FFmpeg worker assets (recreated by npm run build)
+public/vendor/

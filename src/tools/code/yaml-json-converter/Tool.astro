@@ -19,6 +19,7 @@
 </div>
 <script>
   import { jsonToYaml, parseYaml } from './logic';
+  import { copyText } from '../../../lib/ui';
   const $ = (id: string) => document.getElementById(id);
   const mode = $('yjc-mode') as HTMLSelectElement;
   const input = $('yjc-input') as HTMLTextAreaElement;
@@ -51,8 +52,18 @@
   $('yjc-sample')?.addEventListener('click', () => { input.value = mode.value === 'yaml-json' ? yamlSample : jsonSample; convert(); });
   $('yjc-copy')?.addEventListener('click', async () => {
     if (!output.value) return;
-    try { await navigator.clipboard.writeText(output.value); status.textContent = en() ? 'Copied.' : 'کپی شد.'; }
-    catch { status.textContent = en() ? 'Copy failed.' : 'کپی ناموفق بود.'; }
+    const copied = await copyText(output.value);
+    if (copied) {
+      status.textContent = en() ? 'Copied.' : 'کپی شد.';
+      status.className = 'yjc-status yjc-ok';
+    } else {
+      output.focus();
+      output.select();
+      status.textContent = en()
+        ? 'Automatic copy is unavailable; the output is selected for manual copying.'
+        : 'کپی خودکار در دسترس نیست؛ خروجی انتخاب شده است و می‌توانید دستی کپی کنید.';
+      status.className = 'yjc-status';
+    }
   });
   $('yjc-clear')?.addEventListener('click', () => { input.value = ''; output.value = ''; status.textContent = ''; input.focus(); });
   input.value = yamlSample; updateMode(); convert();

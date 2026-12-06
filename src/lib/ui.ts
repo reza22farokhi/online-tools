@@ -746,22 +746,10 @@ export function pushRecent(slug: string) {
 }
 
 export async function copyText(text: string): Promise<boolean> {
-  if (!text) return false;
+  if (!text || !window.isSecureContext || !navigator.clipboard?.writeText) return false;
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    return ok;
+    await navigator.clipboard.writeText(text);
+    return true;
   } catch { return false; }
 }
 

@@ -166,6 +166,7 @@
 </section>
 
 <script>
+  import { copyText } from '../../../lib/ui';
   import { buildPreviewDocument, createZipArchive, parseWebsiteDesignerResponse, type WebsiteFile } from './logic';
 
   const root = document.querySelector<HTMLElement>('[data-website-designer]');
@@ -336,18 +337,16 @@
     root.querySelector<HTMLButtonElement>('[data-copy-code]')?.addEventListener('click', async () => {
       const file = selectedFile();
       if (!file || !exportStatus) return;
-      try {
-        await navigator.clipboard.writeText(file.content);
+      const copied = await copyText(file.content);
+      if (copied) {
         exportStatus.textContent = copy('کد فایل کپی شد.', 'File source copied.');
-      } catch {
+      } else {
         if (codeOutput) {
           codeOutput.hidden = false;
           codeOutput.focus();
           codeOutput.select();
-          const copied = document.execCommand('copy');
-          codeOutput.setSelectionRange(0, 0);
-          exportStatus.textContent = copied ? copy('کد فایل کپی شد.', 'File source copied.') : copy('کپی خودکار ممکن نیست؛ کد را انتخاب و کپی کن.', 'Automatic copy failed; select and copy the code.');
         }
+        exportStatus.textContent = copy('کپی خودکار ممکن نیست؛ کد را انتخاب و کپی کن.', 'Automatic copy is unavailable; select and copy the code.');
       }
     });
 

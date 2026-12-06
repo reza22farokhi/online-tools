@@ -37,8 +37,14 @@
   document.getElementById('sqlf-sample')?.addEventListener('click', () => { input.value = sample; run(); });
   document.getElementById('sqlf-clear')?.addEventListener('click', () => { input.value = ''; output.value = ''; error.hidden = true; copy.disabled = true; input.focus(); });
   copy.addEventListener('click', async () => {
-    try { await copyText(output.value); toast(document.documentElement.lang === 'en' ? 'Copied' : 'کپی شد'); }
-    catch { error.hidden = false; error.textContent = document.documentElement.lang === 'en' ? 'Copy failed' : 'کپی انجام نشد'; }
+    const copied = await copyText(output.value);
+    if (copied) toast(document.documentElement.lang === 'en' ? 'Copied' : 'کپی شد');
+    else {
+      error.hidden = false;
+      error.textContent = document.documentElement.lang === 'en' ? 'Copy failed. Select the output and copy it manually.' : 'کپی خودکار انجام نشد؛ خروجی را انتخاب و دستی کپی کنید.';
+      output.focus();
+      output.select();
+    }
   });
   input.value = sample; run();
 </script>
