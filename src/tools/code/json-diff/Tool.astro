@@ -25,6 +25,17 @@
   const sampleA = JSON.stringify({ name: 'Ada', age: 36, city: 'London', skills: ['math', 'logic'] }, null, 2);
   const sampleB = JSON.stringify({ name: 'Ada Lovelace', age: 36, active: true, skills: ['math', 'computing'] }, null, 2);
   const labels = { added: ['افزوده‌شده', 'Added'], removed: ['حذف‌شده', 'Removed'], changed: ['تغییرکرده', 'Changed'] } as const;
+  function localizeError(message: string): string {
+    if (document.documentElement.lang !== 'en') return message;
+    const messages: Record<string, string> = {
+      'هر ورودی باید حداکثر ۱۰۰٬۰۰۰ کاراکتر باشد.': 'Each input must be 100,000 characters or fewer.',
+      'JSON اول معتبر نیست.': 'The first JSON document is invalid.',
+      'JSON دوم معتبر نیست.': 'The second JSON document is invalid.',
+      'مقایسهٔ JSON از سقف پردازش مجاز (۲۰٬۰۰۰ گام) عبور کرد؛ ورودی کوچک‌تری استفاده کنید.': 'JSON comparison exceeded the 20,000-step processing limit. Use smaller inputs.',
+      'عمق ساختار JSON از حد مجاز (۴۰) بیشتر است.': 'JSON nesting exceeds the 40-level limit.'
+    };
+    return messages[message] ?? 'Could not compare JSON. Check the input syntax and size.';
+  }
   function compare() {
     result.hidden = false; result.replaceChildren(); copy.disabled = true; report = '';
     const en = document.documentElement.lang === 'en';
