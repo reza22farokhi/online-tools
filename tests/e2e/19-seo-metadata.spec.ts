@@ -142,7 +142,7 @@ test('date conversion guide targets Persian calendar converter search intent', a
   await page.goto('/en/blog/date-conversion-guide/');
   await expect(page).toHaveTitle(/Persian Calendar Converter/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Persian calendar converter/);
-  await expect(page.getByRole('link', { name: /Persian calendar converter/i }).first()).toHaveAttribute('href', '/tools/multi-calendar-converter/');
+  await expect(page.getByRole('link', { name: /Persian calendar converter/i }).first()).toHaveAttribute('href', '/en/tools/multi-calendar-converter/');
 
   await page.goto('/blog/date-conversion-guide/');
   await expect(page.getByRole('link', { name: /مبدل رایگان تاریخ شمسی/ })).toHaveAttribute('href', '/tools/multi-calendar-converter/');
@@ -152,7 +152,7 @@ test('age guide targets exact age calculator search intent', async ({ page }) =>
   await page.goto('/en/blog/age-calculation-guide/');
   await expect(page).toHaveTitle(/Exact Age Calculator/);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /exact age calculator/);
-  await expect(page.getByRole('link', { name: /exact age calculator/i }).first()).toHaveAttribute('href', '/tools/age/');
+  await expect(page.getByRole('link', { name: /exact age calculator/i }).first()).toHaveAttribute('href', '/en/tools/age/');
 
   await page.goto('/blog/age-calculation-guide/');
   await expect(page.getByRole('link', { name: /ابزار رایگان محاسبه سن دقیق/ })).toHaveAttribute('href', '/tools/age/');
