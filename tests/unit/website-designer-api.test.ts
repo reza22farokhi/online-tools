@@ -144,6 +144,24 @@ describe('AI website designer Pages Function with Cloudflare Workers AI', () => 
     expect(multiPageAI.run.mock.calls[0][1].max_completion_tokens).toBe(6000);
   });
 
+  it('caps the output budget for the maximum six-page site', async () => {
+    const pages = ['index', 'about', 'services', 'contact', 'portfolio', 'faq'];
+    const pageFiles = pages.slice(1).map(page => ({
+      path: `${page}.html`,
+      content: `<!doctype html><html lang="fa" dir="rtl"><head><title>${page}</title><link rel="stylesheet" href="styles.css"></head><body><main><h1>${page}</h1></main></body></html>`
+    }));
+    const AI = makeAI({
+      ...generated,
+      files: [generated.files[0], generated.files[1], ...pageFiles]
+    });
+    const response = await onRequestPost({
+      request: makeRequest({ ...validPayload, pages }),
+      env: { AI }
+    });
+    expect(response.status).toBe(200);
+    expect(AI.run.mock.calls[0][1].max_completion_tokens).toBe(12000);
+  });
+
   it('normalizes model file maps into the validated file array', async () => {
     const fileMap = {
       ...generated,
