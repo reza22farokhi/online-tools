@@ -5,7 +5,7 @@ export const meta: ToolMeta = {
   category: 'code',
   name: { fa: 'بررسی قدرت رمز عبور', en: 'Password Strength Checker' },
   description: {
-    fa: 'قدرت تقریبی رمز عبور را بر اساس طول، تنوع نویسه‌ها و الگوهای قابل حدس بررسی کنید؛ تحلیل کاملاً محلی و بدون ارسال رمز، همراه با راهنمایی برای انتخاب رمز ایمن‌تر.',
+    fa: 'قدرت رمز عبور را با بررسی طول، تنوع نویسه‌ها و الگوهای قابل حدس بسنجید؛ تحلیل در مرورگر انجام می‌شود و رمز شما به سرور ارسال یا ذخیره نمی‌شود.',
     en: 'Estimate password strength from length, character variety, and predictable patterns. Analysis runs locally without sending or storing your password.'
   },
   keywords: ['password strength', 'password checker', 'password security', 'رمز عبور', 'قدرت پسورد', 'بررسی رمز'],
