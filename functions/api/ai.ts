@@ -22,9 +22,13 @@ type PagesContext = {
 
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const ALLOWED_ORIGINS = new Set([
-  'https://abzar-tools.ir',
-  'https://www.abzar-tools.ir'
+  'abzar-tools.ir',
+  'www.abzar-tools.ir'
 ]);
+const ALLOWED_PREVIEW_SUFFIXES = [
+  '.online-tools-swz.pages.dev',
+  '.online-tools-c2h.pages.dev'
+];
 const MAX_BODY_BYTES = 24_000;
 const MAX_MESSAGES = 10;
 const MAX_MESSAGE_CHARS = 6_000;
@@ -42,6 +46,22 @@ function json(data: unknown, status = 200, extraHeaders: HeadersInit = {}): Resp
   });
 }
 
+function isAllowedSameOrigin(request: Request): boolean {
+  const origin = request.headers.get('Origin');
+  if (!origin) return false;
+
+  try {
+    const originUrl = new URL(origin);
+    const requestUrl = new URL(request.url);
+    if (originUrl.protocol !== 'https:' || originUrl.origin !== requestUrl.origin) return false;
+
+    const host = originUrl.hostname.toLowerCase();
+    return ALLOWED_ORIGINS.has(host) || ALLOWED_PREVIEW_SUFFIXES.some((suffix) => host.endsWith(suffix));
+  } catch {
+    return false;
+  }
+}
+
 function isChatMessage(value: unknown): value is ChatMessage {
   if (!value || typeof value !== 'object') return false;
   const message = value as Record<string, unknown>;
@@ -56,8 +76,7 @@ function isChatMessage(value: unknown): value is ChatMessage {
 export async function onRequestPost(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 
-  const origin = request.headers.get('Origin');
-  if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+  if (!isAllowedSameOrigin(request)) {
     return json({ error: 'درخواست از مبدأ مجاز ارسال نشده است.' }, 403);
   }
 
