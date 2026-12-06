@@ -42,7 +42,7 @@
       status.className = 'yjc-status yjc-ok';
     } catch (error) {
       output.value = '';
-      status.textContent = error instanceof Error ? error.message : 'Conversion failed';
+      status.textContent = en() ? 'Conversion failed. Check the syntax and supported YAML/JSON subset.' : (error instanceof Error ? error.message : 'تبدیل انجام نشد. ساختار ورودی را بررسی کنید.');
       status.className = 'yjc-status yjc-error';
     }
   }
