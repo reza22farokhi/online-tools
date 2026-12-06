@@ -53,6 +53,8 @@ describe('privacy disclosures', () => {
     expect(privacy).toContain('Gemma 4 26B A4B');
     expect(privacy).toContain('Workers AI data usage policy');
     expect(privacy).toContain('pricing and allocation');
+    expect(privacy).toContain('10,000 Neurons per day');
+    expect(privacy).toContain('10٬۰۰۰ واحد Neurons در روز');
     expect(privacy).toContain('Cloudflare may retain operational metadata');
     expect(privacy).toContain('10 most recent conversation messages');
     expect(privacy).toContain('Do not submit confidential information');
