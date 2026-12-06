@@ -1,9 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 const privacy = readFileSync('src/pages/privacy.astro', 'utf8');
+const homepage = readFileSync('src/pages/index.astro', 'utf8');
+const faDictionary = JSON.parse(readFileSync('src/i18n/fa.json', 'utf8')) as Record<string, string>;
+const enDictionary = JSON.parse(readFileSync('src/i18n/en.json', 'utf8')) as Record<string, string>;
 const about = readFileSync('src/pages/about.astro', 'utf8');
 const toolLayout = readFileSync('src/layouts/ToolLayout.astro', 'utf8');
 describe('privacy disclosures', () => {
+  it('does not claim that every tool processes locally when AI features use external providers', () => {
+    expect(homepage).not.toContain('data-lang-fa="۱۰۰٪"');
+    expect(homepage).not.toContain('data-lang-en="100%"');
+    expect(faDictionary['site.heroSubtitle']).toContain('سرویس‌های بیرونی');
+    expect(enDictionary['site.heroSubtitle']).toContain('external services');
+    expect(faDictionary['tools.localProcessing']).toContain('بسیاری از ابزارها');
+    expect(enDictionary['tools.localProcessing']).toContain('many tools');
+  });
   it('explains local tool-input processing and accurately states the no-ad policy', () => {
     expect(privacy).toContain('محتوای واردشده در ابزارها');
     expect(privacy).toContain('این وب‌سایت تبلیغات نمایشی یا تبلیغات شبکه‌ای ارائه نمی‌کند');
