@@ -3,7 +3,7 @@ type DesignerPayload = {
  language:'fa'|'en'|'fa-en'; style:'modern'|'minimal'|'bold'|'elegant'|'creative';
  primaryColor:string; accentColor:string; pages:string[]; notes:string;
 };
-type AiRunInput = {messages:Array<{role:'system'|'user';content:string}>;max_completion_tokens:number;temperature:number;chat_template_kwargs:{enable_thinking:boolean};stream:false};
+type AiRunInput = {messages:Array<{role:'system'|'user';content:string}>;max_completion_tokens:number;temperature:number;chat_template_kwargs:{enable_thinking:boolean};stream:false;store:false};
 type WorkersAI = {run(model:string,input:AiRunInput):Promise<unknown>};
 type PagesContext = {request:Request; env:{AI?:WorkersAI}};
 type GeneratedFile = {path:string;content:string};
@@ -126,7 +126,8 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
    max_completion_tokens:outputTokenBudget(brief.pages.length),
    temperature:0.45,
    chat_template_kwargs:{enable_thinking:false},
-   stream:false
+   stream:false,
+   store:false
   }) as {choices?:Array<{message?:{content?:unknown}} >};
   const content=result.choices?.[0]?.message?.content;
   if(typeof content!=='string'||content.length>MAX_TOTAL_FILE_CHARS+10000) return json({error:'پاسخ مدل معتبر یا کامل نیست؛ دوباره تلاش کنید.'},502);
