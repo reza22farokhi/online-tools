@@ -5,6 +5,13 @@ const headers = readFileSync('public/_headers', 'utf8');
 const baseLayout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
 const blogLayout = readFileSync('src/layouts/BlogLayout.astro', 'utf8');
 const offlinePage = readFileSync('src/pages/offline.astro', 'utf8');
+const inlineScriptTools = [
+  'src/tools/text/text-to-speech/Tool.astro',
+  'src/tools/code/url-parser/Tool.astro',
+  'src/tools/calc/invoice-generator/Tool.astro',
+  'src/tools/calc/loan-calculator/Tool.astro',
+  'src/tools/code/ipv4-subnet-calculator/Tool.astro'
+].map(path => readFileSync(path, 'utf8'));
 const csp = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/m)?.[1] ?? '';
 function directive(name: string): string {
   return csp.split(';').map(part => part.trim()).find(part => part.startsWith(name + ' '))?.slice(name.length).trim() ?? '';
@@ -38,6 +45,11 @@ describe('Content Security Policy allowlist', () => {
     expect(directive('script-src')).not.toContain("'unsafe-inline'");
     expect(directive('script-src')).not.toContain("'unsafe-eval'");
     expect(directive('style-src')).toContain("'self' 'unsafe-inline'");
+  });
+  it('bundles tool scripts instead of shipping CSP-blocked inline JavaScript', () => {
+    for (const source of inlineScriptTools) {
+      expect(source).not.toMatch(/<script\\s+is:inline(?:\\s|>)/i);
+    }
   });
   it('keeps the offline retry action compatible with the strict script CSP', () => {
     expect(offlinePage).not.toMatch(/\son[a-z]+\s*=/i);
