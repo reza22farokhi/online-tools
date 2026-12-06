@@ -247,7 +247,7 @@ Ali,"Tehran, Iran"</code></pre>
       { q: 'Can an online age calculator handle leap years?', a: 'A calendar-aware calculator can account for month lengths and leap days. Check the selected calendar and target date before relying on the result for an official decision.' }
     ],
     body: String.raw`<p>“How old are you?” sounds like a simple question, but an exact answer can require more than subtracting birth years. The result depends on whether the birthday has passed, the length of each month, leap days, and the calendar system being used.</p>
-<p>Use our free <a href="/tools/age/">exact age calculator</a> to calculate completed years, months, and days from a birth date and target date. This guide explains the date rules behind the result.</p>
+<p>Use our free <a href="/en/tools/age/">exact age calculator</a> to calculate completed years, months, and days from a birth date and target date. This guide explains the date rules behind the result.</p>
 <h2>Why subtracting years is not enough</h2>
 <p>Suppose the current year is 2026 and someone was born in 1990. Subtracting the years gives 36, but if their birthday has not happened yet this year, their completed age is still 35. A precise calculation must compare the full birth date with the target date.</p>
 <ul>
@@ -269,7 +269,7 @@ Ali,"Tehran, Iran"</code></pre>
 <p>For legal or official eligibility, do not rely on a generic calculator alone. Confirm the authority's cutoff date, calendar, and counting convention.</p>
 <h2>Age in different calendar systems</h2>
 <p>The Gregorian calendar and the Persian Solar Hijri calendar have different month lengths and leap-year rules. As a result, converting a birth date and calculating elapsed time in another calendar can produce a different displayed date or day count. Use one clearly identified calendar consistently for formal records.</p>
-<p>If you need to compare dates across calendars, use our <a href="/tools/multi-calendar-converter/">Multi-Calendar Converter</a>.</p>
+<p>If you need to compare dates across calendars, use our <a href="/en/tools/multi-calendar-converter/">Multi-Calendar Converter</a>.</p>
 <h2>Other date calculations</h2>
 <p>Sometimes you need the interval between two arbitrary dates rather than a person's age. Our <a href="/tools/date-diff/">Date Difference Calculator</a> is designed for that task. Check whether the result should include both endpoints and whether weekends or holidays matter for your use case.</p>
 <h2>Practical tips</h2>
