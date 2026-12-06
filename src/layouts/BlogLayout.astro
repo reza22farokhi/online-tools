@@ -83,7 +83,7 @@ const breadcrumbLd = buildBreadcrumbJsonLd([
   { name: title, url: canonical }
 ], 'fa');
 
-const canonicalEn = new URL(`${base}en/blog/${slug}/`.replace(/^\\//, ''), site).toString();
+const canonicalEn = new URL(`${base}en/blog/${slug}/`, site).toString();
 const articleLdEn = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -95,14 +95,14 @@ const articleLdEn = {
   publisher: {
     '@type': 'Organization',
     name: 'Online Tools',
-    logo: { '@type': 'ImageObject', url: new URL(`${base}favicon.svg`.replace(/^\\//, ''), site).toString() }
+    logo: { '@type': 'ImageObject', url: new URL(`${base}favicon.svg`, site).toString() }
   },
   mainEntityOfPage: canonicalEn
 };
 
 const breadcrumbLdEn = buildBreadcrumbJsonLd([
   { name: 'Home', url: site },
-  { name: 'Blog', url: new URL(`${base}en/blog/`.replace(/^\\//, ''), site).toString() },
+  { name: 'Blog', url: new URL(`${base}en/blog/`, site).toString() },
   { name: titleEn, url: canonicalEn }
 ], 'en');
 
