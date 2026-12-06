@@ -36,7 +36,7 @@ const { isEnglish = false } = Astro.props;
   <p class="tts-note">{isEnglish ? "Voices are provided by your operating system or browser; some devices may not have a Persian voice." : "صداها توسط سیستم‌عامل یا مرورگر ارائه می‌شوند؛ ممکن است بعضی دستگاه‌ها صدای فارسی نداشته باشند."}</p>
 </div>
 
-<script is:inline>
+<script>
   const $ = (id) => document.getElementById(id);
   const input = $('tts-input');
   const isEnglish = input.closest('[data-tts-root]')?.dataset.english === 'true' || window.location.pathname.startsWith('/en/') || new URLSearchParams(window.location.search).get('lang') === 'en';
