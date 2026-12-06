@@ -62,7 +62,7 @@
       if (diff.truncated) { const note = document.createElement('p'); note.textContent = en ? 'Only the first 500 entries are displayed.' : 'فقط ۵۰۰ مورد اول نمایش داده شده‌اند.'; result.append(note); }
       copy.disabled = false;
     } catch (error) {
-      const message = document.createElement('p'); message.className = 'jd-error'; message.textContent = error instanceof Error ? error.message : 'Comparison failed'; result.append(message);
+      const message = document.createElement('p'); message.className = 'jd-error'; message.textContent = localizeError(error instanceof Error ? error.message : 'Comparison failed'); result.append(message);
     }
   }
   $('jd-compare')?.addEventListener('click', compare);
