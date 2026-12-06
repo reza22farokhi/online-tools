@@ -22,6 +22,7 @@ test('XML formatter formats, validates, minifies, and rejects malformed input', 
   await input.fill('<root>');
   await page.locator('.xf-mode[data-mode="format"]').click();
   await expect(page.locator('#xf-status')).toHaveClass(/error/);
+  await expect(page.locator('#xf-status')).not.toContainText(/[\\u0600-\\u06FF]/);
 
   await page.goto('/tools/xml-formatter/?lang=fa');
   await expect(page.locator('.xf-mode[data-mode="format"]')).toHaveText('قالب‌بندی');
@@ -44,6 +45,11 @@ test('JSON to TypeScript generates nested types and optional properties', async 
 
   await page.locator('#jts-alias').check();
   await expect(output).toContainText('export type ApiResponse =');
+
+  await page.locator('#jts-input').fill('{invalid');
+  await page.locator('#jts-generate').click();
+  await expect(page.locator('#jts-error')).toContainText('Could not parse JSON. Check the input syntax.');
+  await expect(page.locator('#jts-error')).not.toContainText(/[\\u0600-\\u06FF]/);
 });
 
 test('JSON Schema validator accepts valid data and reports invalid data', async ({ page }) => {
@@ -70,6 +76,11 @@ test('JSON diff identifies changed, added, and removed values', async ({ page })
   await expect(result).toContainText('Added');
   await expect(result).toContainText('Removed');
   await expect(page.locator('#jd-copy')).toBeEnabled();
+
+  await page.locator('#jd-before').fill('{');
+  await page.locator('#jd-compare').click();
+  await expect(page.locator('.jd-error')).toHaveText('The first JSON document is invalid.');
+  await expect(page.locator('.jd-error')).not.toContainText(/[\\u0600-\\u06FF]/);
 });
 
 test('YAML and JSON converter works in both directions', async ({ page }) => {
@@ -92,6 +103,12 @@ test('YAML and JSON converter works in both directions', async ({ page }) => {
   await expect(output).toHaveValue(/age: 36/);
   await expect(page.locator('#yjc-status')).toContainText('Conversion completed locally.');
 
+  await mode.selectOption('yaml-json');
+  await input.fill('name: [broken');
+  await page.locator('#yjc-convert').click();
+  await expect(page.locator('#yjc-status')).toContainText('Conversion failed.');
+  await expect(page.locator('#yjc-status')).not.toContainText(/[\\u0600-\\u06FF]/);
+
   await page.goto('/tools/yaml-json-converter/?lang=fa');
   await expect(page.locator('#yjc-mode option[value="yaml-json"]')).toHaveText('YAML به JSON');
   await expect(page.locator('#yjc-mode option[value="json-yaml"]')).toHaveText('JSON به YAML');
@@ -110,6 +127,9 @@ test('SQL formatter produces readable SQL and supports indentation settings', as
   expect(output).toContain('ORDER BY');
   expect(output.split('\n').length).toBeGreaterThan(2);
   await expect(page.locator('#sqlf-copy')).toBeEnabled();
+  await page.locator('#sqlf-input').fill('');
+  await page.locator('#sqlf-format').click();
+  await expect(page.locator('#sqlf-error')).toHaveText('Enter a SQL query.');
 });
 
 test('Cron builder updates the expression, previews five runs, and rejects invalid fields', async ({ page }) => {
@@ -119,6 +139,7 @@ test('Cron builder updates the expression, previews five runs, and rejects inval
 
   await page.locator('#cron-minute').fill('60');
   await expect(page.locator('#cron-error')).toBeVisible();
+  await expect(page.locator('#cron-error')).toContainText('Invalid cron expression.');
   await expect(page.locator('#cron-copy')).toBeDisabled();
 
   await page.locator('#cron-minute').fill('0');
