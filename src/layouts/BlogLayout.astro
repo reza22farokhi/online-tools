@@ -30,8 +30,8 @@ const englishTitles: Record<string, string> = {
   'percentage-calculation-guide': 'How to Calculate Percentages',
   'image-compression-guide': 'Image Compression Guide',
   'word-count-guide': 'Online Word Counting: A Guide for Writers',
-  'age-calculation-guide': 'How to Calculate Exact Age',
-  'date-conversion-guide': 'Converting Persian, Gregorian, and Hijri Dates',
+  'age-calculation-guide': 'Exact Age Calculator: Years, Months & Days',
+  'date-conversion-guide': 'Persian Calendar Converter: Jalali, Gregorian & Hijri',
   'website-speed-optimization': 'Website Speed Optimization: A Practical Guide',
   'jwt-security-guide': 'JWT Security: Why Decoding Is Not Verification',
   'image-formats-comparison': 'Image Format Comparison: PNG, JPG, WebP, and AVIF',
@@ -67,6 +67,7 @@ const articleLd = {
   headline: title,
   description: description,
   datePublished: isoDate,
+  inLanguage: 'fa',
   author: { '@type': 'Organization', name: 'Online Tools Team' },
   publisher: {
     '@type': 'Organization',
@@ -80,11 +81,35 @@ const breadcrumbLd = buildBreadcrumbJsonLd([
   { name: 'خانه', url: site },
   { name: 'وبلاگ', url: new URL(`${base}blog/`.replace(/^\//, ''), site).toString() },
   { name: title, url: canonical }
-]);
+], 'fa');
+
+const canonicalEn = new URL(`${base}en/blog/${slug}/`, site).toString();
+const articleLdEn = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: titleEn,
+  description: descriptionEn,
+  datePublished: isoDate,
+  inLanguage: 'en',
+  author: { '@type': 'Organization', name: 'Online Tools Team' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Online Tools',
+    logo: { '@type': 'ImageObject', url: new URL(`${base}favicon.svg`, site).toString() }
+  },
+  mainEntityOfPage: canonicalEn
+};
+
+const breadcrumbLdEn = buildBreadcrumbJsonLd([
+  { name: 'Home', url: site },
+  { name: 'Blog', url: new URL(`${base}en/blog/`, site).toString() },
+  { name: titleEn, url: canonicalEn }
+], 'en');
 
 const jsonLdList: object[] = [articleLd, breadcrumbLd];
+const jsonLdEnList: object[] = [articleLdEn, breadcrumbLdEn];
 ---
-<BaseLayout title={`${title} | وبلاگ`} titleEn={`${titleEn} | Blog`} description={description} descriptionEn={descriptionEn} canonical={canonical} jsonLd={jsonLdList}>
+<BaseLayout title={`${title} | وبلاگ`} titleEn={`${titleEn} | Blog`} description={description} descriptionEn={descriptionEn} canonical={canonical} jsonLd={jsonLdList} jsonLdEn={jsonLdEnList}>
   <article class="blog-post container">
     <nav aria-label="Breadcrumb" class="breadcrumb">
       <ol>

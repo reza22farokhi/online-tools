@@ -239,7 +239,7 @@ Ali,"Tehran, Iran"</code></pre>
 <p>CSV is a practical format for flat tables, while JSON is better suited to structured application data. Before converting, check headers, quoting, delimiters, missing values, and data types. Always inspect the result and validate it against the requirements of the system that will consume it.</p>`
   },
   'age-calculation-guide': {
-    description: 'Learn how to calculate exact age in years, months, and days, account for birthdays and leap years, and understand differences between calendar systems.',
+    description: 'Use our free exact age calculator to find age in years, months, and days. Learn how birthdays, leap years, and calendar systems affect the result.',
     faqs: [
       { q: 'How do I calculate my exact age?', a: 'Compare your date of birth with the target date and account for whether the birthday has occurred yet in that year. An exact result is expressed in years, months, and days.' },
       { q: 'Can age differ between calendar systems?', a: 'Yes. Calendar systems have different month lengths and leap-year rules. For an official purpose, use the calendar and date convention required by the relevant authority.' },
@@ -247,6 +247,7 @@ Ali,"Tehran, Iran"</code></pre>
       { q: 'Can an online age calculator handle leap years?', a: 'A calendar-aware calculator can account for month lengths and leap days. Check the selected calendar and target date before relying on the result for an official decision.' }
     ],
     body: String.raw`<p>“How old are you?” sounds like a simple question, but an exact answer can require more than subtracting birth years. The result depends on whether the birthday has passed, the length of each month, leap days, and the calendar system being used.</p>
+<p>Use our free <a href="/en/tools/age/">exact age calculator</a> to calculate completed years, months, and days from a birth date and target date. This guide explains the date rules behind the result.</p>
 <h2>Why subtracting years is not enough</h2>
 <p>Suppose the current year is 2026 and someone was born in 1990. Subtracting the years gives 36, but if their birthday has not happened yet this year, their completed age is still 35. A precise calculation must compare the full birth date with the target date.</p>
 <ul>
@@ -268,7 +269,7 @@ Ali,"Tehran, Iran"</code></pre>
 <p>For legal or official eligibility, do not rely on a generic calculator alone. Confirm the authority's cutoff date, calendar, and counting convention.</p>
 <h2>Age in different calendar systems</h2>
 <p>The Gregorian calendar and the Persian Solar Hijri calendar have different month lengths and leap-year rules. As a result, converting a birth date and calculating elapsed time in another calendar can produce a different displayed date or day count. Use one clearly identified calendar consistently for formal records.</p>
-<p>If you need to compare dates across calendars, use our <a href="/tools/multi-calendar-converter/">Multi-Calendar Converter</a>.</p>
+<p>If you need to compare dates across calendars, use our <a href="/en/tools/multi-calendar-converter/">Multi-Calendar Converter</a>.</p>
 <h2>Other date calculations</h2>
 <p>Sometimes you need the interval between two arbitrary dates rather than a person's age. Our <a href="/tools/date-diff/">Date Difference Calculator</a> is designed for that task. Check whether the result should include both endpoints and whether weekends or holidays matter for your use case.</p>
 <h2>Practical tips</h2>
@@ -590,14 +591,16 @@ Ali,"Tehran, Iran"</code></pre>
 <p>Accurate date differences require calendar-aware calculations. Month lengths, leap years, inclusive counting, and local working-day rules all matter. Use the right calculator for the task and confirm the convention when the result affects an official deadline.</p>`
   },
   'date-conversion-guide': {
-    description: 'Understand the Persian Solar Hijri, Gregorian, and Islamic Hijri calendars, their different structures, and how to convert dates carefully.',
+    description: 'Use our free Persian calendar converter to switch between Jalali, Gregorian, and Hijri dates. Learn leap-year rules and verify conversions.',
     faqs: [
+      { q: 'What is a Persian calendar converter?', a: 'A Persian calendar converter maps dates between the Solar Hijri (Jalali), Gregorian, and, when supported, Islamic Hijri calendars. Use the free multi-calendar converter to compare equivalent dates.' },
       { q: 'Can a Persian date be converted to Gregorian?', a: 'Yes. A calendar conversion algorithm can map a valid Persian Solar Hijri date to its Gregorian equivalent. Verify the date range and implementation used by the tool.' },
       { q: 'Why can Islamic Hijri dates differ by one day?', a: 'Some Islamic calendars are based on calculated rules, while others follow local moon sighting or official announcements. Dates may therefore differ by region or authority.' },
       { q: 'Are leap years the same in Persian and Gregorian calendars?', a: 'No. The calendars use different leap-year rules and month structures, so conversion must account for the specific calendar algorithms.' },
       { q: 'Which calendar should I use for official documents?', a: 'Use the calendar and date format requested by the issuing authority. For legal or immigration documents, verify the converted date against the official source.' }
     ],
     body: String.raw`<p>Dates are written differently around the world. In Iran, the Persian Solar Hijri calendar is used for many official and everyday purposes, while the Gregorian calendar is common in international systems. The Islamic Hijri calendar is also used for religious dates. Converting between them requires more than changing the year number.</p>
+<p>Use our free <a href="/tools/multi-calendar-converter/">Persian calendar converter</a> to switch between Jalali, Gregorian, and Hijri dates. This guide explains the calendar rules, leap years, and common conversion pitfalls.</p>
 <h2>The three calendar systems</h2>
 <h3>1. Persian Solar Hijri calendar</h3>
 <p>The Persian calendar is a solar calendar whose year begins around the March equinox. It has six 31-day months, five 30-day months, and a final month whose length depends on the calendar's leap-year rule. The calendar's exact conversion should be handled with a tested algorithm.</p>
