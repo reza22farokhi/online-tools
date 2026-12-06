@@ -126,14 +126,34 @@ describe('AI website designer Pages Function with Cloudflare Workers AI', () => 
     expect(input.messages[1].content).toContain('استودیو نمونه');
   });
 
-  it('uses a smaller output budget for a single-page first draft', async () => {
+  it('allocates an output budget sized for the requested pages', async () => {
     const AI = makeAI({ ...generated, files: generated.files.slice(0, 2) });
     const response = await onRequestPost({
       request: makeRequest({ ...validPayload, pages: ['index'] }),
       env: { AI }
     });
     expect(response.status).toBe(200);
-    expect(AI.run.mock.calls[0][1].max_completion_tokens).toBe(1800);
+    expect(AI.run.mock.calls[0][1].max_completion_tokens).toBe(3600);
+
+    const multiPageAI = makeAI(generated);
+    const multiPageResponse = await onRequestPost({
+      request: makeRequest({ ...validPayload, pages: ['index', 'about'] }),
+      env: { AI: multiPageAI }
+    });
+    expect(multiPageResponse.status).toBe(200);
+    expect(multiPageAI.run.mock.calls[0][1].max_completion_tokens).toBe(6000);
+  });
+
+  it('normalizes model file maps into the validated file array', async () => {
+    const fileMap = {
+      ...generated,
+      files: Object.fromEntries(generated.files.map(file => [file.path, file.content]))
+    };
+    const AI = makeAI(fileMap);
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI } });
+    const data = await response.json() as { files: Array<{ path: string }> };
+    expect(response.status).toBe(200);
+    expect(data.files.map(file => file.path)).toEqual(['index.html', 'styles.css', 'about.html']);
   });
 
   it('rejects output that omits one of the requested pages', async () => {
