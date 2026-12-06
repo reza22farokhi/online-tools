@@ -110,6 +110,33 @@ function validateGeneratedFiles(value:unknown,requiredPages:string[]):{title:str
  if(!seen.has('index.html')||!seen.has('styles.css')||!requiredPages.every(page=>seen.has(page+'.html'))||totalChars>MAX_TOTAL_FILE_CHARS) return null;
  return {title,summary,files};
 }
+async function readLimitedBody(request: Request, maxBytes: number): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return request.text();
+
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let body = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    return body + decoder.decode();
+  } catch (error) {
+    await reader.cancel().catch(() => undefined);
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function onRequestPost(context:PagesContext):Promise<Response> {
  const {request,env}=context;
  if(!isAllowedSameOrigin(request)) return json({error:'درخواست از مبدأ مجاز ارسال نشده است.'},403);
@@ -119,8 +146,8 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
  if(!env.AI) return json({error:'سرویس هوش مصنوعی موقتاً پیکربندی نشده است.'},503);
  let payload:unknown;
  try {
-  const rawBody=await request.text();
-  if(new TextEncoder().encode(rawBody).byteLength>MAX_BODY_BYTES) return json({error:'حجم درخواست بیش از حد مجاز است.'},413);
+  const rawBody=await readLimitedBody(request,MAX_BODY_BYTES);
+  if(rawBody===null) return json({error:'حجم درخواست بیش از حد مجاز است.'},413);
   payload=JSON.parse(rawBody);
  } catch {return json({error:'بدنه درخواست معتبر نیست.'},400);}
  const brief=parsePayload(payload);
