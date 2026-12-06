@@ -48,7 +48,7 @@ describe('Content Security Policy allowlist', () => {
   });
   it('bundles tool scripts instead of shipping CSP-blocked inline JavaScript', () => {
     for (const source of inlineScriptTools) {
-      expect(source).not.toMatch(/<script\\s+is:inline(?:\\s|>)/i);
+      expect(source).not.toMatch(/<script\s+is:inline(?:\s|>)/i);
     }
   });
   it('keeps the offline retry action compatible with the strict script CSP', () => {
