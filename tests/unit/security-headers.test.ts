@@ -13,6 +13,7 @@ const inlineScriptTools = [
   'src/tools/calc/loan-calculator/Tool.astro',
   'src/tools/code/ipv4-subnet-calculator/Tool.astro'
 ].map(path => readFileSync(path, 'utf8'));
+const passwordChecker = readFileSync('src/tools/code/password-strength-checker/Tool.astro', 'utf8');
 const csp = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/m)?.[1] ?? '';
 function directive(name: string): string {
   return csp.split(';').map(part => part.trim()).find(part => part.startsWith(name + ' '))?.slice(name.length).trim() ?? '';
@@ -46,6 +47,10 @@ describe('Content Security Policy allowlist', () => {
     expect(directive('script-src')).not.toContain("'unsafe-inline'");
     expect(directive('script-src')).not.toContain("'unsafe-eval'");
     expect(directive('style-src')).toContain("'self' 'unsafe-inline'");
+  });
+  it('bundles the password checker script instead of shipping CSP-blocked inline JavaScript', () => {
+    expect(passwordChecker).not.toMatch(/<script\s+is:inline(?:\s|>)/i);
+    expect(passwordChecker).toMatch(/<script>/);
   });
   it('allows only exact hashes for trusted first-party inline tool scripts', () => {
     const hashes = inlineScriptTools.flatMap(source =>
