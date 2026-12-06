@@ -121,7 +121,18 @@ const { lang = 'fa' } = Astro.props;
           body: JSON.stringify({ messages: messages.slice(-10) }),
           credentials: 'same-origin'
         });
-        const data = await response.json() as { answer?: unknown; error?: unknown };
+        const responseBody = await response.text();
+        let data: { answer?: unknown; error?: unknown };
+        try {
+          const parsed: unknown = JSON.parse(responseBody);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid API response.');
+          data = parsed as { answer?: unknown; error?: unknown };
+        } catch {
+          throw new Error(copy(
+            'پاسخ سرور قابل پردازش نیست یا سرویس موقتاً در دسترس نیست.',
+            'The server returned an unreadable response or is temporarily unavailable.'
+          ));
+        }
         if (!response.ok) {
           throw new Error(typeof data.error === 'string' ? data.error : copy('سرویس موقتاً در دسترس نیست.', 'The service is temporarily unavailable.'));
         }
