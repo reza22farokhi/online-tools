@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost } from '../../functions/api/website-designer';
 
 const ORIGIN = 'https://abzar-tools.ir';
+const MODEL = '@cf/zai-org/glm-4.7-flash';
 const validPayload = {
   siteName: 'استودیو نمونه',
   description: 'یک وب‌سایت برای معرفی خدمات طراحی و نمونه‌کارها.',
@@ -28,20 +29,21 @@ function makeRequest(
   body: unknown,
   origin = ORIGIN,
   contentType = 'application/json',
-  headers: Record<string, string> = {},
   requestUrl = origin + '/api/website-designer'
 ): Request {
   return {
     url: requestUrl,
-    headers: new Headers({ Origin: origin, 'Content-Type': contentType, ...headers }),
+    headers: new Headers({ Origin: origin, 'Content-Type': contentType }),
     text: async () => JSON.stringify(body)
   } as Request;
 }
 
-function mockProvider(payload: unknown) {
-  return vi.fn().mockResolvedValue(new Response(JSON.stringify({
-    choices: [{ message: { content: JSON.stringify(payload) } }]
-  }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+function mockAI(payload: unknown) {
+  return {
+    run: vi.fn().mockResolvedValue({
+      choices: [{ message: { content: JSON.stringify(payload) }, finish_reason: 'stop' }]
+    })
+  };
 }
 
 afterEach(() => {
@@ -50,116 +52,92 @@ afterEach(() => {
 });
 
 describe('AI website designer Pages Function', () => {
-  it('rejects unapproved origins before contacting the provider', async () => {
-    const provider = vi.fn();
-    vi.stubGlobal('fetch', provider);
+  it('rejects unapproved origins before contacting the AI binding', async () => {
+    const AI = mockAI(generated);
     const response = await onRequestPost({
       request: makeRequest(validPayload, 'https://attacker.example'),
-      env: { GEMINI_API_KEY: 'test-secret' }
+      env: { AI }
     });
     expect(response.status).toBe(403);
-    expect(provider).not.toHaveBeenCalled();
+    expect(AI.run).not.toHaveBeenCalled();
   });
 
   it('rejects unsupported content types', async () => {
-    const provider = vi.fn();
-    vi.stubGlobal('fetch', provider);
+    const AI = mockAI(generated);
     const response = await onRequestPost({
       request: makeRequest(validPayload, ORIGIN, 'text/plain'),
-      env: { GEMINI_API_KEY: 'test-secret' }
+      env: { AI }
     });
     expect(response.status).toBe(415);
-    expect(provider).not.toHaveBeenCalled();
+    expect(AI.run).not.toHaveBeenCalled();
   });
 
-  it('allows same-origin Cloudflare Pages preview requests so preview builds remain testable', async () => {
+  it('allows same-origin Cloudflare Pages preview requests', async () => {
     const previewOrigin = 'https://feature-ai-website-designer.online-tools-c2h.pages.dev';
-    vi.stubGlobal('fetch', mockProvider(generated));
+    const AI = mockAI(generated);
     const response = await onRequestPost({
       request: makeRequest(validPayload, previewOrigin),
-      env: { GEMINI_API_KEY: 'test-secret' }
+      env: { AI }
     });
     expect(response.status).toBe(200);
   });
 
   it('rejects an Origin that does not match the request URL', async () => {
-    const provider = vi.fn();
-    vi.stubGlobal('fetch', provider);
-    const request = makeRequest(
-      validPayload,
-      ORIGIN,
-      'application/json',
-      {},
-      'https://attacker.example/api/website-designer'
-    );
-    const response = await onRequestPost({
-      request,
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
+    const AI = mockAI(generated);
+    const request = makeRequest(validPayload, ORIGIN, 'application/json', 'https://attacker.example/api/website-designer');
+    const response = await onRequestPost({ request, env: { AI } });
     expect(response.status).toBe(403);
-    expect(provider).not.toHaveBeenCalled();
+    expect(AI.run).not.toHaveBeenCalled();
   });
 
-  it('requires the server-side provider secret', async () => {
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: {}
-    });
+  it('requires the Cloudflare AI binding', async () => {
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: {} });
     expect(response.status).toBe(503);
   });
 
-  it('validates brief fields before calling the AI provider', async () => {
-    const provider = vi.fn();
-    vi.stubGlobal('fetch', provider);
+  it('validates brief fields before calling the AI model', async () => {
+    const AI = mockAI(generated);
     const invalid = { ...validPayload, primaryColor: 'red' };
-    const response = await onRequestPost({
-      request: makeRequest(invalid),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
+    const response = await onRequestPost({ request: makeRequest(invalid), env: { AI } });
     expect(response.status).toBe(400);
-    expect(provider).not.toHaveBeenCalled();
+    expect(AI.run).not.toHaveBeenCalled();
   });
 
-  it('generates a validated multi-page static website with a server-only API key', async () => {
-    const provider = mockProvider(generated);
-    vi.stubGlobal('fetch', provider);
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'server-only-secret' }
-    });
+  it('generates a validated multi-page static website through the server AI binding', async () => {
+    const AI = mockAI(generated);
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI } });
     const data = await response.json() as { title: string; files: Array<{ path: string }>; model: string };
     expect(response.status).toBe(200);
     expect(data.title).toBe('استودیو نمونه');
     expect(data.files.map(file => file.path)).toEqual(['index.html', 'styles.css', 'about.html']);
-    expect(data.model).toBe('gemini-3.8-flash');
-    const [url, options] = provider.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
-    expect(new Headers(options.headers).get('Authorization')).toBe('Bearer server-only-secret');
-    const sent = JSON.parse(String(options.body));
-    expect(sent.messages[0].role).toBe('system');
-    expect(sent.messages[0].content).toContain('Never include script');
-    expect(sent.messages[1].content).toContain('استودیو نمونه');
-    expect(sent.max_tokens).toBe(2200);
-    expect(sent.temperature).toBe(0.45);
+    expect(data.model).toBe(MODEL);
+    expect(AI.run).toHaveBeenCalledTimes(1);
+    const [model, sent] = AI.run.mock.calls[0] as [string, Record<string, unknown>];
+    expect(model).toBe(MODEL);
+    const messages = sent.messages as Array<{ role: string; content: string }>;
+    expect(messages[0].role).toBe('system');
+    expect(messages[0].content).toContain('Never include script');
+    expect(messages[1].content).toContain('استودیو نمونه');
+    expect(sent.max_completion_tokens).toBe(4608);
+    expect(sent.temperature).toBe(0.35);
   });
 
-  it('uses a smaller output budget for a single-page first draft', async () => {
-    const provider = mockProvider({ ...generated, files: generated.files.slice(0, 2) });
-    vi.stubGlobal('fetch', provider);
+  it('uses the single-page output budget for a first draft', async () => {
+    const AI = mockAI({ ...generated, files: generated.files.slice(0, 2) });
     const response = await onRequestPost({
       request: makeRequest({ ...validPayload, pages: ['index'] }),
-      env: { GEMINI_API_KEY: 'test-secret' }
+      env: { AI }
     });
     expect(response.status).toBe(200);
-    const [, options] = provider.mock.calls[0] as [string, RequestInit];
-    expect(JSON.parse(String(options.body)).max_tokens).toBe(1800);
+    const [, sent] = AI.run.mock.calls[0] as [string, Record<string, unknown>];
+    expect(sent.max_completion_tokens).toBe(4096);
   });
 
   it('rejects output that omits one of the requested pages', async () => {
-    vi.stubGlobal('fetch', mockProvider(generated));
+    const AI = mockAI(generated);
     const response = await onRequestPost({
       request: makeRequest({ ...validPayload, pages: ['index', 'about', 'services'] }),
-      env: { GEMINI_API_KEY: 'test-secret' }
+      env: { AI }
     });
     expect(response.status).toBe(502);
   });
@@ -172,11 +150,7 @@ describe('AI website designer Pages Function', () => {
         generated.files[1]
       ]
     };
-    vi.stubGlobal('fetch', mockProvider(unsafe));
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(unsafe) } });
     expect(response.status).toBe(502);
   });
 
@@ -188,11 +162,7 @@ describe('AI website designer Pages Function', () => {
         { path: 'styles.css', content: 'body { color: red; }' }
       ]
     };
-    vi.stubGlobal('fetch', mockProvider(unsafe));
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(unsafe) } });
     expect(response.status).toBe(502);
   });
 
@@ -204,11 +174,7 @@ describe('AI website designer Pages Function', () => {
         generated.files[1]
       ]
     };
-    vi.stubGlobal('fetch', mockProvider(unsafe));
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(unsafe) } });
     expect(response.status).toBe(502);
   });
 
@@ -220,68 +186,34 @@ describe('AI website designer Pages Function', () => {
         generated.files[1]
       ]
     };
-    vi.stubGlobal('fetch', mockProvider(unsafe));
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(unsafe) } });
     expect(response.status).toBe(502);
   });
 
-  it('maps provider capacity exhaustion to a retryable response', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 429 })));
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
+  it('maps Workers AI capacity exhaustion to a retryable response', async () => {
+    const AI = { run: vi.fn().mockRejectedValue(new Error('Workers AI daily neurons quota exceeded')) };
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI } });
     expect(response.status).toBe(503);
-    expect(response.headers.get('Retry-After')).toBe('60');
+    expect(response.headers.get('Retry-After')).toBe('3600');
+    expect((await response.json()).error).toContain('سهمیه');
   });
 
-
-  it('returns an actionable timeout message when the AI provider exceeds the deadline', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('Timed out', 'TimeoutError')));
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
+  it('returns an actionable timeout message when the AI model exceeds its deadline', async () => {
+    const AI = { run: vi.fn().mockRejectedValue(new DOMException('Timed out', 'TimeoutError')) };
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI } });
     const data = await response.json() as { error: string };
     expect(response.status).toBe(504);
-    expect(data.error).toContain('Gemini');
+    expect(data.error).toContain('زمان پاسخ‌گویی');
   });
 
-
-  it('uses only the Gemini model and does not silently switch providers', async () => {
-    const provider = vi.fn().mockResolvedValue(new Response(JSON.stringify({
-      choices: [{ message: { content: JSON.stringify(generated) } }]
-    }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
-    vi.stubGlobal('fetch', provider);
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
-    const data = await response.json() as { model: string };
-    expect(response.status).toBe(200);
-    expect(provider).toHaveBeenCalledTimes(1);
-    expect(JSON.parse(String(provider.mock.calls[0][1].body)).model).toBe('gemini-3.8-flash');
-    expect(data.model).toBe('gemini-3.8-flash');
-  });
-
-  it('maps provider authentication failures to a server configuration error', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 401 })));
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: { GEMINI_API_KEY: 'test-secret' }
-    });
-    expect(response.status).toBe(503);
-    expect((await response.json()).error).toContain('احراز هویت');
+  it('rejects empty or incomplete model responses', async () => {
+    const AI = { run: vi.fn().mockResolvedValue({ choices: [{ message: { content: '' } }] }) };
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI } });
+    expect(response.status).toBe(502);
   });
 
   it('marks generated output as non-cacheable and prevents MIME sniffing', async () => {
-    const response = await onRequestPost({
-      request: makeRequest(validPayload),
-      env: {}
-    });
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(generated) } });
     expect(response.headers.get('Cache-Control')).toContain('no-store');
     expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
   });
