@@ -19,8 +19,8 @@ describe('language switching', () => {
     window.history.replaceState({}, '', '/');
   });
 
-  it('updates text, direction, title, metadata, placeholders and language-only notices', () => {
-    applyLang('en', dicts);
+  it('updates text, direction, title, metadata, placeholders and language-only notices', async () => {
+    await applyLang('en', dicts);
 
     expect(document.documentElement.lang).toBe('en');
     expect(document.documentElement.dir).toBe('ltr');
@@ -36,9 +36,9 @@ describe('language switching', () => {
     expect((document.getElementById('notice') as HTMLElement).hidden).toBe(false);
   });
 
-  it('restores Persian text and right-to-left direction', () => {
-    applyLang('en', dicts);
-    applyLang('fa', dicts);
+  it('restores Persian text and right-to-left direction', async () => {
+    await applyLang('en', dicts);
+    await applyLang('fa', dicts);
 
     expect(document.documentElement.lang).toBe('fa');
     expect(document.documentElement.dir).toBe('rtl');
@@ -52,7 +52,7 @@ describe('language switching', () => {
   });
 
   it('translates shared tool controls, placeholders, and dynamically generated status messages', async () => {
-    applyLang('en', dicts);
+    await applyLang('en', dicts);
 
     expect(document.getElementById('tool-text')?.textContent).toBe('Clear');
     expect(document.getElementById('user-output')?.textContent).toBe('روز');
@@ -79,13 +79,13 @@ describe('language switching', () => {
     await new Promise<void>(resolve => queueMicrotask(resolve));
     expect(dynamic?.textContent).toBe('WCAG AA (normal text, minimum 4.5:1)');
 
-    applyLang('fa', dicts);
+    await applyLang('fa', dicts);
     expect(document.getElementById('tool-text')?.textContent).toBe('پاک کردن');
     expect((document.getElementById('tool-placeholder') as HTMLInputElement).placeholder).toBe('متن خود را وارد کنید...');
   });
 
-  it('persists the language and updates the dedicated English path', () => {
-    setLang('en', dicts);
+  it('persists the language and updates the dedicated English path', async () => {
+    await setLang('en', dicts);
 
     expect(localStorage.getItem('pot.lang')).toBe('en');
     expect(new URL(window.location.href).pathname).toBe('/en/');
@@ -94,11 +94,11 @@ describe('language switching', () => {
     expect(document.getElementById('home')?.getAttribute('href')).toBe('/en/');
   });
 
-  it('prefers a valid URL language over a previously stored language', () => {
+  it('prefers a valid URL language over a previously stored language', async () => {
     localStorage.setItem('pot.lang', 'fa');
     window.history.replaceState({}, '', '/?lang=en');
 
-    initUI(dicts);
+    await initUI(dicts);
 
     expect(document.documentElement.lang).toBe('en');
     expect(document.getElementById('home')?.textContent).toBe('Home');
