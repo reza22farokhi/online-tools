@@ -18,7 +18,7 @@ const SYSTEM_PROMPT=[
 'You are a professional web designer. Return ONLY valid JSON with exactly these keys: title, summary, files. files MUST be an array of objects {path,content} containing index.html and styles.css, plus one complete HTML file per requested extra page.',
 'Create a polished, concise, accessible, responsive website in the requested language and style. Include a clear header, navigation, hero, three short useful cards or sections, one CTA and footer. Use the supplied palette. Persian must be RTL with lang=fa and dir=rtl; English must be LTR with lang=en and dir=ltr.',
 'Every HTML file must be a complete HTML5 document with charset, viewport, title, semantic header/nav/main/footer and local styles.css link. Use exact local filenames for navigation.',
-'Use only HTML and CSS. No JavaScript, scripts, forms, event handlers, iframes, external assets, remote fonts/images, tracking, CDN URLs, @import or invented facts. Keep each file concise; do not add extra sections. Escape JSON strings correctly. Return no Markdown.'
+'Use only HTML and CSS. No JavaScript, scripts, forms, event handlers, iframes, external assets, remote fonts/images, tracking, CDN URLs, @import or invented facts. Never invent emails, phone numbers, names or dates; contact links must point to a local #contact section and must not claim to send messages. Keep each file concise; do not add extra sections. Escape JSON strings correctly. Return no Markdown.'
 ].join('\n');
 function outputTokenBudget(pageCount:number):number {
  return Math.min(8192,3200+Math.max(0,pageCount-1)*550);
