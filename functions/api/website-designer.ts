@@ -3,11 +3,10 @@ type DesignerPayload = {
  language:'fa'|'en'|'fa-en'; style:'modern'|'minimal'|'bold'|'elegant'|'creative';
  primaryColor:string; accentColor:string; pages:string[]; notes:string;
 };
-type PagesContext = {request:Request; env:{GEMINI_API_KEY?:string;AI_DIAGNOSTIC_TOKEN?:string}};
+type AiBinding = {run:(model:string,input:Record<string,unknown>)=>Promise<unknown>};
+type PagesContext = {request:Request; env:{AI?:AiBinding}};
 type GeneratedFile = {path:string;content:string};
-const API_URL='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-const MODEL='gemini-3.8-flash';
-const UPSTREAM_TIMEOUT_MS=65000;
+const MODEL='@cf/zai-org/glm-4.7-flash';
 const ALLOWED_PRODUCTION_HOSTS=new Set(['abzar-tools.ir','www.abzar-tools.ir']);
 const ALLOWED_PREVIEW_SUFFIXES=['.online-tools-c2h.pages.dev','.online-tools-swz.pages.dev'];
 const MAX_BODY_BYTES=16000, MAX_INPUT_CHARS=5000, MAX_FILES=8, MAX_FILE_CHARS=100000, MAX_TOTAL_FILE_CHARS=180000;
@@ -26,7 +25,7 @@ const SYSTEM_PROMPT=[
 'Do not claim forms, payments, authentication, booking, or databases work. Keep code clean and tailored to the brief; avoid generic filler.'
 ].join('\n');
 function outputTokenBudget(pageCount:number):number {
- return Math.min(3600,1800+Math.max(0,pageCount-1)*400);
+ return Math.min(8192,4096+Math.max(0,pageCount-1)*512);
 }
 function isAllowedSameOrigin(request:Request):boolean {
  const origin=request.headers.get('Origin');
@@ -111,7 +110,7 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
  if(!request.headers.get('Content-Type')?.toLowerCase().includes('application/json')) return json({error:'فرمت درخواست باید JSON باشد.'},415);
  const declaredLength=Number(request.headers.get('Content-Length')||0);
  if(declaredLength>MAX_BODY_BYTES) return json({error:'حجم درخواست بیش از حد مجاز است.'},413);
- if(!env.GEMINI_API_KEY) return json({error:'سرویس هوش مصنوعی موقتاً پیکربندی نشده است.'},503);
+ if(!env.AI||typeof env.AI.run!=='function') return json({error:'موتور هوش مصنوعی روی سرور فعال نیست؛ پیکربندی Cloudflare بررسی شود.'},503);
  let payload:unknown;
  try {
   const rawBody=await request.text();
@@ -121,54 +120,38 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
  const brief=parsePayload(payload);
  if(!brief) return json({error:'مشخصات پروژه ناقص یا نامعتبر است.'},400);
  try {
-  let upstream:Response|undefined;
-  let selectedModel=MODEL;
-  let lastRequestError:unknown;
-  for(const candidate of [MODEL]) {
-   selectedModel=candidate;
-   try {
-    const response=await fetch(API_URL,{method:'POST',
-     headers:{Authorization:'Bearer '+env.GEMINI_API_KEY,'Content-Type':'application/json'},
-     body:JSON.stringify({model:candidate,messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify(brief)}],max_tokens:outputTokenBudget(brief.pages.length),temperature:0.45,reasoning_effort:'low',stream:false}),
-     signal:AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)});
-    upstream=response;
-    if(response.ok||(response.status!==429&&response.status!==402&&response.status<500)) break;
-    console.warn('[website-designer] provider unavailable', {model:candidate,status:response.status});
-   } catch(error) {
-    lastRequestError=error;
-    console.warn('[website-designer] provider request failed', {model:candidate,errorName:error instanceof Error?error.name:'UnknownError'});
-   }
-  }
-  if(!upstream) throw lastRequestError||new Error('All AI providers failed.');
-  if(!upstream.ok) {
-   console.warn('[website-designer] provider rejected request', {status:upstream.status, requestId:upstream.headers.get('x-request-id')});
-   if(upstream.status===429||upstream.status===402) return json({error:'ظرفیت یا سهمیه سرویس هوش مصنوعی فعلاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.'},503,{'Retry-After':'60'});
-   if(upstream.status===401||upstream.status===403) return json({error:'احراز هویت سرویس هوش مصنوعی ناموفق است؛ پیکربندی سرور باید بررسی شود.'},503);
-   if(upstream.status>=500) return json({error:'سرویس هوش مصنوعی موقتاً پاسخ‌گو نیست؛ چند دقیقه دیگر تلاش کنید.'},503,{'Retry-After':'30'});
-   return json({error:'درخواست تولید توسط سرویس هوش مصنوعی پذیرفته نشد؛ مشخصات پروژه را بررسی کنید.'},502);
-  }
-  let result:{choices?:Array<{message?:{content?:unknown}} >};
-  try {result=await upstream.json() as typeof result;}
-  catch {
-   console.warn('[website-designer] provider returned invalid JSON');
-   return json({error:'پاسخ سرویس هوش مصنوعی قابل پردازش نیست؛ دوباره تلاش کنید.'},502);
-  }
+  const result=await env.AI.run(MODEL,{
+   messages:[
+    {role:'system',content:SYSTEM_PROMPT},
+    {role:'user',content:JSON.stringify(brief)}
+   ],
+   max_completion_tokens:outputTokenBudget(brief.pages.length),
+   temperature:0.35
+  }) as {choices?:Array<{message?:{content?:unknown};finish_reason?:string}>};
   const content=result.choices?.[0]?.message?.content;
-  if(typeof content!=='string'||content.length>MAX_TOTAL_FILE_CHARS+10000) return json({error:'پاسخ مدل معتبر یا کامل نیست؛ دوباره تلاش کنید.'},502);
+  if(typeof content!=='string'||!content.trim()||content.length>MAX_TOTAL_FILE_CHARS+10000) {
+   console.warn('[website-designer] Workers AI returned no usable text',{model:MODEL,finishReason:result.choices?.[0]?.finish_reason||null});
+   return json({error:'پاسخ مدل کامل یا قابل پردازش نبود؛ دوباره تلاش کنید.'},502);
+  }
   let generated:unknown;
-  try {generated=parseModelJson(content);} catch {return json({error:'ساختار پاسخ هوش مصنوعی قابل پردازش نیست؛ دوباره تلاش کنید.'},502);}
+  try {generated=parseModelJson(content);} catch {
+   return json({error:'ساختار پاسخ هوش مصنوعی قابل پردازش نیست؛ دوباره تلاش کنید.'},502);
+  }
   const output=validateGeneratedFiles(generated,brief.pages);
   if(!output) return json({error:'خروجی تولیدشده از بررسی ساختار و امنیت عبور نکرد؛ دوباره تلاش کنید.'},502);
-  return json({...output,model:selectedModel});
+  return json({...output,model:MODEL});
  } catch(error) {
   const errorName=error instanceof Error?error.name:'UnknownError';
-  console.warn('[website-designer] upstream request failed', {errorName});
-  if(errorName==='TimeoutError'||errorName==='AbortError') {
-   return json({error:'مدل هوش مصنوعی Gemini در مهلت تعیین‌شده پاسخ نداد؛ چند دقیقه دیگر دوباره تلاش کنید یا ابتدا فقط صفحه اصلی را بسازید.'},504,{'Retry-After':'30'});
+  const detail=error instanceof Error?error.message:'';
+  console.warn('[website-designer] Workers AI request failed',{model:MODEL,errorName});
+  if(/quota|neuron|capacity|rate.?limit|429/i.test(detail)) {
+   return json({error:'ظرفیت رایگان روزانه هوش مصنوعی فعلاً به پایان رسیده است؛ پس از بازنشانی سهمیه روزانه دوباره تلاش کنید.'},503,{'Retry-After':'3600'});
   }
-  return json({error:'اتصال به سرویس هوش مصنوعی برقرار نشد؛ اتصال شبکه یا وضعیت سرویس را بررسی کنید.'},502);
+  if(errorName==='TimeoutError'||errorName==='AbortError') {
+   return json({error:'زمان پاسخ‌گویی هوش مصنوعی پایان یافت؛ دوباره تلاش کنید.'},504,{'Retry-After':'30'});
+  }
+  return json({error:'موتور هوش مصنوعی موقتاً پاسخ‌گو نیست؛ کمی بعد دوباره تلاش کنید.'},503,{'Retry-After':'30'});
  }
-}
 
 
 function safeSecretEqual(a:string,b:string):boolean {
