@@ -3,7 +3,7 @@ type DesignerPayload = {
  language:'fa'|'en'|'fa-en'; style:'modern'|'minimal'|'bold'|'elegant'|'creative';
  primaryColor:string; accentColor:string; pages:string[]; notes:string;
 };
-type PagesContext = {request:Request; env:{GEMINI_API_KEY?:string}};
+type PagesContext = {request:Request; env:{GEMINI_API_KEY?:string;AI_DIAGNOSTIC_TOKEN?:string}};
 type GeneratedFile = {path:string;content:string};
 const API_URL='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 const MODEL='gemini-3.8-flash';
@@ -167,5 +167,39 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
    return json({error:'مدل هوش مصنوعی Gemini در مهلت تعیین‌شده پاسخ نداد؛ چند دقیقه دیگر دوباره تلاش کنید یا ابتدا فقط صفحه اصلی را بسازید.'},504,{'Retry-After':'30'});
   }
   return json({error:'اتصال به سرویس هوش مصنوعی برقرار نشد؛ اتصال شبکه یا وضعیت سرویس را بررسی کنید.'},502);
+ }
+}
+
+
+function safeSecretEqual(a:string,b:string):boolean {
+ const left=new TextEncoder().encode(a), right=new TextEncoder().encode(b);
+ if(left.length!==right.length) return false;
+ let difference=0;
+ for(let index=0;index<left.length;index++) difference|=left[index]^right[index];
+ return difference===0;
+}
+
+/** Temporary, token-gated provider smoke test. Remove immediately after diagnosis. */
+export async function onRequestGet(context:PagesContext):Promise<Response> {
+ const {request,env}=context;
+ const expected=env.AI_DIAGNOSTIC_TOKEN||'';
+ const supplied=request.headers.get('x-ai-diagnostic-token')||'';
+ if(!expected||!supplied||!safeSecretEqual(expected,supplied)) return json({error:'Not found.'},404);
+ if(!env.GEMINI_API_KEY) return json({ok:false,stage:'configuration',message:'Gemini key is not configured.'},503);
+ const started=Date.now();
+ try {
+  const response=await fetch(API_URL,{
+   method:'POST',
+   headers:{Authorization:'Bearer '+env.GEMINI_API_KEY,'Content-Type':'application/json'},
+   body:JSON.stringify({model:MODEL,messages:[{role:'user',content:'Reply with exactly OK.'}],max_tokens:16,temperature:0,reasoning_effort:'low',stream:false}),
+   signal:AbortSignal.timeout(15000)
+  });
+  const elapsedMs=Date.now()-started;
+  if(!response.ok) return json({ok:false,stage:'provider',providerStatus:response.status,elapsedMs,model:MODEL},502);
+  const result=await response.json() as {model?:string;choices?:Array<{message?:{content?:unknown};finish_reason?:string}>};
+  const output=result.choices?.[0]?.message?.content;
+  return json({ok:typeof output==='string'&&output.length>0,stage:'complete',elapsedMs,requestedModel:MODEL,returnedModel:result.model||null,hasText:typeof output==='string'&&output.length>0,finishReason:result.choices?.[0]?.finish_reason||null});
+ } catch(error) {
+  return json({ok:false,stage:'timeout',elapsedMs:Date.now()-started,errorName:error instanceof Error?error.name:'UnknownError'},504);
  }
 }
