@@ -72,6 +72,9 @@ test('every sitemap entry resolves to a page with the same canonical URL', async
   const xml = await sitemapResponse.text();
   const urls = [...xml.matchAll(new RegExp('<loc>([^<]+)</loc>', 'g'))].map(match => match[1]);
   expect(urls.length).toBeGreaterThan(0);
+  expect(new Set(urls).size, 'Sitemap must not contain duplicate canonical URLs').toBe(urls.length);
+  expect(urls).toContain('https://abzar-tools.ir/ai-assistant/');
+  expect(urls).toContain('https://abzar-tools.ir/en/ai-assistant/');
 
   for (const url of urls) {
     const parsed = new URL(url);

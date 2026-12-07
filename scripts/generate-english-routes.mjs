@@ -133,7 +133,7 @@ for (const file of sitemapFiles) {
       '<xhtml:link rel="alternate" hreflang="en" href="' + en + '"/>' +
       '<xhtml:link rel="alternate" hreflang="x-default" href="' + fa + '"/>';
     const clean = block.replace(/<xhtml:link\b[^>]*\/>/g, '');
-    entries.set(fa, '<url>' + clean.replace('</url>', '') + alternates + '</url>');
+    entries.set(fa, '<url>' + clean.replace(href, fa).replace('</url>', '') + alternates + '</url>');
     entries.set(en, '<url>' + clean.replace(href, en) + alternates + '</url>');
   }
   const empty = xml.replace(/<url>[\s\S]*?<\/url>/g, '');
