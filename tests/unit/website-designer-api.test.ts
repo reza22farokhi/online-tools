@@ -118,7 +118,9 @@ describe('AI website designer Pages Function', () => {
     expect(messages[0].role).toBe('system');
     expect(messages[0].content).toContain('Never include script');
     expect(messages[1].content).toContain('استودیو نمونه');
-    expect(sent.max_completion_tokens).toBe(4608);
+    expect(sent.max_completion_tokens).toBe(3750);
+    expect(sent.response_format).toEqual({ type: 'json_object' });
+    expect(sent.chat_template_kwargs).toEqual({ enable_thinking: false });
     expect(sent.temperature).toBe(0.35);
   });
 
@@ -130,7 +132,7 @@ describe('AI website designer Pages Function', () => {
     });
     expect(response.status).toBe(200);
     const [, sent] = AI.run.mock.calls[0] as [string, Record<string, unknown>];
-    expect(sent.max_completion_tokens).toBe(4096);
+    expect(sent.max_completion_tokens).toBe(3200);
   });
 
   it('rejects output that omits one of the requested pages', async () => {
