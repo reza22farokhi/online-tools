@@ -73,10 +73,16 @@ function validateGeneratedFiles(value:unknown,requiredPages:string[]):{title:str
  const record=value as Record<string,unknown>;
  const title=typeof record.title==='string'?record.title.trim().slice(0,100):'';
  const summary=typeof record.summary==='string'?record.summary.trim().slice(0,500):'';
- if(!Array.isArray(record.files)||record.files.length<2||record.files.length>MAX_FILES) return null;
+ const rawFiles=record.files;
+ let fileEntries:unknown[];
+ if(Array.isArray(rawFiles)) fileEntries=rawFiles;
+ else if(rawFiles&&typeof rawFiles==='object') {
+  fileEntries=Object.entries(rawFiles as Record<string,unknown>).map(([path,content])=>({path,content}));
+ } else return null;
+ if(fileEntries.length<2||fileEntries.length>MAX_FILES) return null;
  const seen=new Set<string>(), files:GeneratedFile[]=[];
  let totalChars=0;
- for(const entry of record.files) {
+ for(const entry of fileEntries) {
   if(!entry||typeof entry!=='object'||Array.isArray(entry)) return null;
   const file=entry as Record<string,unknown>;
   if(typeof file.path!=='string'||typeof file.content!=='string') return null;
