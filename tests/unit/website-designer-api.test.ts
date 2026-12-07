@@ -124,6 +124,20 @@ describe('AI website designer Pages Function', () => {
     expect(sent.temperature).toBe(0.25);
   });
 
+  it('normalizes object-shaped file collections without bypassing validation', async () => {
+    const objectOutput = {
+      ...generated,
+      files: Object.fromEntries(generated.files.map(file => [file.path, file.content]))
+    };
+    const response = await onRequestPost({
+      request: makeRequest(validPayload),
+      env: { AI: mockAI(objectOutput) }
+    });
+    const data = await response.json() as { files: Array<{ path: string }> };
+    expect(response.status).toBe(200);
+    expect(data.files.map(file => file.path)).toEqual(['index.html', 'styles.css', 'about.html']);
+  });
+
   it('uses the single-page output budget for a first draft', async () => {
     const AI = mockAI({ ...generated, files: generated.files.slice(0, 2) });
     const response = await onRequestPost({
