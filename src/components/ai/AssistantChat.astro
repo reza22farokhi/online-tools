@@ -16,7 +16,7 @@ const { lang = 'fa' } = Astro.props;
 
   <div class="privacy-note" role="note">
     <strong data-lang-fa="نکته حریم خصوصی:" data-lang-en="Privacy note:">نکته حریم خصوصی:</strong>
-    <span data-lang-fa="متن پیام برای تولید پاسخ به سرویس هوش مصنوعی ارسال می‌شود. اطلاعات حساس، رمز عبور یا کلیدهای API را وارد نکنید. تاریخچه در این صفحه ذخیره نمی‌شود." data-lang-en="Your message is sent to the AI provider to generate a response. Do not enter sensitive information, passwords, or API keys. Chat history is not saved by this page.">متن پیام برای تولید پاسخ به سرویس هوش مصنوعی ارسال می‌شود. اطلاعات حساس، رمز عبور یا کلیدهای API را وارد نکنید. تاریخچه در این صفحه ذخیره نمی‌شود.</span>
+    <span data-lang-fa="پیام و حداکثر ۱۰ پیام اخیر برای تولید پاسخ به Cloudflare Workers AI ارسال می‌شود. محتوای درخواست‌های استنتاج معمولی پس از پردازش نگهداری نمی‌شود و برای آموزش مدل استفاده نمی‌شود؛ فراداده فنی ممکن است نگهداری شود. اطلاعات حساس، رمز عبور یا کلیدهای API را وارد نکنید." data-lang-en="Your message and up to 10 recent messages are sent to Cloudflare Workers AI. Standard inference content is not retained after processing or used to train models; operational metadata may be retained. Do not enter sensitive information, passwords, or API keys.">متن پیام برای تولید پاسخ به سرویس هوش مصنوعی ارسال می‌شود. اطلاعات حساس، رمز عبور یا کلیدهای API را وارد نکنید. تاریخچه در این صفحه ذخیره نمی‌شود.</span>
   </div>
 
   <div class="chat-log" data-chat-log role="log" aria-live="polite" aria-relevant="additions text">
@@ -121,7 +121,15 @@ const { lang = 'fa' } = Astro.props;
           body: JSON.stringify({ messages: messages.slice(-10) }),
           credentials: 'same-origin'
         });
-        const data = await response.json() as { answer?: unknown; error?: unknown };
+        const responseBody = await response.text();
+        let data: { answer?: unknown; error?: unknown };
+        try {
+          const parsed: unknown = JSON.parse(responseBody);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid API response.');
+          data = parsed as { answer?: unknown; error?: unknown };
+        } catch {
+          throw new Error(copy('پاسخ سرور قابل پردازش نیست یا سرویس موقتاً در دسترس نیست.', 'The server returned an unreadable response or is temporarily unavailable.'));
+        }
         if (!response.ok) {
           throw new Error(typeof data.error === 'string' ? data.error : copy('سرویس موقتاً در دسترس نیست.', 'The service is temporarily unavailable.'));
         }
