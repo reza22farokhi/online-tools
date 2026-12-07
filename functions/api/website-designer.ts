@@ -188,17 +188,17 @@ export async function onRequestGet(context:PagesContext):Promise<Response> {
  if(!env.GEMINI_API_KEY) return json({ok:false,stage:'configuration',message:'Gemini key is not configured.'},503);
  const started=Date.now();
  try {
-  const response=await fetch(API_URL,{
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent',{
    method:'POST',
-   headers:{Authorization:'Bearer '+env.GEMINI_API_KEY,'Content-Type':'application/json'},
-   body:JSON.stringify({model:MODEL,messages:[{role:'user',content:'Reply with exactly OK.'}],max_tokens:16,temperature:0,reasoning_effort:'low',stream:false}),
+   headers:{'x-goog-api-key':env.GEMINI_API_KEY,'Content-Type':'application/json'},
+   body:JSON.stringify({contents:[{parts:[{text:'Reply with exactly OK.'}]}],generationConfig:{maxOutputTokens:16,temperature:0,thinkingConfig:{thinkingLevel:'low'}}}),
    signal:AbortSignal.timeout(15000)
   });
   const elapsedMs=Date.now()-started;
   if(!response.ok) return json({ok:false,stage:'provider',providerStatus:response.status,elapsedMs,model:MODEL},502);
-  const result=await response.json() as {model?:string;choices?:Array<{message?:{content?:unknown};finish_reason?:string}>};
-  const output=result.choices?.[0]?.message?.content;
-  return json({ok:typeof output==='string'&&output.length>0,stage:'complete',elapsedMs,requestedModel:MODEL,returnedModel:result.model||null,hasText:typeof output==='string'&&output.length>0,finishReason:result.choices?.[0]?.finish_reason||null});
+  const result=await response.json() as {modelVersion?:string;candidates?:Array<{content?:{parts?:Array<{text?:string}>};finishReason?:string}>;usageMetadata?:{promptTokenCount?:number;candidatesTokenCount?:number}};
+  const output=result.candidates?.[0]?.content?.parts?.map(part=>part.text||'').join('').trim();
+  return json({ok:!!output,stage:'complete',elapsedMs,requestedModel:MODEL,returnedModel:result.modelVersion||null,hasText:!!output,finishReason:result.candidates?.[0]?.finishReason||null,usage:result.usageMetadata||null});
  } catch(error) {
   return json({ok:false,stage:'timeout',elapsedMs:Date.now()-started,errorName:error instanceof Error?error.name:'UnknownError'},504);
  }
