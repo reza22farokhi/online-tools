@@ -48,20 +48,17 @@ describe('privacy disclosures', () => {
   it('visually distinguishes privacy links within explanatory text', () => {
     expect(toolLayout).toContain('.tool-privacy a { text-decoration: underline;');
   });
-  it('discloses third-party AI processing for the website designer', () => {
-    expect(privacy).toContain('Google Gemini API');
-    expect(privacy).toContain('gemini-3.8-flash');
-    expect(privacy).toContain('Paid Services');
-    expect(privacy).toContain('United Kingdom');
-    expect(privacy).toContain('https://ai.google.dev/gemini-api/terms');
-    expect(privacy).toContain('TokenRouter API');
-    expect(privacy).toContain('deepseek/deepseek-v4.1-flash-1017-free');
-    expect(privacy).toContain('https://www.tokenrouter.com/docs/conditions-of-use/');
-    expect(privacy).toContain('https://www.tokenrouter.com/docs/global-dpa/');
-    expect(privacy).toContain('has not verified');
+  it('discloses Workers AI processing, model routing, retention limits, and the free allocation', () => {
+    expect(privacy).toContain('Cloudflare Workers AI');
+    expect(privacy).toContain('GLM-4.7-Flash');
     expect(privacy).toContain('10 most recent conversation messages');
-    expect(privacy).toContain('third-party AI provider');
-    expect(privacy).toContain('Do not enter confidential information');
+    expect(privacy).toContain('۱۰٬۰۰۰ واحد Neurons در روز');
+    expect(privacy).toContain('00:00 UTC');
+    expect(privacy).toContain('https://developers.cloudflare.com/workers-ai/platform/data-usage/');
+    expect(privacy).toContain('https://developers.cloudflare.com/workers-ai/platform/pricing/');
+    expect(privacy).not.toContain('Google Gemini API');
+    expect(privacy).not.toContain('TokenRouter API');
+    expect(privacy).not.toContain('deepseek/deepseek-v4.1-flash-1017-free');
   });
   it('discloses local Cache Storage use and excludes tool inputs from the cache', () => {
     expect(privacy).toContain('Cache Storage');
