@@ -1,5 +1,4 @@
 ---
-import AdSlot from "../components/ui/AdSlot.astro";
 import BaseLayout from './BaseLayout.astro';
 import ToolCard from '../components/ui/ToolCard.astro';
 import type { ToolMeta } from '../tools/types';
@@ -62,8 +61,6 @@ const related = getRelated(meta.slug);
     <div class="tool-body card">
       <slot />
     </div>
-
-    <AdSlot id="pos-article-display-card-124132" />
 
     <section class="tool-privacy card" aria-labelledby="privacy-title">
       <h2 id="privacy-title">حریم خصوصی</h2>
