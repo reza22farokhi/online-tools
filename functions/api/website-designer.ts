@@ -190,9 +190,12 @@ export async function onRequestGet(context:PagesContext):Promise<Response> {
   if(!ai) return json({ok:false,stage:'configuration',message:'Workers AI binding is unavailable.'},503);
   const started=Date.now();
   try {
-   const result=await ai.run('@cf/zai-org/glm-4.7-flash',{messages:[{role:'user',content:'Reply with exactly OK.'}],max_tokens:16,temperature:0});
-   const output=(result as {response?:unknown})?.response;
-   return json({ok:typeof output==='string'&&output.length>0,stage:'complete',elapsedMs:Date.now()-started,model:'@cf/zai-org/glm-4.7-flash',hasText:typeof output==='string'&&output.length>0});
+   const result=await ai.run('@cf/zai-org/glm-4.7-flash',{messages:[{role:'user',content:'Reply with exactly OK.'}],max_tokens:64,temperature:0});
+   const record=result&&typeof result==='object'?result as Record<string,unknown>:{};
+   const choice=Array.isArray(record.choices)?record.choices[0] as Record<string,unknown>|undefined:undefined;
+   const choiceMessage=choice?.message&&typeof choice.message==='object'?choice.message as Record<string,unknown>:{};
+   const output=typeof record.response==='string'?record.response:typeof choiceMessage.content==='string'?choiceMessage.content:'';
+   return json({ok:output.trim().length>0,stage:'complete',elapsedMs:Date.now()-started,model:'@cf/zai-org/glm-4.7-flash',hasText:output.trim().length>0,resultKeys:Object.keys(record),responseType:typeof record.response,choiceKeys:choice?Object.keys(choice):[],messageKeys:Object.keys(choiceMessage)});
   } catch(error) {
    return json({ok:false,stage:'workers-ai',elapsedMs:Date.now()-started,errorName:error instanceof Error?error.name:'UnknownError'},503);
   }
