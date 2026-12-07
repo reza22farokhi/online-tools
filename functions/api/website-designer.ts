@@ -185,6 +185,18 @@ export async function onRequestGet(context:PagesContext):Promise<Response> {
  const expected=env.AI_DIAGNOSTIC_TOKEN||'';
  const supplied=request.headers.get('x-ai-diagnostic-token')||'';
  if(!expected||!supplied||!safeSecretEqual(expected,supplied)) return json({error:'Not found.'},404);
+ if(new URL(request.url).searchParams.get('provider')==='cloudflare-ai') {
+  const ai=(env as PagesContext['env'] & {AI?:{run:(model:string,input:Record<string,unknown>)=>Promise<unknown>}}).AI;
+  if(!ai) return json({ok:false,stage:'configuration',message:'Workers AI binding is unavailable.'},503);
+  const started=Date.now();
+  try {
+   const result=await ai.run('@cf/zai-org/glm-4.7-flash',{messages:[{role:'user',content:'Reply with exactly OK.'}],max_tokens:16,temperature:0});
+   const output=(result as {response?:unknown})?.response;
+   return json({ok:typeof output==='string'&&output.length>0,stage:'complete',elapsedMs:Date.now()-started,model:'@cf/zai-org/glm-4.7-flash',hasText:typeof output==='string'&&output.length>0});
+  } catch(error) {
+   return json({ok:false,stage:'workers-ai',elapsedMs:Date.now()-started,errorName:error instanceof Error?error.name:'UnknownError'},503);
+  }
+ }
  if(!env.GEMINI_API_KEY) return json({ok:false,stage:'configuration',message:'Gemini key is not configured.'},503);
  const started=Date.now();
  try {
