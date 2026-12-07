@@ -6,6 +6,7 @@ type DesignerPayload = {
 type AiBinding = {run:(model:string,input:Record<string,unknown>)=>Promise<unknown>};
 type PagesContext = {request:Request; env:{AI?:AiBinding}};
 type GeneratedFile = {path:string;content:string};
+// AI inference is provided by the project's Cloudflare Workers AI binding; no external key is required.
 const MODEL='@cf/zai-org/glm-4.7-flash';
 const ALLOWED_PRODUCTION_HOSTS=new Set(['abzar-tools.ir','www.abzar-tools.ir']);
 const ALLOWED_PREVIEW_SUFFIXES=['.online-tools-c2h.pages.dev','.online-tools-swz.pages.dev'];
