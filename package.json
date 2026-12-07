@@ -18,14 +18,14 @@
     "test:e2e:install": "playwright install --with-deps chromium"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.2.0",
-    "astro": "^7.4.12",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
     "qrcode": "^1.5.4",
     "@ffmpeg/ffmpeg": "^0.12.15"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
-    "@playwright/test": "^1.65.0",
+    "@playwright/test": "^1.65.2",
     "@types/qrcode": "^1.5.6",
     "happy-dom": "^21.0.4",
     "typescript": "^5.7.0",
