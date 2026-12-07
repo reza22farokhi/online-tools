@@ -21,6 +21,30 @@ test('language toggle switches fa/en', async ({ page }) => {
   expect(['fa', 'en']).toContain(next);
 });
 
+test('lazy-loads tool translations only after English is selected', async ({ page }) => {
+  await page.goto('/tools/age/', { waitUntil: 'networkidle' });
+
+  const hasTranslationChunk = () => page.evaluate(() =>
+    performance.getEntriesByType('resource').some(entry =>
+      entry.name.includes('/_astro/tool-translation.')
+    )
+  );
+
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+  expect(await hasTranslationChunk()).toBe(false);
+
+  await page.locator('[data-lang-toggle]').first().click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.waitForFunction(() =>
+    performance.getEntriesByType('resource').some(entry =>
+      entry.name.includes('/_astro/tool-translation.')
+    )
+  );
+
+  await page.locator('[data-lang-toggle]').first().click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+});
+
 test('URL-selected language still bootstraps when browser storage is blocked', async ({ browser }) => {
   const context = await browser.newContext();
   await context.addInitScript(() => {
