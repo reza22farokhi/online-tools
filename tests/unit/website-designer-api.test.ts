@@ -121,7 +121,7 @@ describe('AI website designer Pages Function', () => {
     expect(sent.max_completion_tokens).toBe(3750);
     expect(sent.response_format).toEqual({ type: 'json_object' });
     expect(sent.chat_template_kwargs).toEqual({ enable_thinking: false });
-    expect(sent.temperature).toBe(0.35);
+    expect(sent.temperature).toBe(0.25);
   });
 
   it('uses the single-page output budget for a first draft', async () => {
