@@ -116,7 +116,7 @@ describe('AI website designer Pages Function', () => {
     expect(model).toBe(MODEL);
     const messages = sent.messages as Array<{ role: string; content: string }>;
     expect(messages[0].role).toBe('system');
-    expect(messages[0].content).toContain('Never include script');
+    expect(messages[0].content).toContain('No JavaScript, scripts, forms');
     expect(messages[1].content).toContain('استودیو نمونه');
     expect(sent.max_completion_tokens).toBe(3750);
     expect(sent.response_format).toEqual({ type: 'json_object' });
