@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { registry, categories, getToolsByCategory } from '../../src/tools/registry';
+import { registry, categories, getToolsByCategory, getVipTools } from '../../src/tools/registry';
 import type { ToolQAProfile } from '../../src/tools/types';
 
 const QA_ADAPTERS: Record<ToolQAProfile, { selector: string; description: string }> = {
@@ -51,7 +51,7 @@ for (const tool of registry) {
 // adds both locale checks without maintaining a second static list.
 for (const category of categories) {
   test(`site doctor [category:${category.slug}] validates category page`, async ({ page }) => {
-    const expectedTools = getToolsByCategory(category.slug);
+    const expectedTools = category.slug === 'vip' ? getVipTools() : getToolsByCategory(category.slug);
     expect(expectedTools.length, `${category.slug} must not be an empty category`).toBeGreaterThan(0);
 
     for (const route of [`/categories/${category.slug}/`, `/en/categories/${category.slug}/`]) {

@@ -2,6 +2,7 @@ import type { ToolMeta } from '../../types';
 
 export const meta: ToolMeta = {
   slug: 'csv-analyzer',
+  vip: true,
   category: 'file',
   name: { fa: 'تحلیل‌گر فایل CSV', en: 'CSV Data Analyzer' },
   seoTitle: { fa: 'تحلیل آنلاین CSV؛ آمار، داده‌های خالی و تکراری', en: 'Free CSV Analyzer – Statistics, Missing and Duplicate Data' },

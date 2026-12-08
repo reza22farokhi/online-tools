@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolCard from '../../components/ui/ToolCard.astro';
-import { categories, getToolsByCategory } from '../../tools/registry';
+import { categories, getToolsByCategory, getVipTools } from '../../tools/registry';
 import { buildBreadcrumbJsonLd } from '../../lib/seo';
 
 export function getStaticPaths() {
@@ -14,19 +14,55 @@ export function getStaticPaths() {
 const { category } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const site = Astro.site?.toString() ?? 'https://example.com/';
-const tools = getToolsByCategory(category.slug);
+const isVip = category.slug === 'vip';
+const tools = category.slug === 'vip' ? getVipTools() : getToolsByCategory(category.slug);
 const canonical = new URL(`${base}categories/${category.slug}/`.replace(/^\//, ''), site).toString();
 
-const pageTitle = `${category.fa} | ابزارهای آنلاین`;
-const pageTitleEn = `${category.en} | Online Tools`;
-const pageDesc = `مجموعه‌ای از ${tools.length} ابزار حرفه‌ای در دسته ${category.fa}. کاملاً رایگان، سریع و با پردازش محلی.`;
-const pageDescEn = `Explore ${tools.length} free ${category.en.toLowerCase()} tools. Fast, browser-based and privacy-first.`;
+const pageTitle = isVip ? 'آزمایشگاه VIP ابزارهای آنلاین | ابزارهای پیشرفته و تخصصی' : `${category.fa} | ابزارهای آنلاین`;
+const pageTitleEn = isVip ? 'VIP Lab | Advanced Professional Online Tools' : `${category.en} | Online Tools`;
+const pageDesc = isVip ? 'مجموعه منتخب ابزارهای فوق‌حرفه‌ای برای توسعه‌دهندگان، تحلیل‌گران داده، طراحان و متخصصان؛ رایگان، بدون تبلیغات و با اولویت پردازش محلی.' : `مجموعه‌ای از ${tools.length} ابزار حرفه‌ای در دسته ${category.fa}. کاملاً رایگان، سریع و با پردازش محلی.`;
+const pageDescEn = isVip ? 'A curated suite of advanced tools for developers, data analysts, designers and technical professionals. Free, ad-free and privacy-first.' : `Explore ${tools.length} free ${category.en.toLowerCase()} tools. Fast, browser-based and privacy-first.`;
 
 const breadcrumbLd = buildBreadcrumbJsonLd([
   { name: 'خانه', url: site },
   { name: 'ابزارها', url: new URL(`${base}tools/`.replace(/^\//, ''), site).toString() },
   { name: category.fa, url: canonical }
 ]);
+
+const vipFaqLd = isVip ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    { '@type': 'Question', name: 'آزمایشگاه VIP چیست؟', acceptedAnswer: { '@type': 'Answer', text: 'مجموعه‌ای منتخب از ابزارهای پیشرفته برای کارهای تخصصی است که بدون اشتراک و بدون تبلیغات در دسترس قرار دارند.' } },
+    { '@type': 'Question', name: 'آیا ابزارهای VIP پولی هستند؟', acceptedAnswer: { '@type': 'Answer', text: 'خیر؛ تمام ابزارهای این مجموعه رایگان هستند و برای استفاده نیازی به پرداخت یا ثبت‌نام نیست.' } },
+    { '@type': 'Question', name: 'آیا همه ابزارها کاملاً آفلاین هستند؟', acceptedAnswer: { '@type': 'Answer', text: 'خیر. ابزارها و وابستگی‌های هرکدام ممکن است برای بارگذاری اولیه به اینترنت نیاز داشته باشند؛ وضعیت دقیق در صفحه هر ابزار اعلام می‌شود.' } }
+  ]
+} : null;
+
+const breadcrumbLdEn = buildBreadcrumbJsonLd([
+  { name: 'Home', url: site },
+  { name: 'Tools', url: new URL(`${base}tools/`.replace(/^\//, ''), site).toString() },
+  { name: category.en, url: canonical }
+]);
+
+const vipFaqLdEn = isVip ? {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    { '@type': 'Question', name: 'What is the VIP Lab?', acceptedAnswer: { '@type': 'Answer', text: 'A curated collection of advanced tools for professional workflows, available without subscription or advertising.' } },
+    { '@type': 'Question', name: 'Do VIP tools require payment?', acceptedAnswer: { '@type': 'Answer', text: 'No. Every tool in this collection is free to use and does not require payment or registration.' } },
+    { '@type': 'Question', name: 'Do all tools work fully offline?', acceptedAnswer: { '@type': 'Answer', text: 'No. A tool or its dependencies may require an initial internet connection; each tool page explains its exact behavior.' } }
+  ]
+} : null;
+
+const collectionLdEn = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: pageTitleEn,
+  description: pageDescEn,
+  url: canonical,
+  inLanguage: 'en'
+};
 
 const collectionLd = {
   '@context': 'https://schema.org',
@@ -39,7 +75,7 @@ const collectionLd = {
 
 const otherCategories = categories.filter(c => c.slug !== category.slug);
 ---
-<BaseLayout title={pageTitle} titleEn={pageTitleEn} description={pageDesc} descriptionEn={pageDescEn} canonical={canonical} jsonLd={[breadcrumbLd, collectionLd]}>
+<BaseLayout title={pageTitle} titleEn={pageTitleEn} description={pageDesc} descriptionEn={pageDescEn} canonical={canonical} jsonLd={[breadcrumbLd, collectionLd, ...(vipFaqLd ? [vipFaqLd] : [])]} jsonLdEn={[breadcrumbLdEn, collectionLdEn, ...(vipFaqLdEn ? [vipFaqLdEn] : [])]}>
   <div class="container page">
     <nav aria-label="Breadcrumb" class="breadcrumb">
       <ol>
@@ -57,12 +93,34 @@ const otherCategories = categories.filter(c => c.slug !== category.slug);
       </div>
     </header>
 
+    {isVip && (
+      <section class="vip-intro" aria-labelledby="vip-intro-title">
+        <p class="vip-eyebrow" data-lang-fa="مجموعه منتخب ابزارهای تخصصی" data-lang-en="CURATED PROFESSIONAL TOOLKIT">مجموعه منتخب ابزارهای تخصصی</p>
+        <h2 id="vip-intro-title" data-lang-fa="توان حرفه‌ای بیشتر، بدون هزینه بیشتر" data-lang-en="More professional capability, no extra cost">توان حرفه‌ای بیشتر، بدون هزینه بیشتر</h2>
+        <p data-lang-fa="ابزارهای این بخش برای گردش‌کارهای جدی انتخاب شده‌اند: از ساخت و بهینه‌سازی وب‌سایت تا تحلیل داده، شبکه، پردازش اسناد و رسانه. هر ابزار مستقل است و توضیحات کاربرد و محدودیت‌های آن در صفحه اختصاصی خودش ارائه می‌شود." data-lang-en="These tools are selected for demanding workflows—from website creation and data analysis to networking, document processing and media conversion. Each tool has a dedicated page with its use cases and limitations.">ابزارهای این بخش برای گردش‌کارهای جدی انتخاب شده‌اند: از ساخت و بهینه‌سازی وب‌سایت تا تحلیل داده، شبکه، پردازش اسناد و رسانه. هر ابزار مستقل است و توضیحات کاربرد و محدودیت‌های آن در صفحه اختصاصی خودش ارائه می‌شود.</p>
+        <div class="vip-pillars">
+          <span data-lang-fa="✦ قابلیت‌های پیشرفته" data-lang-en="✦ Advanced capabilities">✦ قابلیت‌های پیشرفته</span>
+          <span data-lang-fa="◇ بدون تبلیغات و اشتراک" data-lang-en="◇ No ads or subscription">◇ بدون تبلیغات و اشتراک</span>
+          <span data-lang-fa="⌁ حریم خصوصی شفاف" data-lang-en="⌁ Transparent privacy">⌁ حریم خصوصی شفاف</span>
+        </div>
+      </section>
+    )}
+
     {tools.length > 0 ? (
       <div class="tools-grid">
         {tools.map(t => <ToolCard tool={t} />)}
       </div>
     ) : (
       <p class="empty">هنوز ابزاری در این دسته وجود ندارد.</p>
+    )}
+
+    {isVip && (
+      <section class="vip-faq" aria-labelledby="vip-faq-title">
+        <h2 id="vip-faq-title" data-lang-fa="پرسش‌های متداول آزمایشگاه VIP" data-lang-en="VIP Lab FAQ">پرسش‌های متداول آزمایشگاه VIP</h2>
+        <details><summary data-lang-fa="آیا برای استفاده از ابزارهای VIP باید هزینه پرداخت کنم؟" data-lang-en="Do VIP tools require payment?">آیا برای استفاده از ابزارهای VIP باید هزینه پرداخت کنم؟</summary><p data-lang-fa="خیر. VIP در اینجا به معنی مجموعه‌ای منتخب از قابلیت‌های پیشرفته است؛ همه ابزارها رایگان و بدون اشتراک هستند." data-lang-en="No. VIP means a curated collection of advanced capabilities; every tool is free with no subscription.">خیر. VIP در اینجا به معنی مجموعه‌ای منتخب از قابلیت‌های پیشرفته است؛ همه ابزارها رایگان و بدون اشتراک هستند.</p></details>
+        <details><summary data-lang-fa="فایل‌ها و اطلاعات من چگونه پردازش می‌شوند؟" data-lang-en="How are my files and data processed?">فایل‌ها و اطلاعات من چگونه پردازش می‌شوند؟</summary><p data-lang-fa="بسیاری از ابزارها پردازش را در مرورگر انجام می‌دهند. برای ابزارهایی که به سرویس بیرونی متصل می‌شوند، این موضوع در صفحه همان ابزار توضیح داده شده است." data-lang-en="Many tools process data in your browser. Any external processing is disclosed on the individual tool page.">بسیاری از ابزارها پردازش را در مرورگر انجام می‌دهند. برای ابزارهایی که به سرویس بیرونی متصل می‌شوند، این موضوع در صفحه همان ابزار توضیح داده شده است.</p></details>
+        <details><summary data-lang-fa="آیا همه ابزارها کاملاً آفلاین هستند؟" data-lang-en="Do all tools work fully offline?">آیا همه ابزارها کاملاً آفلاین هستند؟</summary><p data-lang-fa="خیر. ابزارها و وابستگی‌های هرکدام ممکن است برای بارگذاری اولیه به اینترنت نیاز داشته باشند؛ وضعیت دقیق در صفحه هر ابزار اعلام می‌شود." data-lang-en="No. A tool or its dependencies may require an initial internet connection; each tool page explains its exact behavior.">خیر. ابزارها و وابستگی‌های هرکدام ممکن است برای بارگذاری اولیه به اینترنت نیاز داشته باشند؛ وضعیت دقیق در صفحه هر ابزار اعلام می‌شود.</p></details>
+      </section>
     )}
 
     <section class="other-cats" aria-labelledby="other-cats-title">
@@ -81,6 +139,17 @@ const otherCategories = categories.filter(c => c.slug !== category.slug);
 
 <style>
   /* Category Hero Enhancements */
+  .vip-intro { margin: 0 0 var(--space-5); padding: var(--space-5); border: 1px solid color-mix(in srgb, #b78a35 48%, var(--color-border)); border-radius: var(--radius-lg); background: linear-gradient(135deg, color-mix(in srgb, #b78a35 12%, var(--color-surface)), var(--color-surface)); }
+  .vip-eyebrow { color: #a47a2c; font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+  .vip-intro h2 { margin: 0 0 var(--space-2); font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
+  .vip-intro > p:not(.vip-eyebrow) { max-width: 850px; color: var(--color-text-muted); line-height: 1.9; }
+  .vip-pillars { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+  .vip-pillars span { padding: .45rem .75rem; border: 1px solid var(--color-border); border-radius: 999px; font-size: .85rem; }
+  .vip-faq { margin-top: var(--space-6); }
+  .vip-faq h2 { font-size: 1.2rem; }
+  .vip-faq details { border-bottom: 1px solid var(--color-border); padding: var(--space-3) 0; }
+  .vip-faq summary { cursor: pointer; font-weight: 650; }
+  .vip-faq details p { color: var(--color-text-muted); line-height: 1.8; }
   .cat-hero {
     position: relative;
     overflow: hidden;

@@ -19,6 +19,7 @@ const href = `${base}tools/${tool.slug}/`;
     <div class="tool-card-body">
       <h3 class="tool-card-title" data-lang-fa={tool.name.fa} data-lang-en={tool.name.en}>{tool.name[lang]}</h3>
       <p class="tool-card-desc" data-lang-fa={tool.description.fa} data-lang-en={tool.description.en}>{tool.description[lang]}</p>
+      {tool.vip && <span class="tool-card-vip" data-lang-fa="✦ منتخب VIP" data-lang-en="✦ VIP Pick">✦ منتخب VIP</span>}
       {category && (
         <span class="tool-card-tag" data-lang-fa={category.fa} data-lang-en={category.en}>{category[lang]}</span>
       )}
@@ -115,6 +116,8 @@ const href = `${base}tools/${tool.slug}/`;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  .tool-card-vip { display: inline-block; margin-inline-end: 6px; padding: 2px 8px; border: 1px solid color-mix(in srgb, #b78a35 55%, var(--color-border)); border-radius: var(--radius-full); color: var(--color-text); font-size: .72rem; font-weight: 800; }
 
   .tool-card-tag {
     display: inline-block;

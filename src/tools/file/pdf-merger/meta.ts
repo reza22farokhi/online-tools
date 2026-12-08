@@ -2,6 +2,7 @@ import type { ToolMeta } from '../../types';
 
 export const meta: ToolMeta = {
   slug: 'pdf-merger',
+  vip: true,
   category: 'file',
   name: { fa: 'ادغام فایل‌های PDF', en: 'PDF Merger' },
   description: {

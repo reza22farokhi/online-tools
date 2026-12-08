@@ -2,6 +2,7 @@ import type { ToolMeta } from '../../types';
 
 export const meta: ToolMeta = {
   slug: 'ipv4-subnet-calculator',
+  vip: true,
   category: 'code',
   name: { fa: 'ماشین‌حساب شبکه IPv4 و CIDR', en: 'IPv4 Subnet & CIDR Calculator' },
   seoTitle: {

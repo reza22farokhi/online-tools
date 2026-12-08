@@ -2,6 +2,7 @@ import type { ToolMeta } from '../../types';
 
 export const meta: ToolMeta = {
   slug: 'pdf-splitter',
+  vip: true,
   category: 'file',
   name: { fa: 'تقسیم‌کننده فایل‌های PDF', en: 'PDF Splitter' },
   description: {
