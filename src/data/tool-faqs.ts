@@ -44,6 +44,7 @@ import { faqs as date_calculator } from './faqs/date-calculator';
 import { faqs as date_info } from './faqs/date-info';
 import { faqs as file_info } from './faqs/file-info';
 import { faqs as pdf_merger } from './faqs/pdf-merger';
+import { faqs as pdf_splitter } from './faqs/pdf-splitter';
 import { faqs as file_to_base64 } from './faqs/file-to-base64';
 import { faqs as csv_json_converter } from './faqs/csv-json-converter';
 import { faqs as csv_analyzer } from './faqs/csv-analyzer';
@@ -106,6 +107,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'date-info': date_info,
   'file-info': file_info,
   'pdf-merger': pdf_merger,
+  'pdf-splitter': pdf_splitter,
   'file-to-base64': file_to_base64,
   'csv-json-converter': csv_json_converter,
   'csv-analyzer': csv_analyzer,

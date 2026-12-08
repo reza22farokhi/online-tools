@@ -37,6 +37,7 @@ import { meta as formatConverterMeta } from './image/format-converter/meta';
 import { meta as colorPickerMeta } from './image/color-picker/meta';
 import { meta as fileInfoMeta } from './file/file-info/meta';
 import { meta as pdfMergerMeta } from './file/pdf-merger/meta';
+import { meta as pdfSplitterMeta } from './file/pdf-splitter/meta';
 import { meta as fileToBase64Meta } from './file/file-to-base64/meta';
 import { meta as paletteGeneratorMeta } from './color/palette-generator/meta';
 import { meta as gradientGeneratorMeta } from './color/gradient-generator/meta';
@@ -79,7 +80,7 @@ const registeredTools: Omit<ToolMeta, 'qaProfile'>[] = [
   metaTagMeta, serpPreviewMeta, robotsTxtMeta, ogPreviewMeta,
   imageResizerMeta, backgroundRemoverMeta, imageCompressorMeta, formatConverterMeta, colorPickerMeta,
   paletteGeneratorMeta, gradientGeneratorMeta, contrastCheckerMeta, boxShadowMeta,
-  fileInfoMeta, pdfMergerMeta, fileToBase64Meta, multiCalendarMeta, unixTimestampMeta,
+  fileInfoMeta, pdfMergerMeta, pdfSplitterMeta, fileToBase64Meta, multiCalendarMeta, unixTimestampMeta,
   dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta, textToSpeechMeta, urlParserMeta, invoiceGeneratorMeta, loanCalculatorMeta, ipv4SubnetCalculatorMeta, aiWebsiteDesignerMeta
 ];
 

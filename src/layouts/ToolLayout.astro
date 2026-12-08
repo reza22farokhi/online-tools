@@ -88,6 +88,14 @@ const related = getRelated(meta.slug);
       )}
     </section>
 
+    {meta.slug === 'pdf-splitter' && (
+      <section class="tool-guide-link card" aria-labelledby="pdf-split-guide-title">
+        <h2 id="pdf-split-guide-title" data-lang-fa="راهنمای جامع تقسیم و استخراج صفحات PDF" data-lang-en="Complete PDF Splitting and Page Extraction Guide">راهنمای جامع تقسیم و استخراج صفحات PDF</h2>
+        <p data-lang-fa="نحوه نوشتن بازه صفحات، استخراج صفحات تکی، محدودیت‌ها و نکات حریم خصوصی را در راهنمای تخصصی بخوانید." data-lang-en="Learn page-range syntax, single-page extraction, file limits, and privacy considerations in the full guide.">نحوه نوشتن بازه صفحات، استخراج صفحات تکی، محدودیت‌ها و نکات حریم خصوصی را در راهنمای تخصصی بخوانید.</p>
+        <a href={base + 'blog/pdf-splitter-guide/'} data-lang-fa="مطالعه راهنمای تقسیم PDF" data-lang-en="Read the PDF splitting guide">مطالعه راهنمای تقسیم PDF</a>
+      </section>
+    )}
+
     {meta.slug === 'video-converter' && (
       <section class="tool-guide-link card" aria-labelledby="video-guide-title">
         <h2 id="video-guide-title" data-lang-fa="راهنمای کامل تبدیل و فشرده‌سازی ویدیو" data-lang-en="Complete Video Conversion Guide">راهنمای کامل تبدیل و فشرده‌سازی ویدیو</h2>

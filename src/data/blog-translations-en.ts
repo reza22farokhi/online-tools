@@ -1195,6 +1195,57 @@ Ali,"Tehran, Iran"</code></pre>
 <p>A reliable PDF merge workflow starts with valid source documents, a deliberate file order, and a quick review of the final output. Use the <a href="/tools/pdf-merger/">free online PDF Merger</a> to combine documents locally without uploading their contents to the website.</p>`
   },
 
+  'pdf-splitter-guide': {
+    description: 'Learn how to split a PDF online, extract individual pages or custom page ranges, create separate files, understand limits, and keep document processing private in your browser.',
+    faqs: [
+      { q: 'How do I extract selected pages from a PDF?', a: 'Choose a PDF and enter comma-separated ranges, such as 1-3, 5, 8-10. Each range is saved as a separate PDF file.' },
+      { q: 'Can I extract a single page?', a: 'Yes. Enter a page number by itself, such as 4. Separate non-consecutive page numbers with commas.' },
+      { q: 'Is my PDF uploaded to a server?', a: 'No. The document is processed in browser memory using pdf-lib. The PDF engine code is fetched from a CDN, but the document itself is not uploaded to the website.' },
+      { q: 'Can page ranges overlap?', a: 'No. Overlapping ranges are rejected to prevent duplicate pages. Output files follow the order of the ranges you enter.' }
+    ],
+    body: String.raw`<p>Sometimes you only need a few pages from a long document. You may want to share one chapter, archive selected pages, or separate a group of scanned forms. Our <a href="/tools/pdf-splitter/">online PDF Splitter</a> extracts selected page ranges and creates a separate PDF for each range.</p>
+<h2>How PDF splitting works</h2>
+<p>After you select a file, the tool reads its page count. You can then enter one or more page ranges. For example, <code>1-3, 5, 8-10</code> creates three separate files: pages 1 through 3, page 5, and pages 8 through 10.</p>
+<h2>Step-by-step: extract PDF pages</h2>
+<ol>
+<li>Open the <a href="/tools/pdf-splitter/">PDF Splitter</a> and choose a PDF, or drag it into the drop area.</li>
+<li>Wait for the document validation and page count to finish.</li>
+<li>Enter page numbers or ranges separated by commas, such as <code>1-4, 7, 9-12</code>.</li>
+<li>Select Split and create files. A separate download link appears for each range.</li>
+<li>Open the output files and verify that the expected pages and order are correct.</li>
+</ol>
+<h2>Page range syntax and examples</h2>
+<ul>
+<li><code>4</code>: extract page four into a one-page PDF.</li>
+<li><code>2, 5, 8</code>: create three separate one-page PDFs.</li>
+<li><code>1-5</code>: extract pages one through five into one file.</li>
+<li><code>1-3, 7, 10-12</code>: create three output files from separate ranges.</li>
+</ul>
+<p>Page numbering starts at 1 and both ends of a range are included. Ranges cannot overlap: <code>1-4, 4-6</code> is invalid because page 4 would be selected twice. Output files preserve the order of the ranges as entered.</p>
+<h2>Page extraction versus splitting a PDF</h2>
+<p>Page extraction usually means creating a new document from selected pages. Splitting applies that operation to several ranges in one pass. This tool copies pages from the source document. Text and page graphics are retained, but digital signatures, complex interactive forms, internal links, or specialized document structures may not survive reconstruction unchanged. Review output from legal or digitally signed documents with an appropriate PDF application.</p>
+<h2>Supported files and limitations</h2>
+<ul>
+<li>Valid, unencrypted PDF files are supported.</li>
+<li>The input limit is 50 MB and the page limit is 5,000 pages.</li>
+<li>Up to 100 output files can be created in one operation.</li>
+<li>Available device memory and browser limits affect large-document processing.</li>
+<li>The tool does not perform OCR or convert scanned page images into searchable text.</li>
+</ul>
+<h2>Privacy and local processing</h2>
+<p>The PDF is read and processed in browser memory with pdf-lib. Document contents are not uploaded to the website server for splitting. The PDF engine code is fetched from a JavaScript CDN when you select a file, so an internet connection is needed for the initial engine download. Fetching executable code is different from uploading your document. Download links are created from temporary browser Blob URLs and released when you leave the page.</p>
+<h2>Common errors and how to fix them</h2>
+<ul>
+<li><strong>Invalid syntax:</strong> Enter a page number or a range such as <code>2-6</code>, and separate multiple ranges with commas.</li>
+<li><strong>Out-of-range pages:</strong> Page numbers must be between 1 and the displayed page count.</li>
+<li><strong>Overlapping ranges:</strong> Include each page in only one range.</li>
+<li><strong>Encrypted or damaged file:</strong> Use a valid, authorized copy of the PDF.</li>
+<li><strong>Insufficient memory:</strong> Try a smaller document or process the work in smaller batches.</li>
+</ul>
+<h2>Related PDF tools</h2>
+<p>To combine extracted documents later, use our <a href="/tools/pdf-merger/">PDF Merger</a>. To inspect file size and metadata, try <a href="/tools/file-info/">File Info</a>.</p>
+<p>Start with the <a href="/tools/pdf-splitter/">free online PDF Splitter</a>. No account is required, and the document is not uploaded to our server.</p>`
+  },
   'video-converter-guide': {
     description: 'Learn how to convert video to MP4 or WebM, compress media with quality settings, extract MP3 audio, understand codec compatibility, and process files privately in your browser.',
     faqs: [
