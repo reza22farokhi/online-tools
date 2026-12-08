@@ -151,3 +151,24 @@ test('video converter rejects empty and unsupported files before starting the en
   await expect(page.locator('#vc-workspace')).toBeHidden();
   await expect(page.locator('#vc-progress-wrap')).toBeHidden();
 });
+
+
+test('video converter has complete Persian and English editorial pages with internal links and FAQ schema', async ({ page }) => {
+  const faResponse = await page.goto('/blog/video-converter-guide/');
+  expect(faResponse?.status()).toBe(200);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+  await expect(page.locator('article h1')).toContainText('راهنمای جامع تبدیل و فشرده‌سازی ویدیو');
+  await expect(page.locator('.post-content[data-lang-only="fa"]')).toContainText('FFmpeg.wasm');
+  await expect(page.locator('.blog-faq[data-lang-only="fa"] details')).toHaveCount(5);
+  await expect(page.locator('script[type="application/ld+json"][data-jsonld-lang="fa"]')).toHaveCount(3);
+  await expect(page.locator('.post-content[data-lang-only="fa"] a[href="/tools/video-converter/"]')).toHaveCount(3);
+
+  const enResponse = await page.goto('/en/blog/video-converter-guide/');
+  expect(enResponse?.status()).toBe(200);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('article h1')).toContainText('Video Converter Guide');
+  await expect(page.locator('.post-content[data-lang-only="en"]')).toContainText('FFmpeg.wasm');
+  await expect(page.locator('.blog-faq[data-lang-only="en"] details')).toHaveCount(5);
+  await expect(page.locator('script[type="application/ld+json"][data-jsonld-lang="en"]')).toHaveCount(3);
+});

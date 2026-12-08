@@ -88,6 +88,14 @@ const related = getRelated(meta.slug);
       )}
     </section>
 
+    {meta.slug === 'video-converter' && (
+      <section class="tool-guide-link card" aria-labelledby="video-guide-title">
+        <h2 id="video-guide-title" data-lang-fa="راهنمای کامل تبدیل و فشرده‌سازی ویدیو" data-lang-en="Complete Video Conversion Guide">راهنمای کامل تبدیل و فشرده‌سازی ویدیو</h2>
+        <p data-lang-fa="مقایسه فرمت‌ها، انتخاب کیفیت، استخراج MP3، محدودیت حافظه و نکات حریم خصوصی را در راهنمای تخصصی بخوانید." data-lang-en="Read the expert guide to formats, quality settings, MP3 extraction, memory limits, and privacy.">مقایسه فرمت‌ها، انتخاب کیفیت، استخراج MP3، محدودیت حافظه و نکات حریم خصوصی را در راهنمای تخصصی بخوانید.</p>
+        <a href={base + 'blog/video-converter-guide/'} data-lang-fa="مطالعه راهنمای تبدیل ویدیو" data-lang-en="Read the video conversion guide">مطالعه راهنمای تبدیل ویدیو</a>
+      </section>
+    )}
+
     <ToolFAQ toolSlug={meta.slug} toolName={meta.name.fa} />
 
     {related.length > 0 && (

@@ -1195,4 +1195,56 @@ Ali,"Tehran, Iran"</code></pre>
 <p>A reliable PDF merge workflow starts with valid source documents, a deliberate file order, and a quick review of the final output. Use the <a href="/tools/pdf-merger/">free online PDF Merger</a> to combine documents locally without uploading their contents to the website.</p>`
   },
 
+  'video-converter-guide': {
+    description: 'Learn how to convert video to MP4 or WebM, compress media with quality settings, extract MP3 audio, understand codec compatibility, and process files privately in your browser.',
+    faqs: [
+      { q: 'How do I convert a video to MP4 or WebM?', a: 'Choose a video, select MP4 or WebM and a quality level, then start conversion. Download the generated file when processing completes.' },
+      { q: 'Is my video uploaded to a server?', a: 'No. The media is processed in browser memory with FFmpeg.wasm. The JavaScript and WebAssembly runtime files are downloaded from a CDN.' },
+      { q: 'Can I extract MP3 audio from a video?', a: 'Yes. Select MP3 as the output format to encode the audio stream as a separate MP3 file.' },
+      { q: 'Why can large videos fail on a phone?', a: 'Video transcoding requires substantial available memory. The 500 MB selection limit does not guarantee that every phone can process a file of that size.' },
+      { q: 'Will conversion always make the file smaller?', a: 'No. Output size depends on codecs, resolution, frame rate, duration, and quality settings. Re-encoding an already compressed source can even produce a larger file.' }
+    ],
+    body: String.raw`<p>Video conversion is useful when a file is incompatible with a target device, too large to share, or when you need to save its audio separately. The <a href="/tools/video-converter/">online Video Converter and Compressor</a> performs media processing in your browser without uploading the media file to this website.</p>
+<h2>MP4, WebM, and MP3: what is the difference?</h2>
+<ul>
+<li><strong>MP4 with H.264 and AAC:</strong> A widely compatible choice for phones, browsers, televisions, and editing software.</li>
+<li><strong>WebM with VP9 and Opus:</strong> A web-oriented format that can offer competitive file sizes at comparable quality. Playback support depends on the target device and player.</li>
+<li><strong>MP3:</strong> An audio format for extracting speech, music, or podcast audio from a video into a separate file.</li>
+</ul>
+<h2>Convert a video step by step</h2>
+<ol>
+<li>Open the <a href="/tools/video-converter/">Video Converter</a> and choose a file or drop it into the file area.</li>
+<li>Select MP4 for broad compatibility, WebM for web delivery, or MP3 to extract audio.</li>
+<li>For video output, choose High, Medium, or Low quality. Lower quality generally applies stronger compression but reduces visual detail.</li>
+<li>Start conversion and keep the browser tab open until processing finishes.</li>
+<li>When the success message appears, download the output and test it in the target player.</li>
+</ol>
+<h2>Choosing quality and compression</h2>
+<p>High quality is intended to preserve more detail and usually creates a larger file. Medium aims for a balance between quality and size. Low targets smaller output but may introduce visible compression artifacts, especially in fast-moving scenes. There is no single best setting for every source; test a short sample when quality matters.</p>
+<p>Re-encoding a video that has already been compressed with a lossy codec can reduce quality further. Renaming a file extension does not convert its format: real conversion generally requires encoding the media stream.</p>
+<h2>Extract MP3 audio from video</h2>
+<p>Select MP3 in the output format menu. The tool removes the video stream and encodes the audio as an MP3 file. The current interface does not provide advanced selection of audio tracks or subtitles, so output depends on the default stream FFmpeg can process.</p>
+<h2>File size, memory, and compatibility limits</h2>
+<ul>
+<li>The maximum selected input file size is 500 MB. A warning appears for files larger than 100 MB.</li>
+<li>Large files may fail on older phones or browsers with limited available memory. The file-size limit is not a guarantee of successful processing.</li>
+<li>Input and output codec support depends on the FFmpeg runtime version and the codecs included in its build.</li>
+<li>Processing time depends on video duration, resolution, codec, and device performance.</li>
+<li>This tool does not provide a timeline editor, precise trimming, subtitle insertion, track selection, or multi-clip editing.</li>
+</ul>
+<h2>Privacy: local browser processing</h2>
+<p>The video or audio content is processed in browser memory and is not uploaded to this website's server. FFmpeg.wasm JavaScript and WebAssembly runtime assets are downloaded from a JavaScript CDN, so an internet connection is needed to load the engine. Downloading these runtime files is different from uploading your media. The output is created as a temporary browser Blob.</p>
+<h2>Common errors and troubleshooting</h2>
+<ul>
+<li><strong>Engine fails to load:</strong> Check your internet connection and browser access to the CDN, then retry.</li>
+<li><strong>Out of memory:</strong> Close unnecessary apps and tabs, then choose a shorter or smaller video.</li>
+<li><strong>Unknown codec:</strong> Try another output format or convert the source to a standard format with a trusted application.</li>
+<li><strong>Output is larger:</strong> Try a lower quality setting. A smaller output is not guaranteed when the source is already compressed.</li>
+</ul>
+<h2>Related tools</h2>
+<p>Use the <a href="/tools/image-compressor/">Image Compressor</a> to reduce image file sizes and <a href="/tools/file-info/">File Info</a> to inspect file details. For document workflows, try the <a href="/tools/pdf-merger/">PDF Merger</a>.</p>
+<h2>Summary</h2>
+<p>Choose MP4 for broad compatibility, WebM for web use, and MP3 when you only need audio. Remember that transcoding consumes device memory and that lower file size can come at the cost of quality. Try the <a href="/tools/video-converter/">free online Video Converter</a> to process media locally in your browser.</p>`
+  },
+
 };
