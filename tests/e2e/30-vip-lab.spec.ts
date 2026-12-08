@@ -10,6 +10,12 @@ test.describe('VIP Lab category gateway', () => {
       await expect(page.locator('.tools-grid a[href*="/tools/"]')).toHaveCount(7);
       await expect(page.locator('.vip-faq details')).toHaveCount(3);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://abzar-tools.ir${route}`);
+      const vipColors = await page.locator('.tool-card-vip').evaluateAll((nodes) => nodes.map((node) => ({
+        badge: getComputedStyle(node).color,
+        title: getComputedStyle(node.closest('.tool-card-body')!.querySelector('.tool-card-title')!).color
+      })));
+      expect(vipColors.length).toBeGreaterThan(0);
+      for (const colors of vipColors) expect(colors.badge).toBe(colors.title);
       const faq = await page.locator('script[type="application/ld+json"]').evaluateAll((scripts) => scripts.map((node) => {
         try { return JSON.parse(node.textContent || '{}'); } catch { return {}; }
       }));
