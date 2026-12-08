@@ -48,6 +48,7 @@ test('every generated public HTML route has complete English navigation, copy, a
   for (const route of routes) {
     const englishRoute = '/en' + (route === '/' ? '/' : route);
     const response = await page.goto(englishRoute, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('data-ui-ready', 'true');
     const result = await page.evaluate(() => {
       const persian = /[\u0600-\u06FF]/;
       const isHidden = (element: Element): boolean => {
@@ -134,7 +135,7 @@ test('every generated public HTML route has complete English navigation, copy, a
 
 
 test('legacy English query URLs redirect to their canonical /en/ routes', async ({ page }) => {
-  for (const route of ['/', '/tools/word-counter/', '/blog/date-conversion-guide/']) {
+  for (const route of ['/', '/tools/word-counter/', '/blog/date-conversion-guide/', '/categories/date/']) {
     const target = '/en' + (route === '/' ? '/' : route);
     await page.goto(`${route}?lang=en`, { waitUntil: 'domcontentloaded' });
     await expect.poll(() => new URL(page.url()).pathname).toBe(target);
