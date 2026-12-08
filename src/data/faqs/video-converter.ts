@@ -18,5 +18,18 @@ export const faqs: ToolFaqItem[] = [
     a: 'سقف انتخاب فایل ۵۰۰ مگابایت است؛ با این حال، پردازش ویدیو به حافظه آزاد دستگاه نیاز دارد. فایل‌های بزرگ ممکن است در گوشی‌ها یا مرورگرهای کم‌حافظه با خطای کمبود حافظه مواجه شوند.',
     qEn: 'What is the maximum file size?',
     aEn: 'The upload-selection limit is 500 MB. Video transcoding still needs substantial device memory, so large files may fail on phones or memory-constrained browsers.'
+  },
+
+  {
+    q: 'آیا تبدیل ویدیو همیشه حجم فایل را کمتر می‌کند؟',
+    a: 'خیر. حجم خروجی به فرمت، کدک، وضوح، نرخ فریم و کیفیت انتخاب‌شده بستگی دارد. اگر فایل از قبل فشرده باشد، خروجی حتی ممکن است بزرگ‌تر شود.',
+    qEn: 'Does video conversion always reduce file size?',
+    aEn: 'No. Output size depends on format, codec, resolution, frame rate, and quality settings. Re-encoding an already compressed file can produce a larger output.'
+  },
+  {
+    q: 'آیا این ابزار ویدیو را برش یا تدوین می‌کند؟',
+    a: 'خیر. ابزار برای تبدیل فرمت، فشرده‌سازی و استخراج صدا طراحی شده است و امکانات تدوین خط زمانی، برش دقیق یا افزودن زیرنویس ندارد.',
+    qEn: 'Can this tool trim or edit videos?',
+    aEn: 'No. It is designed for format conversion, compression, and audio extraction; it does not provide timeline editing, precise trimming, or subtitle insertion.'
   }
 ];
