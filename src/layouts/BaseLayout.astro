@@ -102,7 +102,7 @@ const dicts = getDicts();
       import { initUI, populateHomeSections } from '../lib/ui';
       const dataEl = document.getElementById('i18n-data');
       const data = JSON.parse(dataEl?.textContent || '{}') as Record<'fa' | 'en', Record<string, string>>;
-      initUI(data);
+      await initUI(data);
       populateHomeSections();
       window.addEventListener('pageshow', function (e) {
         if (e.persisted) populateHomeSections();

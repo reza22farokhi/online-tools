@@ -60,9 +60,15 @@ for (const pagePath of ['/tools/ai-website-designer/', '/en/tools/ai-website-des
   });
 
   test('AI website designer keeps hostile generated HTML isolated on ' + pagePath, async ({ page }) => {
-    const externalRequests: string[] = [];
-    page.on('request', request => {
-      if (request.url().includes('tracker.invalid')) externalRequests.push(request.url());
+    const blockedExternalRequests: string[] = [];
+    const externalResponses: string[] = [];
+    page.on('requestfailed', request => {
+      if (request.url().includes('tracker.invalid')) {
+        blockedExternalRequests.push(request.failure()?.errorText ?? 'unknown failure');
+      }
+    });
+    page.on('response', response => {
+      if (response.url().includes('tracker.invalid')) externalResponses.push(response.url());
     });
     await page.route('**/api/website-designer', async route => {
       await route.fulfill({
@@ -107,7 +113,9 @@ for (const pagePath of ['/tools/ai-website-designer/', '/en/tools/ai-website-des
     expect(await page.locator('body').getAttribute('data-preview-pwned')).toBeNull();
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain("connect-src 'none'");
-    expect(externalRequests).toEqual([]);
+    await expect.poll(() => blockedExternalRequests.length).toBe(1);
+    expect(blockedExternalRequests[0]).toContain('ERR_BLOCKED_BY_CSP');
+    expect(externalResponses).toEqual([]);
   });
 
   test('AI website designer reports provider errors on ' + pagePath, async ({ page }) => {
