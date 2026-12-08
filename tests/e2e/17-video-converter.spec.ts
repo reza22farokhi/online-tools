@@ -160,7 +160,7 @@ test('video converter has complete Persian and English editorial pages with inte
   await expect(page.locator('article h1')).toContainText('راهنمای جامع تبدیل و فشرده‌سازی ویدیو');
   await expect(page.locator('.post-content[data-lang-only="fa"]')).toContainText('FFmpeg.wasm');
   await expect(page.locator('.blog-faq[data-lang-only="fa"] details')).toHaveCount(5);
-  await expect(page.locator('script[type="application/ld+json"][data-jsonld-lang="fa"]')).toHaveCount(1);
+  await expect(page.locator('script[type="application/ld+json"][data-jsonld-lang="fa"]')).toHaveCount(3);
   await expect(page.locator('.post-content[data-lang-only="fa"] a[href="/tools/video-converter/"]')).toHaveCount(3);
 
   const enResponse = await page.goto('/en/blog/video-converter-guide/');
@@ -170,5 +170,5 @@ test('video converter has complete Persian and English editorial pages with inte
   await expect(page.locator('article h1')).toContainText('Video Converter Guide');
   await expect(page.locator('.post-content[data-lang-only="en"]')).toContainText('FFmpeg.wasm');
   await expect(page.locator('.blog-faq[data-lang-only="en"] details')).toHaveCount(5);
-  await expect(page.locator('script[type="application/ld+json"][data-jsonld-lang="en"]')).toHaveCount(1);
+  await expect(page.locator('script[type="application/ld+json"][data-jsonld-lang="en"]')).toHaveCount(3);
 });
