@@ -191,6 +191,8 @@ export const blogTranslationsEn: Record<string, EnglishBlogTranslation> = {
       { q: 'What is the difference between CSV and JSON?', a: 'CSV represents tabular data as rows and delimited fields. JSON represents structured values such as objects and arrays, so it can model nested data more naturally.' },
       { q: 'Why convert a CSV file to JSON?', a: 'Many web APIs and JavaScript applications exchange structured data as JSON. Converting a spreadsheet export to JSON can make its rows easier to consume in those systems.' },
       { q: 'Can conversion change or lose data?', a: 'It can. CSV has no built-in types or nested structure, so a converter must make choices about headers, empty cells, numbers, quoting, and nested values. Review the output before using it.' },
+      { q: 'Does a CSV to JSON converter keep numbers as numbers?', a: 'Not necessarily. CSV fields are text, and this converter returns CSV cell values as JSON strings. If an API expects numeric, Boolean, or null values, validate and transform those fields against the API schema after conversion.' },
+      { q: 'How do I convert CSV to JSON for an API integration?', a: 'Use the CSV header row as field names, convert each data row into an object, then check required fields, value types, and empty values against the receiving API schema. Test with a small sample before sending production data.' },
       { q: 'Is this converter suitable for private data?', a: 'The converter on this site is designed to process input locally in your browser. Avoid entering sensitive data into unfamiliar websites, and verify network behaviour if your workflow has strict confidentiality requirements.' }
     ],
     body: String.raw`<p>CSV and JSON are two common formats for storing and exchanging data. CSV is convenient for spreadsheets and flat tables, while JSON is widely used by web APIs and applications. Converting between them is straightforward for simple records, but details such as quoting, missing values, and nested objects deserve attention.</p>
@@ -216,7 +218,17 @@ Reza,28,Mashhad</code></pre>
 <li>Map each field to its corresponding header.</li>
 <li>Check how empty cells and values that look like numbers or dates should be represented.</li>
 </ol>
-<p>Paste your data into our <a href="/tools/csv-json-converter/">CSV to JSON Converter</a> to create JSON in your browser.</p>
+<p>Paste your data into our <a href="/tools/csv-json-converter/">CSV to JSON Converter</a> to create JSON in your browser. With the header option enabled, each data row becomes an object whose keys come from the first row.</p>
+<h2>Prepare CSV data for JSON and API integrations</h2>
+<p>When you convert CSV to JSON for a REST API, webhook, or JavaScript application, treat conversion as a format change—not as automatic data validation. A reliable workflow is:</p>
+<ol>
+<li>Confirm that the first row contains the exact field names expected by the receiving system.</li>
+<li>Convert a small representative CSV sample into an array of JSON objects.</li>
+<li>Check required properties, duplicate or blank column names, and rows with missing cells.</li>
+<li>Validate each value against the API schema. This converter keeps CSV cell values as strings; convert numeric, Boolean, date, or null values explicitly when the destination requires those types.</li>
+<li>Test the JSON with the receiving API's sandbox or validation endpoint before processing a full export.</li>
+</ol>
+<p>For example, a CSV value of <code>42</code> is text in the source format and is emitted as a JSON string, <code>"42"</code>, by this converter. An API that expects a number may require a deliberate type conversion. Likewise, decide whether an empty cell should remain an empty string or become <code>null</code>; those values are not interchangeable.</p>
 <h2>Convert JSON to CSV</h2>
 <p>For a simple array of objects, collect the keys that should become columns, write them as the header row, and write each object's values in the same column order. Decide how to handle missing keys, null values, and nested objects before exporting. A nested value may need to be flattened or serialized into a single field.</p>
 <h2>Quoting and delimiters</h2>
@@ -234,7 +246,7 @@ Ali,"Tehran, Iran"</code></pre>
 <li><strong>Exchange:</strong> Share flat records in a format supported by the receiving system.</li>
 </ul>
 <h2>Convert data in your browser</h2>
-<p>Our <a href="/tools/csv-json-converter/">CSV/JSON Converter</a> supports conversion in both directions and common delimiters. The tool is designed for local browser processing; the data you paste is processed on your device rather than uploaded for conversion.</p>
+<p>Our <a href="/tools/csv-json-converter/">CSV/JSON Converter</a> supports conversion in both directions. Its current input interface uses commas as the CSV delimiter and handles quoted fields, including commas and line breaks inside quoted values. If your source uses semicolons or tabs, normalize it to comma-delimited CSV before pasting. The tool is designed for local browser processing; the data you paste is processed on your device rather than uploaded for conversion.</p>
 <h2>Summary</h2>
 <p>CSV is a practical format for flat tables, while JSON is better suited to structured application data. Before converting, check headers, quoting, delimiters, missing values, and data types. Always inspect the result and validate it against the requirements of the system that will consume it.</p>`
   },
@@ -595,12 +607,23 @@ Ali,"Tehran, Iran"</code></pre>
     faqs: [
       { q: 'What is a Persian calendar converter?', a: 'A Persian calendar converter maps dates between the Solar Hijri (Jalali), Gregorian, and, when supported, Islamic Hijri calendars. Use the free multi-calendar converter to compare equivalent dates.' },
       { q: 'Can a Persian date be converted to Gregorian?', a: 'Yes. A calendar conversion algorithm can map a valid Persian Solar Hijri date to its Gregorian equivalent. Verify the date range and implementation used by the tool.' },
+      { q: 'How do I convert a Gregorian date to the Persian calendar?', a: 'Select Gregorian as the input calendar, enter the day, month, and year, and read the corresponding Solar Hijri date. Check that the input is a valid Gregorian date before using the result in an official form.' },
+      { q: 'Can I convert a Persian date to an English date?', a: 'Yes. Choose the Persian (Jalali or Solar Hijri) calendar as the input and Gregorian as the output. The result is the equivalent Gregorian date, which is commonly requested by international websites and forms.' },
       { q: 'Why can Islamic Hijri dates differ by one day?', a: 'Some Islamic calendars are based on calculated rules, while others follow local moon sighting or official announcements. Dates may therefore differ by region or authority.' },
       { q: 'Are leap years the same in Persian and Gregorian calendars?', a: 'No. The calendars use different leap-year rules and month structures, so conversion must account for the specific calendar algorithms.' },
       { q: 'Which calendar should I use for official documents?', a: 'Use the calendar and date format requested by the issuing authority. For legal or immigration documents, verify the converted date against the official source.' }
     ],
     body: String.raw`<p>Dates are written differently around the world. In Iran, the Persian Solar Hijri calendar is used for many official and everyday purposes, while the Gregorian calendar is common in international systems. The Islamic Hijri calendar is also used for religious dates. Converting between them requires more than changing the year number.</p>
 <p>Use our free <a href="/tools/multi-calendar-converter/">Persian calendar converter</a> to switch between Jalali, Gregorian, and Hijri dates. This guide explains the calendar rules, leap years, and common conversion pitfalls.</p>
+<h2>Persian to Gregorian and Gregorian to Persian conversion</h2>
+<p>A <strong>Persian to Gregorian date converter</strong> changes a Solar Hijri (Jalali) date into its equivalent Gregorian date. For the reverse direction, a <strong>Gregorian to Persian calendar converter</strong> maps a Gregorian day, month, and year to the corresponding Jalali date. Both directions require the correct month lengths and leap-year rules; simply adding a fixed number to the year will not produce a reliable result.</p>
+<ol>
+<li>Choose the calendar of the date you already have: Persian (Jalali) or Gregorian.</li>
+<li>Enter the complete day, month, and year.</li>
+<li>Select or read the equivalent date in the target calendar.</li>
+<li>For official paperwork, confirm the required calendar and date format with the receiving authority.</li>
+</ol>
+<p>If an international form asks for an English or Gregorian date, select Gregorian as the target calendar. If you have a date from an international record and need its Persian equivalent, reverse the input and target calendars. Our <a href="/tools/multi-calendar-converter/">online Jalali and Gregorian date converter</a> performs the conversion in your browser.</p>
 <h2>The three calendar systems</h2>
 <h3>1. Persian Solar Hijri calendar</h3>
 <p>The Persian calendar is a solar calendar whose year begins around the March equinox. It has six 31-day months, five 30-day months, and a final month whose length depends on the calendar's leap-year rule. The calendar's exact conversion should be handled with a tested algorithm.</p>
