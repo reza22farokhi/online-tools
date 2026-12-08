@@ -319,6 +319,19 @@ describe('AI website designer Pages Function', () => {
     expect(response.status).toBe(502);
   });
 
+  it('rejects malformed percent-encoded fragments without turning model output into a server error', async () => {
+    const malformed = {
+      ...generated,
+      files: [
+        { path: 'index.html', content: '<html><body><a href="#%E0%A4%A">Broken fragment</a></body></html>' },
+        generated.files[1],
+        generated.files[2]
+      ]
+    };
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(malformed) } });
+    expect(response.status).toBe(502);
+  });
+
   it('marks generated output as non-cacheable and prevents MIME sniffing', async () => {
     const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(generated) } });
     expect(response.headers.get('Cache-Control')).toContain('no-store');

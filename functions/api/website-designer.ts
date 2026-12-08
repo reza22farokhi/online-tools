@@ -108,6 +108,9 @@ function decodeCssEscapesForScan(value:string):string {
   return character||'';
  });
 }
+function decodeFragment(value:string):string|null {
+ try {return decodeURIComponent(value);} catch {return null;}
+}
 function validateGeneratedFiles(value:unknown,requiredPages:string[]):{title:string;summary:string;files:GeneratedFile[]}|null {
  if(!value||typeof value!=='object'||Array.isArray(value)) return null;
  const record=value as Record<string,unknown>;
@@ -162,7 +165,8 @@ function validateGeneratedFiles(value:unknown,requiredPages:string[]):{title:str
    if(attribute==='src') return null; // This export format contains no image or script assets.
    if(!target) return null;
    if(target.startsWith('#')) {
-    if(!anchors.has(decodeURIComponent(target.slice(1)))) return null;
+    const fragment=decodeFragment(target.slice(1));
+    if(fragment===null||!anchors.has(fragment)) return null;
     continue;
    }
    if(target.startsWith('./')) {
@@ -177,7 +181,8 @@ function validateGeneratedFiles(value:unknown,requiredPages:string[]):{title:str
     const destination=cleanName==='styles.css'?null:htmlByPath.get(cleanName);
     if(!destination) return null;
     const destinationAnchors=new Set([...decodeHtmlEntitiesForScan(destination).matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(item=>item[1]));
-    if(!destinationAnchors.has(decodeURIComponent(fragment))) return null;
+    const decodedFragment=decodeFragment(fragment);
+    if(decodedFragment===null||!destinationAnchors.has(decodedFragment)) return null;
    }
   }
   void htmlPath;
