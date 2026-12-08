@@ -59,6 +59,57 @@ for (const pagePath of ['/tools/ai-website-designer/', '/en/tools/ai-website-des
     await expect(tool.locator('[data-status]')).toContainText(/Website generated|وب‌سایت ساخته شد/);
   });
 
+  test('AI website designer keeps hostile generated HTML isolated on ' + pagePath, async ({ page }) => {
+    const externalRequests: string[] = [];
+    page.on('request', request => {
+      if (request.url().includes('tracker.invalid')) externalRequests.push(request.url());
+    });
+    await page.route('**/api/website-designer', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          title: 'Untrusted preview',
+          summary: 'Isolation regression fixture.',
+          files: [
+            {
+              path: 'index.html',
+              content: '<!doctype html><html><head><title>Untrusted</title></head><body><h1>Isolated</h1><script>parent.document.body.dataset.previewPwned="yes"</script><img src="https://tracker.invalid/pixel"></body></html>'
+            },
+            { path: 'styles.css', content: 'body { color: #222; }' }
+          ]
+        })
+      });
+    });
+
+    await page.goto(pagePath);
+    const tool = page.locator('[data-website-designer]');
+    await tool.locator('[name="siteName"]').fill('Isolation Test');
+    await tool.locator('[name="description"]').fill('A security isolation test.');
+    await tool.locator('[data-generate-button]').click();
+    const frame = tool.locator('[data-preview-frame]');
+    await expect(tool.frameLocator('[data-preview-frame]').locator('h1')).toHaveText('Isolated');
+    await expect(frame).toHaveAttribute('sandbox', '');
+
+    const preview = page.frameLocator('[data-preview-frame]');
+    const isolation = await preview.locator('html').evaluate(() => {
+      let storageBlocked = false;
+      let parentAccessBlocked = false;
+      try { void localStorage; } catch { storageBlocked = true; }
+      try { void parent.document.body; } catch { parentAccessBlocked = true; }
+      return { origin: location.origin, storageBlocked, parentAccessBlocked };
+    });
+    const csp = await preview.locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute('content');
+    expect(isolation.origin).toBe('null');
+    expect(isolation.storageBlocked).toBe(true);
+    expect(isolation.parentAccessBlocked).toBe(true);
+    expect(await page.locator('body').getAttribute('data-preview-pwned')).toBeNull();
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("connect-src 'none'");
+    expect(externalRequests).toEqual([]);
+  });
+
   test('AI website designer reports provider errors on ' + pagePath, async ({ page }) => {
     await page.route('**/api/website-designer', async route => {
       await route.fulfill({

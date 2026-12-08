@@ -251,7 +251,7 @@
       } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
         const lastLog = ffmpegLogs.slice(-5).join(' | ');
-        console.error('[video-converter]', { phase: processingPhase, error: detail, ffmpegLogs });
+        console.error('[video-converter] processing failed', { phase: processingPhase, errorName: error instanceof Error ? error.name : 'UnknownError' });
         if (isMemoryError(error)) {
           showError('حافظه مرورگر کافی نیست. فایل کوچک‌تری انتخاب کنید، برگه‌های دیگر را ببندید و دوباره تلاش کنید.', 'The browser ran out of memory. Choose a smaller file, close other tabs, and try again.');
         } else if (processingPhase === 'engine') {

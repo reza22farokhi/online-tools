@@ -3,6 +3,48 @@ export interface WebsiteFile {
   content: string;
 }
 
+export interface BlobDownloadEnvironment {
+  createObjectURL(blob: Blob): string;
+  revokeObjectURL(url: string): void;
+  createAnchor(): { href: string; download: string; hidden: boolean; click(): void; remove(): void };
+  appendAnchor(anchor: ReturnType<BlobDownloadEnvironment['createAnchor']>): void;
+  schedule(callback: () => void, delayMs: number): unknown;
+}
+
+/** Trigger a browser download and clean up its temporary DOM node and object URL. */
+export function triggerBlobDownload(
+  blob: Blob,
+  filename: string,
+  environment: BlobDownloadEnvironment
+): void {
+  let url: string | undefined;
+  let anchor: ReturnType<BlobDownloadEnvironment['createAnchor']> | undefined;
+  let clicked = false;
+  try {
+    url = environment.createObjectURL(blob);
+    anchor = environment.createAnchor();
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.hidden = true;
+    environment.appendAnchor(anchor);
+    anchor.click();
+    clicked = true;
+  } finally {
+    anchor?.remove();
+    if (url) {
+      if (clicked) {
+        try {
+          environment.schedule(() => environment.revokeObjectURL(url!), 60_000);
+        } catch {
+          environment.revokeObjectURL(url);
+        }
+      } else {
+        environment.revokeObjectURL(url);
+      }
+    }
+  }
+}
+
 export interface WebsiteDesignerApiResponse {
   title?: string;
   summary?: string;
@@ -106,8 +148,8 @@ export function buildPreviewDocument(html: string, files: WebsiteFile[]): string
 
 /** Build a standards-compliant ZIP archive using STORE (no compression) and no dependencies. */
 export function createZipArchive(files: WebsiteFile[], now = new Date()): Uint8Array {
-  if (!Array.isArray(files) || files.length < 1 || files.length > 8) {
-    throw new Error('The archive must contain between 1 and 8 files.');
+  if (!Array.isArray(files) || files.length < 1 || files.length > 9) {
+    throw new Error('The archive must contain between 1 and 9 files.');
   }
 
   const seen = new Set<string>();
@@ -117,15 +159,16 @@ export function createZipArchive(files: WebsiteFile[], now = new Date()): Uint8A
   let localOffset = 0;
 
   for (const file of files) {
-    if (
-      !file ||
-      !/^[a-z0-9][a-z0-9-]{0,40}\.(?:html|css)$/i.test(file.path) ||
-      seen.has(file.path) ||
-      typeof file.content !== 'string'
-    ) {
+    if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') {
       throw new Error('The archive contains an invalid file entry.');
     }
-    seen.add(file.path);
+    const normalizedPath = file.path.toLowerCase();
+    const isWebsiteFile = /^[a-z0-9][a-z0-9-]{0,40}\.(?:html|css)$/.test(normalizedPath);
+    const isSafetyReadme = normalizedPath === 'readme.txt';
+    if ((!isWebsiteFile && !isSafetyReadme) || seen.has(normalizedPath)) {
+      throw new Error('The archive contains an invalid file entry.');
+    }
+    seen.add(normalizedPath);
 
     const name = encoder.encode(file.path);
     const data = encoder.encode(file.content);
@@ -186,4 +229,34 @@ export function createZipArchive(files: WebsiteFile[], now = new Date()): Uint8A
   endView.setUint16(20, 0, true);
 
   return concatenate([...localParts, centralDirectory, end]);
+}
+
+
+/** Validate the complete website export contract before producing a downloadable archive. */
+export function createWebsiteExportArchive(
+  files: WebsiteFile[],
+  safetyNotice: string,
+  now = new Date()
+): Uint8Array {
+  if (!Array.isArray(files) || files.length < 2 || files.length > 8) {
+    throw new Error('The website export must contain between 2 and 8 source files.');
+  }
+  const paths = new Set<string>();
+  for (const file of files) {
+    if (!file || typeof file.path !== 'string' || typeof file.content !== 'string') {
+      throw new Error('The website export contains an invalid source file.');
+    }
+    const path = file.path.toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{0,40}\.(?:html|css)$/.test(path) || paths.has(path)) {
+      throw new Error('The website export contains an invalid or duplicate path.');
+    }
+    paths.add(path);
+  }
+  if (!paths.has('index.html') || !paths.has('styles.css')) {
+    throw new Error('The website export is missing its entry page or stylesheet.');
+  }
+  if (typeof safetyNotice !== 'string' || !safetyNotice.trim()) {
+    throw new Error('The website export safety notice is missing.');
+  }
+  return createZipArchive([...files, { path: 'README.txt', content: safetyNotice }], now);
 }

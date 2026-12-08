@@ -134,7 +134,7 @@ test('every generated public HTML route has complete English navigation, copy, a
 
 
 test('legacy English query URLs redirect to their canonical /en/ routes', async ({ page }) => {
-  for (const route of ['/', '/tools/word-counter/', '/blog/date-conversion-guide/']) {
+  for (const route of ['/', '/tools/word-counter/', '/blog/date-conversion-guide/', '/categories/date/']) {
     const target = '/en' + (route === '/' ? '/' : route);
     await page.goto(`${route}?lang=en`, { waitUntil: 'domcontentloaded' });
     await expect.poll(() => new URL(page.url()).pathname).toBe(target);

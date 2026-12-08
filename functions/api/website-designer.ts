@@ -29,13 +29,35 @@ function isAllowedSameOrigin(request:Request):boolean {
  if(!origin) return false;
  try {
   const originUrl=new URL(origin), requestUrl=new URL(request.url);
-  if(originUrl.origin!==requestUrl.origin) return false;
+  if(originUrl.protocol!=='https:'||originUrl.origin!==requestUrl.origin) return false;
   const host=originUrl.hostname.toLowerCase();
   return ALLOWED_PRODUCTION_HOSTS.has(host)||ALLOWED_PREVIEW_SUFFIXES.some(suffix=>host.endsWith(suffix));
  } catch {return false;}
 }
 function json(data:unknown,status=200,extraHeaders:HeadersInit={}):Response {
  return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',...extraHeaders}});
+}
+async function readLimitedBody(request:Request,maximumBytes:number):Promise<string|null> {
+ if(!request.body) return '';
+ const reader=request.body.getReader();
+ const chunks:Uint8Array[]=[];
+ let total=0;
+ try {
+  while(true) {
+   const {done,value}=await reader.read();
+   if(done) break;
+   total+=value.byteLength;
+   if(total>maximumBytes) {
+    await reader.cancel();
+    return null;
+   }
+   chunks.push(value);
+  }
+ } finally {reader.releaseLock();}
+ const bytes=new Uint8Array(total);
+ let offset=0;
+ for(const chunk of chunks) {bytes.set(chunk,offset);offset+=chunk.byteLength;}
+ return new TextDecoder().decode(bytes);
 }
 function readString(source:Record<string,unknown>,key:string,maximum:number,required=false):string|null {
  const value=source[key]; if(typeof value!=='string') return required?null:'';
@@ -69,6 +91,23 @@ function parseModelJson(content:string):unknown {
  if(first<0||last<=first) throw new Error('Invalid model response.');
  return JSON.parse(trimmed.slice(first,last+1));
 }
+function decodeHtmlEntitiesForScan(value:string):string {
+ return value.replace(/&#(?:x([0-9a-f]{1,6})|(\d{1,7}));?/gi,(_match,hex,decimal)=>{
+  const codePoint=Number.parseInt(hex||decimal,hex?16:10);
+  return codePoint>0&&codePoint<=0x10ffff?String.fromCodePoint(codePoint):' ';
+ }).replace(/&colon;|&tab;|&newline;|&sol;/gi,entity=>({
+  '&colon;':':','&tab;':'\t','&newline;':'\n','&sol;':'/'
+ }[entity.toLowerCase()]||' '));
+}
+function decodeCssEscapesForScan(value:string):string {
+ return value.replace(/\\([0-9a-f]{1,6})\s?|\\(.)/gi,(_match,hex,character)=>{
+  if(hex) {
+   const codePoint=Number.parseInt(hex,16);
+   return codePoint>0&&codePoint<=0x10ffff?String.fromCodePoint(codePoint):' ';
+  }
+  return character||'';
+ });
+}
 function validateGeneratedFiles(value:unknown,requiredPages:string[]):{title:string;summary:string;files:GeneratedFile[]}|null {
  if(!value||typeof value!=='object'||Array.isArray(value)) return null;
  const record=value as Record<string,unknown>;
@@ -90,21 +129,59 @@ function validateGeneratedFiles(value:unknown,requiredPages:string[]):{title:str
   const path=file.path.toLowerCase(), content=file.content.trim();
   if(!/^[a-z0-9][a-z0-9-]{0,40}\.(?:html|css)$/.test(path)||seen.has(path)||!content||content.length>MAX_FILE_CHARS) return null;
   if(path.endsWith('.html')) {
-   if(!/<html\b/i.test(content)||/<(?:script|iframe|object|embed|base|form)\b/i.test(content)||
-    /\son[a-z][a-z0-9_-]*\s*=/i.test(content)||/\bjavascript\s*:/i.test(content)||
-    /\bdata\s*:\s*text\/html/i.test(content)||/<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(content)||
-    /\b(?:action|formaction)\s*=/i.test(content)) return null;
-   const remoteResource=/<link\b[^>]*\bhref\s*=\s*["']\s*(?:https?:)?\/\//i;
-   const remoteAsset=/\b(?:src|srcset|poster|data)\s*=\s*["']\s*(?:https?:)?\/\//i;
-   const inlineRemoteAsset=/\bstyle\s*=\s*["'][^"']*url\s*\(\s*["']?\s*(?:https?:)?\/\//i;
-   const remoteSvgAsset=/<(?:use|image|feImage)\b[^>]*\b(?:href|xlink:href)\s*=\s*["']\s*(?:https?:)?\/\//i;
-   const inlineStyles=[...content.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(match=>match[1]).join('\n');
-   const unsafeInlineCss=/@import\b|url\s*\(\s*["']?\s*(?:https?:)?\/\/|expression\s*\(/i;
-   if(remoteResource.test(content)||remoteAsset.test(content)||inlineRemoteAsset.test(content)||remoteSvgAsset.test(content)||unsafeInlineCss.test(inlineStyles)) return null;
-  } else if(/@import\b/i.test(content)||/url\s*\(\s*["']?\s*(?:https?:)?\/\//i.test(content)||/expression\s*\(/i.test(content)||/<\/style/i.test(content)) return null;
+   const decoded=decodeHtmlEntitiesForScan(content);
+   const normalized=decoded.replace(/[\u0000-\u0020]+/g,' ');
+   const normalizedCss=decodeCssEscapesForScan(normalized).replace(/\/\*[\s\S]*?\*\//g,'');
+   if(!/<html\b/i.test(content)||/<(?:script|iframe|frame|frameset|object|embed|applet|base|form|portal|fencedframe)\b/i.test(normalized)||
+    /\son[a-z][a-z0-9_-]*\s*=/i.test(normalized)||/\bjavascript\s*:/i.test(normalized)||
+    /\bdata\s*:\s*text\/html/i.test(normalized)||/<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(normalized)||
+    /\b(?:action|formaction)\s*=/i.test(normalized)) return null;
+   // Downloaded files must not load remote, local-file, or executable URL schemes.
+   const unsafeUrl=/\b(?:https?|ftp|file|data|blob|javascript|vbscript):|(?:^|[\s\"'=(])\/\//i;
+   const inlineStyles=[...normalizedCss.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(match=>match[1]).join('\n')+
+    ' '+[...normalizedCss.matchAll(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)]
+     .map(match=>match[1]||match[2]||match[3]||'').join('\n');
+   const unsafeCss=/@import\b|url\s*\(|expression\s*\(/i;
+   if(unsafeUrl.test(normalizedCss)||unsafeCss.test(normalizedCss)||unsafeCss.test(inlineStyles)) return null;
+  } else {
+   const normalizedCss=decodeCssEscapesForScan(decodeHtmlEntitiesForScan(content)).replace(/\/\*[\s\S]*?\*\//g,'');
+   if(/@import\b/i.test(normalizedCss)||/url\s*\(/i.test(normalizedCss)||
+    /expression\s*\(/i.test(normalizedCss)||/<\/style/i.test(normalizedCss)) return null;
+  }
   seen.add(path); totalChars+=content.length; files.push({path,content});
  }
  if(!seen.has('index.html')||!seen.has('styles.css')||!requiredPages.every(page=>seen.has(page+'.html'))||totalChars>MAX_TOTAL_FILE_CHARS) return null;
+ // Resolve every local navigation target against the completed export, including fragments.
+ const htmlByPath=new Map(files.filter(file=>file.path.endsWith('.html')).map(file=>[file.path,file.content]));
+ for(const [htmlPath,html] of htmlByPath) {
+  const source=decodeHtmlEntitiesForScan(html);
+  const anchors=new Set([...source.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(match=>match[1]));
+  for(const match of source.matchAll(/\b(href|src)\s*=\s*(?:["']([^"']*)["']|([^\s>]+))/gi)) {
+   const attribute=match[1].toLowerCase();
+   const target=(match[2]??match[3]??'').trim();
+   if(attribute==='src') return null; // This export format contains no image or script assets.
+   if(!target) return null;
+   if(target.startsWith('#')) {
+    if(!anchors.has(decodeURIComponent(target.slice(1)))) return null;
+    continue;
+   }
+   if(target.startsWith('./')) {
+    // A single ./ prefix is allowed for portable relative links.
+   }
+   const relative=target.replace(/^\.\//,'');
+   if(relative.startsWith('/')||relative.includes('\\')||relative.includes('..')) return null;
+   const [fileName,fragment='']=relative.split('#',2);
+   const [cleanName,query='']=fileName.split('?',2);
+   if(query||!htmlByPath.has(cleanName)&&cleanName!=='styles.css') return null;
+   if(fragment) {
+    const destination=cleanName==='styles.css'?null:htmlByPath.get(cleanName);
+    if(!destination) return null;
+    const destinationAnchors=new Set([...decodeHtmlEntitiesForScan(destination).matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)].map(item=>item[1]));
+    if(!destinationAnchors.has(decodeURIComponent(fragment))) return null;
+   }
+  }
+  void htmlPath;
+ }
  return {title,summary,files};
 }
 export async function onRequestPost(context:PagesContext):Promise<Response> {
@@ -116,8 +193,8 @@ export async function onRequestPost(context:PagesContext):Promise<Response> {
  if(!env.AI||typeof env.AI.run!=='function') return json({error:'موتور هوش مصنوعی روی سرور فعال نیست؛ پیکربندی Cloudflare بررسی شود.'},503);
  let payload:unknown;
  try {
-  const rawBody=await request.text();
-  if(new TextEncoder().encode(rawBody).byteLength>MAX_BODY_BYTES) return json({error:'حجم درخواست بیش از حد مجاز است.'},413);
+  const rawBody=await readLimitedBody(request,MAX_BODY_BYTES);
+  if(rawBody===null) return json({error:'حجم درخواست بیش از حد مجاز است.'},413);
   payload=JSON.parse(rawBody);
  } catch {return json({error:'بدنه درخواست معتبر نیست.'},400);}
  const brief=parsePayload(payload);

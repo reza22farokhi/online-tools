@@ -200,7 +200,7 @@
           updateSlider();
         } catch (err) {
           if (requestId !== generation) return;
-          console.error('[background-remover] processing failed', err);
+          console.error('[background-remover] processing failed', { errorName: err instanceof Error ? err.name : 'UnknownError' });
           fail(msg('failed'));
         }
       };

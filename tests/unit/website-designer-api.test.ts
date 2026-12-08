@@ -31,10 +31,16 @@ function makeRequest(
   contentType = 'application/json',
   requestUrl = origin + '/api/website-designer'
 ): Request {
+  const raw = typeof body === 'string' ? body : JSON.stringify(body);
   return {
     url: requestUrl,
     headers: new Headers({ Origin: origin, 'Content-Type': contentType }),
-    text: async () => JSON.stringify(body)
+    body: new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(raw));
+        controller.close();
+      }
+    })
   } as Request;
 }
 
@@ -80,6 +86,16 @@ describe('AI website designer Pages Function', () => {
       env: { AI }
     });
     expect(response.status).toBe(200);
+  });
+
+  it('rejects insecure HTTP origins even when the host is otherwise approved', async () => {
+    const AI = mockAI(generated);
+    const response = await onRequestPost({
+      request: makeRequest(validPayload, 'http://abzar-tools.ir'),
+      env: { AI }
+    });
+    expect(response.status).toBe(403);
+    expect(AI.run).not.toHaveBeenCalled();
   });
 
   it('rejects an Origin that does not match the request URL', async () => {
@@ -158,6 +174,37 @@ describe('AI website designer Pages Function', () => {
     expect(response.status).toBe(502);
   });
 
+  it('accepts valid same-archive page and fragment navigation', async () => {
+    const linked = {
+      ...generated,
+      files: [
+        { path: 'index.html', content: '<html><body><a href="about.html#about">About</a><a href="#home">Home</a><h1 id="home">Home</h1></body></html>' },
+        generated.files[1],
+        { path: 'about.html', content: '<html><body><h1 id="about">About</h1></body></html>' }
+      ]
+    };
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(linked) } });
+    expect(response.status).toBe(200);
+  });
+
+  it.each([
+    ['a link to a page that is not in the ZIP', '<html><body><a href="services.html">Services</a></body></html>'],
+    ['a fragment that does not exist on the page', '<html><body><a href="#missing">Jump</a></body></html>'],
+    ['a cross-page fragment that does not exist', '<html><body><a href="about.html#missing">About</a></body></html>'],
+    ['a source asset outside the HTML and CSS export contract', '<html><body><img src="logo.png"></body></html>']
+  ])('rejects broken or unexported references: %s', async (_label, html) => {
+    const invalid = {
+      ...generated,
+      files: [
+        { path: 'index.html', content: html },
+        generated.files[1],
+        { path: 'about.html', content: '<html><body><h1 id="about">About</h1></body></html>' }
+      ]
+    };
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(invalid) } });
+    expect(response.status).toBe(502);
+  });
+
   it('rejects model output containing scripts or active event handlers', async () => {
     const unsafe = {
       ...generated,
@@ -182,12 +229,56 @@ describe('AI website designer Pages Function', () => {
     expect(response.status).toBe(502);
   });
 
+  it('rejects oversized streamed request bodies before invoking the AI binding', async () => {
+    const AI = mockAI(generated);
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('x'.repeat(16_001)));
+        controller.close();
+      }
+    });
+    const request = {
+      url: `${ORIGIN}/api/website-designer`,
+      headers: new Headers({ Origin: ORIGIN, 'Content-Type': 'application/json' }),
+      body
+    } as Request;
+    const response = await onRequestPost({ request, env: { AI } });
+    expect(response.status).toBe(413);
+    expect(AI.run).not.toHaveBeenCalled();
+  });
+
   it('rejects real form elements because static exports cannot submit data safely', async () => {
     const unsafe = {
       ...generated,
       files: [
         { path: 'index.html', content: '<html><body><form><input name="email"><button>Send</button></form></body></html>' },
         generated.files[1]
+      ]
+    };
+    const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(unsafe) } });
+    expect(response.status).toBe(502);
+  });
+
+  it.each([
+    ['HTML-entity encoded javascript URLs', '<html><body><a href="java&#x73;cript:alert(1)">Open</a></body></html>', 'body { color: red; }'],
+    ['unquoted protocol-relative asset URLs', '<html><body><img src=//tracker.example/pixel></body></html>', 'body { color: red; }'],
+    ['remote click-tracking ping attributes', '<html><body><a href="#home" ping="https://tracker.example/ping">Open</a></body></html>', 'body { color: red; }'],
+    ['remote legacy background attributes', '<html><body background="https://tracker.example/bg.png"></body></html>', 'body { color: red; }'],
+    ['HTML-entity encoded remote URLs', '<html><body><img src="https&#58;//tracker.example/pixel"></body></html>', 'body { color: red; }'],
+    ['CSS-escaped remote url() functions', '<html><body><div style="background:u\\72l(https://tracker.example/pixel)"></div></body></html>', 'body { color: red; }'],
+    ['CSS-escaped @import directives', '<html><head><style>@\\69mport url(https://tracker.example/style.css);</style></head><body></body></html>', 'body { color: red; }'],
+    ['CSS-comment-obfuscated remote url() functions', '<html><body><div style=\"background:u/**/rl(https://tracker.example/pixel)\"></div></body></html>', 'body { color: red; }'],
+    ['file URL references in HTML', '<html><body><img src=\"file:///etc/passwd\"></body></html>', 'body { color: red; }'],
+    ['FTP URL references in HTML', '<html><body><a href=\"ftp://tracker.example/file\">Open</a></body></html>', 'body { color: red; }'],
+    ['data URL references in HTML', '<html><body><img src=\"data:image/svg+xml,%3Csvg%3E\"></body></html>', 'body { color: red; }'],
+    ['CSS data URL payloads', '<html><body><p>Safe</p></body></html>', 'body { background: url(data:image/svg+xml,abc); }'],
+    ['CSS file URL payloads', '<html><body><p>Safe</p></body></html>', 'body { background: url(file:///etc/passwd); }']
+  ])('rejects obfuscated active or remote content: %s', async (_label, html, css) => {
+    const unsafe = {
+      ...generated,
+      files: [
+        { path: 'index.html', content: html },
+        { path: 'styles.css', content: css }
       ]
     };
     const response = await onRequestPost({ request: makeRequest(validPayload), env: { AI: mockAI(unsafe) } });
