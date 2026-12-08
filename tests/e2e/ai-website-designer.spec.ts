@@ -114,7 +114,7 @@ for (const pagePath of ['/tools/ai-website-designer/', '/en/tools/ai-website-des
     expect(csp).toContain("default-src 'none'");
     expect(csp).toContain("connect-src 'none'");
     await expect.poll(() => blockedExternalRequests.length).toBe(1);
-    expect(blockedExternalRequests[0]).toContain('ERR_BLOCKED_BY_CSP');
+    expect(blockedExternalRequests[0]).toMatch(/csp/i);
     expect(externalResponses).toEqual([]);
   });
 

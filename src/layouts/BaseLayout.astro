@@ -104,6 +104,7 @@ const dicts = getDicts();
       const data = JSON.parse(dataEl?.textContent || '{}') as Record<'fa' | 'en', Record<string, string>>;
       await initUI(data);
       populateHomeSections();
+      document.documentElement.dataset.uiReady = 'true';
       window.addEventListener('pageshow', function (e) {
         if (e.persisted) populateHomeSections();
       });
