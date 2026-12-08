@@ -1,0 +1,196 @@
+---
+---
+<section class="ps-tool" aria-label="PDF splitter">
+  <div class="ps-drop" id="ps-drop">
+    <input id="ps-file" class="sr-only" type="file" accept=".pdf,application/pdf" />
+    <label for="ps-file" class="ps-pick">
+      <span class="ps-icon" aria-hidden="true">✂️</span>
+      <strong data-lang-fa="یک فایل PDF انتخاب کنید یا اینجا رها کنید" data-lang-en="Choose one PDF file or drop it here">یک فایل PDF انتخاب کنید یا اینجا رها کنید</strong>
+      <span class="ps-muted" data-lang-fa="حداکثر ۵۰ مگابایت و ۵۰۰۰ صفحه؛ بدون آپلود فایل" data-lang-en="Up to 50 MB and 5,000 pages; no file upload">حداکثر ۵۰ مگابایت و ۵۰۰۰ صفحه؛ بدون آپلود فایل</span>
+    </label>
+  </div>
+  <div id="ps-error" class="ps-error" role="alert" hidden></div>
+  <div id="ps-file-info" class="ps-file-info" hidden>
+    <div><strong id="ps-name"></strong><span id="ps-size" class="ps-muted"></span></div>
+    <span id="ps-pages" class="ps-pages" aria-live="polite"></span>
+    <button type="button" class="btn btn-secondary ps-small" id="ps-remove" data-lang-fa="حذف فایل" data-lang-en="Remove file">حذف فایل</button>
+  </div>
+  <div class="ps-range-panel">
+    <label for="ps-ranges" data-lang-fa="بازه صفحات برای خروجی‌های جداگانه" data-lang-en="Page ranges for separate output files">بازه صفحات برای خروجی‌های جداگانه</label>
+    <input id="ps-ranges" type="text" inputmode="text" dir="ltr" autocomplete="off" placeholder="1-3, 5, 8-10" value="" aria-describedby="ps-range-help" disabled />
+    <p id="ps-range-help" class="ps-muted" data-lang-fa="مثال: ۱-۳،۵،۸-۱۰ یعنی سه فایل جداگانه شامل صفحات ۱ تا ۳، صفحه ۵ و صفحات ۸ تا ۱۰. برای تقسیم هر صفحه، از بازه‌های جداگانه استفاده کنید." data-lang-en="Example: 1-3, 5, 8-10 creates three separate PDFs: pages 1–3, page 5, and pages 8–10. Use separate ranges to extract individual pages.">مثال: ۱-۳،۵،۸-۱۰ یعنی سه فایل جداگانه شامل صفحات ۱ تا ۳، صفحه ۵ و صفحات ۸ تا ۱۰. برای تقسیم هر صفحه، از بازه‌های جداگانه استفاده کنید.</p>
+  </div>
+  <div class="ps-actions">
+    <button type="button" class="btn" id="ps-split" disabled data-lang-fa="تقسیم و ساخت فایل‌ها" data-lang-en="Split and create files">تقسیم و ساخت فایل‌ها</button>
+    <button type="button" class="btn btn-secondary" id="ps-clear" disabled data-lang-fa="پاک‌سازی" data-lang-en="Clear">پاک‌سازی</button>
+  </div>
+  <p id="ps-status" class="ps-status" role="status" aria-live="polite" data-lang-fa="پس از انتخاب فایل، تعداد صفحات خوانده می‌شود. محتوای سند فقط در حافظه همین مرورگر پردازش خواهد شد." data-lang-en="After selecting a file, its page count is read. Document contents are processed only in this browser's memory.">پس از انتخاب فایل، تعداد صفحات خوانده می‌شود. محتوای سند فقط در حافظه همین مرورگر پردازش خواهد شد.</p>
+  <section id="ps-results" class="ps-results" aria-labelledby="ps-results-title" hidden>
+    <h2 id="ps-results-title" data-lang-fa="فایل‌های آماده دانلود" data-lang-en="Files ready to download">فایل‌های آماده دانلود</h2>
+    <ol id="ps-output-list" class="ps-output-list"></ol>
+  </section>
+</section>
+<script>
+  import { getPdfPageCount, parsePageRanges, splitPdfByRanges, validatePdfFile, type SplitPdfOutput } from './logic';
+
+  const input = document.getElementById('ps-file') as HTMLInputElement | null;
+  const drop = document.getElementById('ps-drop');
+  const error = document.getElementById('ps-error');
+  const fileInfo = document.getElementById('ps-file-info');
+  const nameNode = document.getElementById('ps-name');
+  const sizeNode = document.getElementById('ps-size');
+  const pagesNode = document.getElementById('ps-pages');
+  const rangesInput = document.getElementById('ps-ranges') as HTMLInputElement | null;
+  const splitButton = document.getElementById('ps-split') as HTMLButtonElement | null;
+  const clearButton = document.getElementById('ps-clear') as HTMLButtonElement | null;
+  const removeButton = document.getElementById('ps-remove');
+  const status = document.getElementById('ps-status');
+  const results = document.getElementById('ps-results');
+  const outputList = document.getElementById('ps-output-list');
+  const t = (fa: string, en: string) => document.documentElement.lang === 'en' ? en : fa;
+  let selectedFile: File | null = null;
+  let pageCount = 0;
+  let busy = false;
+  let outputUrls: string[] = [];
+
+  function formatBytes(bytes: number): string {
+    return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  }
+  function clearOutputs() {
+    outputUrls.forEach(url => URL.revokeObjectURL(url));
+    outputUrls = [];
+    outputList?.replaceChildren();
+    if (results) results.hidden = true;
+  }
+  function setError(message = '') {
+    if (!error) return;
+    const translations: Record<string, string> = {
+      'فایل خالی یا نامعتبر است.': 'The file is empty or invalid.',
+      'فقط فایل‌هایی با پسوند PDF قابل انتخاب هستند.': 'Only PDF files are supported.',
+      'نوع فایل PDF معتبر نیست.': 'The file MIME type is not valid for PDF.',
+      'حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.': 'The file must not exceed 50 MB.',
+      'فایل PDF معتبر نیست یا رمزگذاری شده است.': 'The PDF is invalid, damaged, or password-protected.',
+      'حداقل یک بازه صفحه وارد کنید.': 'Enter at least one page range.',
+      'قالب بازه صفحات نامعتبر است؛ نمونه: ۱-۳،۵،۸-۱۰': 'Invalid page range format. Example: 1-3, 5, 8-10',
+      'بازه‌های صفحات نباید هم‌پوشانی داشته باشند.': 'Page ranges must not overlap.',
+      'حداکثر ۱۰۰ فایل خروجی می‌توانید ایجاد کنید.': 'You can create up to 100 output files.',
+      'تعداد بازه‌های خروجی معتبر نیست.': 'The number of output ranges is invalid.',
+      'بارگذاری موتور PDF از CDN ناموفق بود. اتصال اینترنت را بررسی کنید.': 'Could not load the PDF engine from the CDN. Check your internet connection.'
+    };
+    let localized = translations[message] ?? message;
+    if (document.documentElement.lang === 'en') {
+      if (message.startsWith('بازه صفحات باید بین')) localized = `Page numbers must be between 1 and ${pageCount}, with the start page no greater than the end page.`;
+      else if (message.includes('تعداد صفحات سند')) localized = 'The PDF page count is outside the supported range.';
+      else if (message.includes('حداکثر ۱۰۰')) localized = 'You can create up to 100 output files.';
+      else if (message.includes('تعداد بازه‌های خروجی')) localized = 'The number of output ranges is invalid.';
+      else if (message.includes('قالب بازه صفحات')) localized = 'Invalid page range format. Example: 1-3, 5, 8-10';
+      else if (message.includes('صفحات نباید هم‌پوشانی')) localized = 'Page ranges must not overlap.';
+    }
+    error.textContent = document.documentElement.lang === 'en' ? localized : message;
+    error.hidden = !message;
+  }
+  function renderFile() {
+    if (fileInfo) fileInfo.hidden = !selectedFile;
+    if (nameNode) nameNode.textContent = selectedFile?.name ?? '';
+    if (sizeNode) sizeNode.textContent = selectedFile ? formatBytes(selectedFile.size) : '';
+    if (pagesNode) pagesNode.textContent = selectedFile && pageCount ? t(`${pageCount} صفحه`, `${pageCount} pages`) : '';
+    if (rangesInput) rangesInput.disabled = !selectedFile || busy;
+    if (splitButton) splitButton.disabled = !selectedFile || !pageCount || busy;
+    if (clearButton) clearButton.disabled = !selectedFile || busy;
+    if (removeButton) (removeButton as HTMLButtonElement).disabled = busy;
+  }
+  async function chooseFile(file?: File) {
+    if (!file || busy) return;
+    setError(); clearOutputs(); selectedFile = null; pageCount = 0; renderFile();
+    const reason = validatePdfFile(file);
+    if (reason) { setError(reason); if (status) status.textContent = t('فایل انتخاب نشد.', 'The file was not selected.'); return; }
+    selectedFile = file;
+    if (status) status.textContent = t('در حال بررسی فایل و شمارش صفحات… موتور PDF از CDN دریافت می‌شود.', 'Checking the file and counting pages… The PDF engine is being fetched from a CDN.');
+    renderFile();
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      pageCount = await getPdfPageCount(bytes);
+      if (rangesInput) rangesInput.value = `1-${pageCount}`;
+      if (status) status.textContent = t(`فایل معتبر است و ${pageCount} صفحه دارد. بازه‌های دلخواه را وارد کنید.`, `The PDF is valid and has ${pageCount} pages. Enter the ranges you want to extract.`);
+    } catch (cause) {
+      selectedFile = null; pageCount = 0;
+      setError(cause instanceof Error ? cause.message : t('خواندن فایل ناموفق بود.', 'Could not read the file.'));
+      if (status) status.textContent = t('فایل قابل پردازش نیست.', 'The file could not be processed.');
+    }
+    renderFile();
+  }
+  function clearFile() {
+    selectedFile = null; pageCount = 0; setError(); clearOutputs();
+    if (input) input.value = '';
+    if (rangesInput) { rangesInput.value = ''; rangesInput.disabled = true; }
+    if (status) status.textContent = t('فهرست پاک شد. یک فایل PDF انتخاب کنید.', 'The file was cleared. Choose a PDF file.');
+    renderFile();
+  }
+  input?.addEventListener('change', () => { if (input.files?.[0]) void chooseFile(input.files[0]); });
+  drop?.addEventListener('dragover', event => { event.preventDefault(); drop.classList.add('ps-dragging'); });
+  drop?.addEventListener('dragleave', () => drop.classList.remove('ps-dragging'));
+  drop?.addEventListener('drop', event => { event.preventDefault(); drop.classList.remove('ps-dragging'); const file = event.dataTransfer?.files?.[0]; if (file) void chooseFile(file); });
+  removeButton?.addEventListener('click', clearFile);
+  clearButton?.addEventListener('click', clearFile);
+  splitButton?.addEventListener('click', async () => {
+    if (!selectedFile || !pageCount || busy || !rangesInput) return;
+    setError(); clearOutputs();
+    let ranges;
+    try { ranges = parsePageRanges(rangesInput.value, pageCount); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : t('بازه صفحات نامعتبر است.', 'Invalid page ranges.')); rangesInput.focus(); return; }
+    busy = true; renderFile();
+    if (status) status.textContent = t('در حال استخراج صفحات و ساخت فایل‌های PDF…', 'Extracting pages and creating PDF files…');
+    try {
+      const outputs = await splitPdfByRanges(new Uint8Array(await selectedFile.arrayBuffer()), ranges);
+      outputs.forEach((output: SplitPdfOutput, index: number) => {
+        const buffer = new ArrayBuffer(output.bytes.byteLength);
+        new Uint8Array(buffer).set(output.bytes);
+        const url = URL.createObjectURL(new Blob([buffer], { type: 'application/pdf' }));
+        outputUrls.push(url);
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'btn btn-secondary'; link.href = url;
+        const baseName = selectedFile!.name.replace(/\.pdf$/i, '').replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(0, 60) || 'document';
+        link.download = `${baseName}-pages-${output.range.start}-${output.range.end}.pdf`;
+        link.textContent = t(`دانلود فایل ${index + 1} · صفحات ${output.range.start} تا ${output.range.end}`, `Download file ${index + 1} · pages ${output.range.start}–${output.range.end}`);
+        const details = document.createElement('span');
+        details.className = 'ps-muted'; details.textContent = t(`${output.range.end - output.range.start + 1} صفحه`, `${output.range.end - output.range.start + 1} pages`);
+        item.append(link, details); outputList?.append(item);
+      });
+      if (results) results.hidden = false;
+      if (status) status.textContent = t(`${outputs.length} فایل PDF با موفقیت ساخته شد.`, `${outputs.length} PDF files were created successfully.`);
+      results?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t('تقسیم PDF ناموفق بود.', 'PDF splitting failed.'));
+      if (status) status.textContent = t('تقسیم فایل انجام نشد.', 'The PDF could not be split.');
+    } finally { busy = false; renderFile(); }
+  });
+  document.addEventListener('app:languagechange', renderFile);
+  window.addEventListener('pagehide', clearOutputs);
+  renderFile();
+</script>
+<style>
+  .ps-tool { display:flex; flex-direction:column; gap:var(--space-3); }
+  .ps-drop { border:2px dashed var(--color-border); border-radius:var(--radius-lg); padding:var(--space-6); background:var(--color-surface-2); text-align:center; }
+  .ps-drop.ps-dragging { border-color:var(--color-primary); }
+  .ps-pick { display:flex; flex-direction:column; align-items:center; gap:var(--space-2); cursor:pointer; }
+  .ps-icon { font-size:2.5rem; }
+  .ps-muted { color:var(--color-text-muted); font-size:.85rem; }
+  .ps-file-info { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-2); padding:var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-md); }
+  .ps-file-info > div { display:flex; flex-direction:column; min-width:0; overflow-wrap:anywhere; }
+  .ps-pages { font-weight:700; }
+  .ps-small { padding:.4rem .65rem; }
+  .ps-range-panel { display:flex; flex-direction:column; gap:var(--space-2); }
+  .ps-range-panel label { font-weight:600; }
+  .ps-range-panel input { width:100%; min-height:2.8rem; border:1px solid var(--color-border); border-radius:var(--radius-md); padding:.65rem .8rem; background:var(--color-surface); color:var(--color-text); font:inherit; }
+  .ps-range-panel input:disabled { opacity:.55; }
+  .ps-range-panel p { margin:0; }
+  .ps-actions { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+  .ps-actions button:disabled { opacity:.55; cursor:not-allowed; }
+  .ps-error { color:var(--color-danger); background:color-mix(in srgb,var(--color-danger) 12%,transparent); border:1px solid var(--color-danger); border-radius:var(--radius-md); padding:var(--space-3); }
+  .ps-status { color:var(--color-text-muted); font-size:.9rem; }
+  .ps-results { border-top:1px solid var(--color-border); padding-top:var(--space-3); }
+  .ps-results h2 { font-size:1.05rem; }
+  .ps-output-list { display:flex; flex-direction:column; gap:var(--space-2); padding-inline-start:1.25rem; }
+  .ps-output-list li { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); }
+</style>
