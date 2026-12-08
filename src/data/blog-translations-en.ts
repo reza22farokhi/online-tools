@@ -1154,6 +1154,45 @@ Ali,"Tehran, Iran"</code></pre>
 </ul>
 <h2>Summary</h2>
 <p>Unit conversion is straightforward when you use the correct factor and understand the measurement system. Pay particular attention to temperature offsets, US versus Imperial units, and rounding. Try our <a href="/tools/unit-converter/">online Unit Converter</a> for common conversions.</p>`
-  }
+  },
+  'pdf-merger-guide': {
+    description: 'Learn how to combine PDF documents in the browser, reorder files, understand file and page limits, troubleshoot common errors, and keep document contents private.',
+    faqs: [
+      { q: 'How do I merge multiple PDF files?', a: 'Select at least two valid PDF files, arrange them in the desired order with the Move up and Move down buttons, and choose Merge and download PDF. Pages are appended in the order shown in the list.' },
+      { q: 'Are my PDF documents uploaded?', a: 'No. The PDF merger reads and combines documents locally in your browser using pdf-lib. File contents are not uploaded to our server for processing.' },
+      { q: 'Can I merge password-protected PDFs?', a: 'No. This tool accepts valid, unencrypted PDF documents. A password-protected or damaged file must be made readable with an authorized PDF application before it can be merged.' }
+    ],
+    body: String.raw`<p>Combining several PDF documents into one file is useful when preparing contracts, invoices, reports, scanned pages, or study materials. A browser-based PDF merger can join these documents without requiring a desktop application. This guide explains the workflow, ordering controls, limits, and privacy considerations.</p>
+<h2>How PDF merging works</h2>
+<p>A PDF document contains pages and the objects needed to display them. A merger copies the pages from each source document into a new document. It does not normally rewrite the text as a word-processing file or perform optical character recognition on scanned pages.</p>
+<h2>Merge PDF files step by step</h2>
+<ol>
+<li>Open the <a href="/tools/pdf-merger/">PDF Merger</a> and select at least two PDF files.</li>
+<li>Review the selected file names and sizes in the list.</li>
+<li>Use the Move up and Move down buttons to arrange the documents in the required sequence.</li>
+<li>Remove any document that should not be included.</li>
+<li>Select Merge and download PDF, then save the generated document to your device.</li>
+</ol>
+<h2>Control the order of pages</h2>
+<p>The list order determines the output sequence. The merger copies every page from the first listed PDF, followed by every page from the second listed PDF, and continues through the list. For example, place a cover document first, the main report next, and appendices last. Check the order before merging because the tool does not rearrange individual pages inside a source document.</p>
+<h2>File and page limits</h2>
+<p>To keep browser memory use predictable, this tool accepts up to 20 files, with a maximum of 25 MB per file and 50 MB combined. The merged document is limited to 5,000 pages. These limits are safeguards rather than a guarantee that every device can process a document of the maximum size. Mobile devices with limited available memory may need smaller batches.</p>
+<h2>Supported documents and limitations</h2>
+<ul>
+<li>Input files must be valid PDF documents.</li>
+<li>Password-protected or encrypted PDFs are not supported.</li>
+<li>Damaged, empty, or non-PDF files are rejected.</li>
+<li>Scanned pages remain images; no OCR or text extraction is performed.</li>
+<li>Interactive forms, signatures, bookmarks, annotations, and unusual PDF features may not be preserved exactly in every source file.</li>
+</ul>
+<h2>Privacy: local browser processing</h2>
+<p>The selected documents are read into browser memory and combined locally with the pdf-lib JavaScript library. Their contents are not sent to this website's server for processing. The output is created as a temporary browser Blob URL and can be downloaded directly to your device. Avoid closing the page before the download has started.</p>
+<h2>Troubleshooting common errors</h2>
+<p>If a file is rejected, confirm that it has a .pdf extension, is not empty, and opens normally in a trusted PDF reader. If the document requires a password, use an authorized application to create an accessible copy before merging. If the browser runs out of memory, split the work into smaller groups and merge the resulting documents in a second pass.</p>
+<h2>Related tools</h2>
+<p>Use <a href="/tools/file-info/">File Info</a> to inspect a document's name and size before processing. The <a href="/tools/file-to-base64/">File to Base64</a> tool is available for developers who need a local file encoded as text, although Base64 is not a replacement for PDF merging.</p>
+<h2>Summary</h2>
+<p>A reliable PDF merge workflow starts with valid source documents, a deliberate file order, and a quick review of the final output. Use the <a href="/tools/pdf-merger/">free online PDF Merger</a> to combine documents locally without uploading their contents to the website.</p>`
+  },
 
 };
