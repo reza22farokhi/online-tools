@@ -168,6 +168,19 @@ test('offline fallback is excluded from search indexing', async ({ page }) => {
 });
 
 
+test('query-selected English views use the dedicated English canonical path', async ({ page }) => {
+  for (const route of ['/categories/calc/', '/categories/date/', '/tools/line-sorter/']) {
+    await page.goto(`${route}?lang=en`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href', `https://abzar-tools.ir/en${route}`
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      'content', `https://abzar-tools.ir/en${route}`
+    );
+  }
+});
+
 test('dedicated English routes expose path-based canonical and hreflang URLs', async ({ page }) => {
   for (const route of ['/en/', '/en/tools/', '/en/tools/word-counter/', '/en/blog/', '/en/categories/text/']) {
     const response = await page.goto(route);

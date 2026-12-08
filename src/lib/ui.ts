@@ -1,3 +1,5 @@
+import { getLocalizedCanonicalUrl } from './locale-seo';
+
 export type Theme = 'light' | 'dark';
 export type Lang = 'fa' | 'en';
 
@@ -40,16 +42,11 @@ export function getStoredLang(): Lang | null {
 function updateLocaleCanonical(lang: Lang): void {
   const canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonicalLink) return;
-  const localized = new URL(canonicalLink.href, window.location.origin);
-  const pathIsEnglish = /^\/en(?:\/|$)/.test(window.location.pathname);
-  if (pathIsEnglish) {
-    localized.pathname = window.location.pathname;
-    localized.searchParams.delete('lang');
-  } else if (lang === 'en') {
-    localized.searchParams.set('lang', 'en');
-  } else {
-    localized.searchParams.delete('lang');
-  }
+  const localized = new URL(getLocalizedCanonicalUrl(
+    canonicalLink.href,
+    window.location.pathname,
+    lang
+  ));
   canonicalLink.href = localized.href;
   const faPath = localized.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
   const enPath = '/en' + (faPath === '/' ? '/' : faPath);

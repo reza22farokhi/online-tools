@@ -38,3 +38,29 @@ export function getLocaleSeoUrls(
     xDefault: fa.toString()
   };
 }
+
+
+/**
+ * Resolve the canonical URL for a client-side language selection.
+ * Query-selected English views share the dedicated /en/ route as canonical.
+ */
+export function getLocalizedCanonicalUrl(
+  canonical: string | URL,
+  pathname: string,
+  locale: SupportedLocale
+): string {
+  const url = new URL(canonical.toString());
+  const pathIsEnglish = /^\/en(?:\/|$)/.test(pathname);
+
+  if (pathIsEnglish) {
+    url.pathname = pathname;
+  } else if (locale === 'en') {
+    url.pathname = `/en${pathname === '/' ? '/' : pathname}`;
+  } else {
+    url.pathname = pathname;
+  }
+
+  url.searchParams.delete('lang');
+  url.hash = '';
+  return url.toString();
+}
