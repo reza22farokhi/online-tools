@@ -19,6 +19,15 @@ test.describe('VIP Lab category gateway', () => {
     });
   }
 
+  test('VIP navigation link uses the accessible brand text color', async ({ page }) => {
+    await page.goto('/');
+    const colors = await page.evaluate(() => ({
+      vip: getComputedStyle(document.querySelector('header .nav-vip')!).color,
+      brand: getComputedStyle(document.querySelector('header .brand')!).color
+    }));
+    expect(colors.vip).toBe(colors.brand);
+  });
+
   test('homepage and footer expose the VIP gateway', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('a[href="/categories/vip/"]').first()).toBeVisible();
