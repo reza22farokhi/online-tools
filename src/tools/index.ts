@@ -36,6 +36,7 @@ import ImageCompressorTool from './image/image-compressor/Tool.astro';
 import FormatConverterTool from './image/format-converter/Tool.astro';
 import ColorPickerTool from './image/color-picker/Tool.astro';
 import FileInfoTool from './file/file-info/Tool.astro';
+import PdfMergerTool from './file/pdf-merger/Tool.astro';
 import FileToBase64Tool from './file/file-to-base64/Tool.astro';
 import PaletteGeneratorTool from './color/palette-generator/Tool.astro';
 import GradientGeneratorTool from './color/gradient-generator/Tool.astro';
@@ -74,7 +75,7 @@ export const toolComponents: Record<string, AstroComponentFactory> = {
   'image-compressor': ImageCompressorTool, 'format-converter': FormatConverterTool,
   'qr-code-generator': QrCodeGeneratorTool, 'date-converter': DateConverterTool,
   'password-generator': PasswordGeneratorTool, 'password-strength-checker': PasswordStrengthCheckerTool, 'color-picker': ColorPickerTool,
-  'file-info': FileInfoTool, 'file-to-base64': FileToBase64Tool,
+  'file-info': FileInfoTool, 'pdf-merger': PdfMergerTool, 'file-to-base64': FileToBase64Tool,
   'palette-generator': PaletteGeneratorTool, 'gradient-generator': GradientGeneratorTool,
   'contrast-checker': ContrastCheckerTool, 'box-shadow': BoxShadowTool,
   'multi-calendar-converter': MultiCalendarTool, 'unix-timestamp': UnixTimestampTool,

@@ -1,0 +1,193 @@
+---
+---
+<section class="pm-tool" aria-label="PDF merger">
+  <div class="pm-drop" id="pm-drop">
+    <input id="pm-files" class="sr-only" type="file" accept=".pdf,application/pdf" multiple />
+    <label for="pm-files" class="pm-pick">
+      <span class="pm-icon" aria-hidden="true">📄</span>
+      <strong data-lang-fa="فایل‌های PDF را انتخاب کنید یا اینجا رها کنید" data-lang-en="Choose PDF files or drop them here">فایل‌های PDF را انتخاب کنید یا اینجا رها کنید</strong>
+      <span class="pm-muted" data-lang-fa="حداقل ۲ و حداکثر ۲۰ فایل؛ هر فایل تا ۲۵ مگابایت و مجموعاً تا ۵۰ مگابایت" data-lang-en="2–20 files; up to 25 MB per file and 50 MB total">حداقل ۲ و حداکثر ۲۰ فایل؛ هر فایل تا ۲۵ مگابایت و مجموعاً تا ۵۰ مگابایت</span>
+    </label>
+  </div>
+  <div id="pm-error" class="pm-error" role="alert" hidden></div>
+  <div class="pm-list-head">
+    <h2 data-lang-fa="فهرست فایل‌ها" data-lang-en="Selected files">فهرست فایل‌ها</h2>
+    <span id="pm-count" class="pm-muted" aria-live="polite">۰ فایل</span>
+  </div>
+  <ol id="pm-list" class="pm-list" aria-label="Selected PDF files"></ol>
+  <div class="pm-actions">
+    <button type="button" class="btn btn-secondary" id="pm-clear" disabled data-lang-fa="حذف همه" data-lang-en="Clear all">حذف همه</button>
+    <button type="button" class="btn" id="pm-merge" disabled>
+      <span data-lang-fa="ادغام و دانلود PDF" data-lang-en="Merge and download PDF">ادغام و دانلود PDF</span>
+    </button>
+  </div>
+  <p id="pm-status" class="pm-status" role="status" aria-live="polite" data-lang-fa="فایل‌ها فقط در همین مرورگر پردازش می‌شوند؛ موتور ادغام هنگام شروع از CDN بارگیری می‌شود." data-lang-en="Files are processed locally in this browser; the PDF engine is loaded from a CDN when merging starts.">فایل‌ها فقط در همین مرورگر پردازش می‌شوند؛ موتور ادغام هنگام شروع از CDN بارگیری می‌شود.</p>
+  <a id="pm-download" class="btn pm-download" hidden download="merged.pdf" data-lang-fa="دانلود فایل ادغام‌شده" data-lang-en="Download merged PDF">دانلود فایل ادغام‌شده</a>
+</section>
+<script>
+  import { mergePdfDocuments, validatePdfFile } from './logic';
+
+  interface Entry { id: number; file: File; }
+  const input = document.getElementById('pm-files') as HTMLInputElement | null;
+  const drop = document.getElementById('pm-drop');
+  const list = document.getElementById('pm-list');
+  const error = document.getElementById('pm-error');
+  const count = document.getElementById('pm-count');
+  const mergeButton = document.getElementById('pm-merge') as HTMLButtonElement | null;
+  const clearButton = document.getElementById('pm-clear') as HTMLButtonElement | null;
+  const status = document.getElementById('pm-status');
+  const download = document.getElementById('pm-download') as HTMLAnchorElement | null;
+  const t = (fa: string, en: string) => document.documentElement.lang === 'en' ? en : fa;
+  let entries: Entry[] = [];
+  let nextId = 0;
+  let outputUrl: string | null = null;
+  let busy = false;
+
+  function formatBytes(bytes: number): string {
+    return bytes < 1024 * 1024 ? (bytes / 1024).toFixed(0) + ' KB' : (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function clearOutput() {
+    if (outputUrl) URL.revokeObjectURL(outputUrl);
+    outputUrl = null;
+    if (download) { download.hidden = true; download.removeAttribute('href'); }
+  }
+  function localizeError(message: string): string {
+    if (document.documentElement.lang !== 'en') return message;
+    const translations: Record<string, string> = {
+      'فایل خالی یا نامعتبر است.': 'The file is empty or invalid.',
+      'فقط فایل‌هایی با پسوند PDF قابل انتخاب هستند.': 'Only files with the PDF extension can be selected.',
+      'نوع فایل PDF معتبر نیست.': 'The file MIME type is not a valid PDF type.',
+      'حجم هر فایل نباید بیشتر از ۲۵ مگابایت باشد.': 'Each file must be 25 MB or smaller.',
+      'مجموع حجم فایل‌ها نباید بیشتر از ۵۰ مگابایت باشد.': 'The combined file size must not exceed 50 MB.',
+      'حداکثر ۲۰ فایل را می‌توانید هم‌زمان ادغام کنید.': 'You can merge up to 20 files at a time.',
+      'حداقل دو فایل PDF برای ادغام انتخاب کنید.': 'Select at least two PDF files to merge.',
+      'فایل PDF معتبر نیست یا رمزگذاری شده است.': 'The PDF is invalid, damaged, or password-protected.',
+      'تعداد صفحات از سقف ۵۰۰۰ صفحه بیشتر است.': 'The merged document exceeds the 5,000-page limit.',
+      'بارگذاری موتور ادغام PDF از CDN ناموفق بود. اتصال اینترنت را بررسی کنید.': 'Could not load the PDF engine from the CDN. Check your internet connection.'
+    };
+    return translations[message] ?? message;
+  }
+  function setError(message = '') {
+    if (!error) return;
+    error.textContent = localizeError(message);
+    error.hidden = !message;
+  }
+  function render() {
+    if (!list) return;
+    list.replaceChildren();
+    entries.forEach((entry, index) => {
+      const item = document.createElement('li');
+      item.className = 'pm-item';
+      const details = document.createElement('div');
+      details.className = 'pm-details';
+      const name = document.createElement('strong');
+      name.className = 'pm-name';
+      name.textContent = entry.file.name;
+      const size = document.createElement('span');
+      size.className = 'pm-muted';
+      size.textContent = formatBytes(entry.file.size);
+      details.append(name, size);
+      const controls = document.createElement('div');
+      controls.className = 'pm-controls';
+      const up = document.createElement('button');
+      up.type = 'button'; up.className = 'btn btn-secondary pm-small';
+      up.textContent = '↑'; up.disabled = index === 0 || busy;
+      up.setAttribute('aria-label', t('انتقال ' + entry.file.name + ' به بالا', 'Move ' + entry.file.name + ' up'));
+      up.addEventListener('click', () => move(index, -1));
+      const down = document.createElement('button');
+      down.type = 'button'; down.className = 'btn btn-secondary pm-small';
+      down.textContent = '↓'; down.disabled = index === entries.length - 1 || busy;
+      down.setAttribute('aria-label', t('انتقال ' + entry.file.name + ' به پایین', 'Move ' + entry.file.name + ' down'));
+      down.addEventListener('click', () => move(index, 1));
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'btn btn-secondary pm-small';
+      remove.textContent = '×'; remove.disabled = busy;
+      remove.setAttribute('aria-label', t('حذف ' + entry.file.name, 'Remove ' + entry.file.name));
+      remove.addEventListener('click', () => { entries = entries.filter(item => item.id !== entry.id); clearOutput(); render(); });
+      controls.append(up, down, remove);
+      item.append(details, controls);
+      list.append(item);
+    });
+    const total = entries.reduce((sum, entry) => sum + entry.file.size, 0);
+    if (count) count.textContent = t(entries.length + ' فایل · ' + formatBytes(total), entries.length + ' files · ' + formatBytes(total));
+    if (mergeButton) mergeButton.disabled = busy || entries.length < 2;
+    if (clearButton) clearButton.disabled = busy || entries.length === 0;
+  }
+  function move(index: number, direction: number) {
+    const target = index + direction;
+    if (target < 0 || target >= entries.length || busy) return;
+    [entries[index], entries[target]] = [entries[target], entries[index]];
+    clearOutput(); render();
+    const buttons = list?.querySelectorAll('li')[target]?.querySelectorAll('button');
+    (buttons?.[0] as HTMLButtonElement | undefined)?.focus();
+  }
+  function addFiles(files: FileList | File[]) {
+    setError(); clearOutput();
+    const candidates = Array.from(files);
+    for (const file of candidates) {
+      const total = entries.reduce((sum, entry) => sum + entry.file.size, 0);
+      const reason = validatePdfFile(file, total, entries.length);
+      if (reason) { setError(reason); continue; }
+      if (entries.some(entry => entry.file.name === file.name && entry.file.size === file.size && entry.file.lastModified === file.lastModified)) {
+        setError(t('این فایل قبلاً اضافه شده است: ', 'This file is already selected: ') + file.name);
+        continue;
+      }
+      entries.push({ id: ++nextId, file });
+    }
+    if (input) input.value = '';
+    render();
+  }
+  input?.addEventListener('change', () => { if (input.files) addFiles(input.files); });
+  drop?.addEventListener('dragover', event => { event.preventDefault(); drop.classList.add('pm-dragging'); });
+  drop?.addEventListener('dragleave', () => drop.classList.remove('pm-dragging'));
+  drop?.addEventListener('drop', event => {
+    event.preventDefault(); drop.classList.remove('pm-dragging');
+    if (event.dataTransfer?.files) addFiles(event.dataTransfer.files);
+  });
+  clearButton?.addEventListener('click', () => { entries = []; setError(); clearOutput(); render(); if (status) status.textContent = t('فهرست فایل‌ها پاک شد.', 'The file list was cleared.'); });
+  mergeButton?.addEventListener('click', async () => {
+    if (busy || entries.length < 2) return;
+    busy = true; setError(); clearOutput(); render();
+    if (status) status.textContent = t('در حال بررسی و ادغام فایل‌ها…', 'Validating and merging files…');
+    try {
+      const buffers: Uint8Array[] = [];
+      for (const entry of entries) buffers.push(new Uint8Array(await entry.file.arrayBuffer()));
+      const bytes = await mergePdfDocuments(buffers);
+      const outputBuffer = new ArrayBuffer(bytes.byteLength);
+      new Uint8Array(outputBuffer).set(bytes);
+      const blob = new Blob([outputBuffer], { type: 'application/pdf' });
+      outputUrl = URL.createObjectURL(blob);
+      if (download) { download.href = outputUrl; download.hidden = false; }
+      if (status) status.textContent = t('ادغام با موفقیت انجام شد. فایل آماده دانلود است.', 'Merge completed. Your file is ready to download.');
+      download?.focus();
+    } catch (cause) {
+      if (status) status.textContent = t('ادغام انجام نشد.', 'The merge could not be completed.');
+      setError(cause instanceof Error ? cause.message : t('خطای ناشناخته هنگام ادغام.', 'An unknown error occurred while merging.'));
+    } finally {
+      busy = false; render();
+    }
+  });
+  document.addEventListener('app:languagechange', render);
+  window.addEventListener('pagehide', clearOutput);
+  render();
+</script>
+<style>
+  .pm-tool { display:flex; flex-direction:column; gap:var(--space-3); }
+  .pm-drop { border:2px dashed var(--color-border); border-radius:var(--radius-lg); padding:var(--space-6); background:var(--color-surface-2); text-align:center; }
+  .pm-drop.pm-dragging { border-color:var(--color-primary); }
+  .pm-pick { display:flex; flex-direction:column; align-items:center; gap:var(--space-2); cursor:pointer; }
+  .pm-icon { font-size:2.5rem; }
+  .pm-muted { color:var(--color-text-muted); font-size:.85rem; }
+  .pm-list-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); }
+  .pm-list-head h2 { font-size:1.05rem; margin:0; }
+  .pm-list { display:flex; flex-direction:column; gap:var(--space-2); margin:0; padding:0; list-style:none; }
+  .pm-item { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); padding:var(--space-3); border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); min-width:0; }
+  .pm-details { display:flex; flex-direction:column; min-width:0; gap:4px; }
+  .pm-name { overflow-wrap:anywhere; }
+  .pm-controls,.pm-actions { display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap; }
+  .pm-small { min-width:2.25rem; padding:.4rem .65rem; }
+  .pm-actions { justify-content:flex-end; }
+  .pm-error { color:var(--color-danger); background:color-mix(in srgb,var(--color-danger) 12%,transparent); border:1px solid var(--color-danger); border-radius:var(--radius-md); padding:var(--space-3); }
+  .pm-status { color:var(--color-text-muted); font-size:.9rem; }
+  .pm-download { align-self:flex-start; text-decoration:none; }
+</style>
