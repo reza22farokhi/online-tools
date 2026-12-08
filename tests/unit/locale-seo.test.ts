@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLocaleSeoUrls } from '../../src/lib/locale-seo';
+import { getLocaleSeoUrls, getLocalizedCanonicalUrl } from '../../src/lib/locale-seo';
 
 describe('locale SEO URLs', () => {
   it('creates self-referencing canonical URLs for Persian and English', () => {
@@ -23,5 +23,24 @@ describe('locale SEO URLs', () => {
     expect(urls.canonical).toBe('https://abzar-tools.ir/blog/example/?page=2');
     expect(urls.fa).toBe('https://abzar-tools.ir/blog/example/?page=2');
     expect(urls.en).toBe('https://abzar-tools.ir/en/blog/example/?page=2');
+  });
+});
+
+
+describe('localized canonical URLs for query-selected language views', () => {
+  it('maps an English query view to its dedicated /en/ canonical path', () => {
+    expect(getLocalizedCanonicalUrl(
+      'https://abzar-tools.ir/categories/calc/',
+      '/categories/calc/',
+      'en'
+    )).toBe('https://abzar-tools.ir/en/categories/calc/');
+  });
+
+  it('removes the language query while preserving unrelated canonical parameters', () => {
+    expect(getLocalizedCanonicalUrl(
+      'https://abzar-tools.ir/tools/line-sorter/?lang=en&campaign=spring',
+      '/tools/line-sorter/',
+      'en'
+    )).toBe('https://abzar-tools.ir/en/tools/line-sorter/?campaign=spring');
   });
 });
