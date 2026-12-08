@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ToolCard from '../../components/ui/ToolCard.astro';
-import { registry, categories } from '../../tools/registry';
+import { registry, categories, getVipTools } from '../../tools/registry';
 
 const site = Astro.site?.toString() ?? 'https://example.com/';
 const canonical = new URL('tools/', site).toString();
@@ -20,7 +20,7 @@ const canonical = new URL('tools/', site).toString();
     </header>
 
     {categories.map(c => {
-      const items = registry.filter(t => t.category === c.slug);
+      const items = c.slug === 'vip' ? getVipTools() : registry.filter(t => t.category === c.slug);
       if (items.length === 0) return null;
       return (
         <section class="cat-section" aria-labelledby={`cat-${c.slug}`}>

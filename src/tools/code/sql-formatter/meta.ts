@@ -2,6 +2,7 @@ import type { ToolMeta } from '../../types';
 
 export const meta: ToolMeta = {
   slug: 'sql-formatter',
+  vip: true,
   category: 'code',
   name: { fa: 'فرمت‌کننده SQL', en: 'SQL Formatter' },
   seoTitle: { fa: 'فرمت‌کننده حرفه‌ای آنلاین SQL رایگان', en: 'Free Professional SQL Formatter Online' },

@@ -2,6 +2,7 @@ import type { ToolMeta } from '../../types';
 
 export const meta: ToolMeta = {
   slug: 'video-converter',
+  vip: true,
   category: 'file',
   name: { fa: 'مبدل و فشرده‌ساز ویدیو در مرورگر', en: 'In-Browser Video Converter & Compressor' },
   description: {

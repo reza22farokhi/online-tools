@@ -70,7 +70,7 @@ const base = import.meta.env.BASE_URL;
         <div class="chips">
       <a href={base + "tools/"} class="chip active" data-i18n="categories.all">همه</a>
       {categories.map(c => (
-        <a href={base + "categories/" + c.slug + "/"} class="chip">
+        <a href={base + "categories/" + c.slug + "/"} class={`chip${c.slug === 'vip' ? ' vip-chip' : ''}`}>
           <span aria-hidden="true">{c.icon}</span> <span data-lang-fa={c.fa} data-lang-en={c.en}>{c.fa}</span>
         </a>
       ))}
@@ -106,6 +106,8 @@ const base = import.meta.env.BASE_URL;
 <style>
 
   /* Hero Section Enhancements */
+  .vip-chip { border-color: color-mix(in srgb, #b78a35 65%, var(--color-border)); background: color-mix(in srgb, #b78a35 12%, var(--color-surface)); font-weight: 800; }
+
   .hero {
     text-align: center;
     padding-block: var(--space-6) var(--space-4);

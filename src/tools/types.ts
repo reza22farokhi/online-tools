@@ -10,6 +10,8 @@ export type ToolCategory =
 
 export type ToolQAProfile = 'text' | 'structured-data' | 'calculator' | 'seo-generator' | 'image' | 'file' | 'color' | 'date';
 
+export type CategorySlug = ToolCategory | 'vip';
+
 export interface ToolMeta {
   slug: string;
   category: ToolCategory;
@@ -22,6 +24,8 @@ export interface ToolMeta {
   related?: string[];
   /** Tool sends the user's brief to an AI provider for generation. */
   remoteProcessing?: boolean;
+  /** Curated for the advanced VIP Lab collection; does not alter its functional category. */
+  vip?: boolean;
 }
 
 export interface RegisteredToolMeta extends ToolMeta {
@@ -30,7 +34,7 @@ export interface RegisteredToolMeta extends ToolMeta {
 }
 
 export interface CategoryMeta {
-  slug: ToolCategory;
+  slug: CategorySlug;
   fa: string;
   en: string;
   icon: string;

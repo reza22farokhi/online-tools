@@ -2,6 +2,7 @@ import type { ToolMeta } from '../../types';
 
 export const meta: ToolMeta = {
   slug: 'ai-website-designer',
+  vip: true,
   category: 'code',
   name: { fa: 'طراح وب‌سایت با هوش مصنوعی', en: 'AI Website Designer' },
   seoTitle: {

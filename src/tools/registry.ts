@@ -68,7 +68,8 @@ export const categories: CategoryMeta[] = [
   { slug: 'image', fa: 'تصویر', en: 'Image', icon: '🖼️' },
   { slug: 'color', fa: 'رنگ و طراحی', en: 'Color & Design', icon: '🎨' },
   { slug: 'date', fa: 'تاریخ و زمان', en: 'Date & Time', icon: '📅' },
-  { slug: 'file', fa: 'فایل', en: 'File', icon: '📁' }
+  { slug: 'file', fa: 'فایل', en: 'File', icon: '📁' },
+  { slug: 'vip', fa: 'آزمایشگاه VIP', en: 'VIP Lab', icon: '✦' }
 ];
 const registeredTools: Omit<ToolMeta, 'qaProfile'>[] = [
   dateConverterMeta, passwordGeneratorMeta, passwordStrengthCheckerMeta, qrCodeMeta,
@@ -103,6 +104,7 @@ export const registry: RegisteredToolMeta[] = registeredTools.map(tool => ({
 
 export function getToolBySlug(slug: string): ToolMeta | undefined { return registry.find(t => t.slug === slug); }
 export function getToolsByCategory(category: ToolCategory): ToolMeta[] { return registry.filter(t => t.category === category); }
+export function getVipTools(): ToolMeta[] { return registry.filter(t => t.vip === true); }
 export function getPopular(): ToolMeta[] { return registry.filter(t => t.popular); }
 export function getCategoryMeta(slug: ToolCategory): CategoryMeta | undefined { return categories.find(c => c.slug === slug); }
 export function getRelated(slug: string): ToolMeta[] {
