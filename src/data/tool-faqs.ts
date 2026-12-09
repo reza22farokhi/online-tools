@@ -63,6 +63,7 @@ import { faqs as loan_calculator } from './faqs/loan-calculator';
 import { faqs as ipv4_subnet_calculator } from './faqs/ipv4-subnet-calculator';
 import { faqs as ai_website_designer } from './faqs/ai-website-designer';
 import { faqs as jsonpath_explorer } from './faqs/jsonpath-explorer';
+import { faqs as openapi_inspector } from './faqs/openapi-inspector';
 
 export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'word-counter': word_counter,
@@ -127,6 +128,7 @@ export const TOOL_FAQS: Record<string, ToolFaqItem[]> = {
   'ipv4-subnet-calculator': ipv4_subnet_calculator,
   'ai-website-designer': ai_website_designer,
   'jsonpath-explorer': jsonpath_explorer,
+  'openapi-inspector': openapi_inspector,
 };
 
 export function getFaqsFor(slug: string): ToolFaqItem[] {
