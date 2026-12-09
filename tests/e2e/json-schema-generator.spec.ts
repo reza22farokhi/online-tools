@@ -31,5 +31,8 @@ test('JSON Schema Generator English route has translated UI and guide link', asy
   await page.goto('/en/tools/json-schema-generator/');
   await expect(page.locator('#jsg-generate')).toHaveText('Generate JSON Schema');
   await expect(page.locator('body')).toContainText('Read the JSON Schema guide');
-  await expect(page.locator('body')).not.toContainText(/[\u0600-\u06FF]/);
+  await expect(page.locator('[data-lang-only="fa"].tool-faq')).toBeHidden();
+  await expect(page.locator('[data-lang-only="en"].tool-faq')).toBeVisible();
+  const visibleText = await page.locator('body').innerText();
+  expect(visibleText).not.toMatch(/[\u0600-\u06FF]/);
 });
