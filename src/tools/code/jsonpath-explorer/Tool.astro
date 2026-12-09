@@ -13,14 +13,14 @@
   <label for="jp-query"><strong data-lang-fa="عبارت JSONPath" data-lang-en="JSONPath expression">عبارت JSONPath</strong></label>
   <div class="jp-query-row"><input id="jp-query" class="input" dir="ltr" value="$.store.book[*].title" autocomplete="off" spellcheck="false"><button class="btn btn-primary" id="jp-run" type="button" data-lang-fa="اجرای پرس‌وجو" data-lang-en="Run query">اجرای پرس‌وجو</button></div>
   <div class="jp-examples">
-    <button class="btn jp-example" data-query="$.store.book[*].title" type="button">همه عنوان‌ها</button>
-    <button class="btn jp-example" data-query="$..price" type="button">جست‌وجوی بازگشتی قیمت</button>
-    <button class="btn jp-example" data-query="$.store.book[?(@.price &lt; 10)]" type="button">قیمت کمتر از ۱۰</button>
-    <button class="btn jp-example" data-query="$.store.book[0]" type="button">عضو اول</button>
+    <button class="btn jp-example" data-query="$.store.book[*].title" type="button" data-lang-fa="همه عنوان‌ها" data-lang-en="All titles">همه عنوان‌ها</button>
+    <button class="btn jp-example" data-query="$..price" type="button" data-lang-fa="جست‌وجوی بازگشتی قیمت" data-lang-en="Recursive price search">جست‌وجوی بازگشتی قیمت</button>
+    <button class="btn jp-example" data-query="$.store.book[?(@.price &lt; 10)]" type="button" data-lang-fa="قیمت کمتر از ۱۰" data-lang-en="Price under 10">قیمت کمتر از ۱۰</button>
+    <button class="btn jp-example" data-query="$.store.book[0]" type="button" data-lang-fa="عضو اول" data-lang-en="First item">عضو اول</button>
   </div>
   <p id="jp-error" class="jp-error" role="alert" hidden></p>
   <section id="jp-results" aria-live="polite">
-    <div class="jp-result-head"><h2 data-lang-fa="نتایج" data-lang-en="Results">نتایج</h2><span id="jp-count">۰ نتیجه</span></div>
+    <div class="jp-result-head"><h2 data-lang-fa="نتایج" data-lang-en="Results">نتایج</h2><span id="jp-count" data-lang-fa="۰ نتیجه" data-lang-en="0 matches">۰ نتیجه</span></div>
     <div id="jp-output" class="jp-output"></div>
   </section>
   <p class="jp-note" data-lang-fa="پردازش فقط در مرورگر انجام می‌شود. برای جلوگیری از مصرف بیش از حد حافظه، حجم ورودی به ۱ مگابایت و تعداد نتایج به ۱۰۰۰ مورد محدود است." data-lang-en="Processing stays in your browser. Input is limited to 1 MB and results to 1,000 items to protect memory and responsiveness.">پردازش فقط در مرورگر انجام می‌شود. برای جلوگیری از مصرف بیش از حد حافظه، حجم ورودی به ۱ مگابایت و تعداد نتایج به ۱۰۰۰ مورد محدود است.</p>
