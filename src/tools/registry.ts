@@ -62,6 +62,7 @@ import { meta as ipv4SubnetCalculatorMeta } from './code/ipv4-subnet-calculator/
 import { meta as aiWebsiteDesignerMeta } from './code/ai-website-designer/meta';
 import { meta as jsonPathExplorerMeta } from './code/jsonpath-explorer/meta';
 import { meta as openApiInspectorMeta } from './code/openapi-inspector/meta';
+import { meta as jsonSchemaGeneratorMeta } from './code/json-schema-generator/meta';
 export const categories: CategoryMeta[] = [
   { slug: 'text', fa: 'متن', en: 'Text', icon: '📝' },
   { slug: 'code', fa: 'برنامه‌نویسی', en: 'Code', icon: '💻' },
@@ -84,7 +85,7 @@ const registeredTools: Omit<ToolMeta, 'qaProfile'>[] = [
   imageResizerMeta, backgroundRemoverMeta, imageCompressorMeta, formatConverterMeta, colorPickerMeta,
   paletteGeneratorMeta, gradientGeneratorMeta, contrastCheckerMeta, boxShadowMeta,
   fileInfoMeta, pdfMergerMeta, pdfSplitterMeta, fileToBase64Meta, multiCalendarMeta, unixTimestampMeta,
-  dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta, textToSpeechMeta, urlParserMeta, invoiceGeneratorMeta, loanCalculatorMeta, ipv4SubnetCalculatorMeta, aiWebsiteDesignerMeta, jsonPathExplorerMeta, openApiInspectorMeta
+  dateCalculatorMeta, dateInfoMeta, csvJsonMeta, csvAnalyzerMeta, textDiffMeta, persianTextRefinerMeta, videoConverterMeta, sqlFormatterMeta, cronExpressionBuilderMeta, textToSpeechMeta, urlParserMeta, invoiceGeneratorMeta, loanCalculatorMeta, ipv4SubnetCalculatorMeta, aiWebsiteDesignerMeta, jsonPathExplorerMeta, openApiInspectorMeta, jsonSchemaGeneratorMeta
 ];
 
 const QA_PROFILE_BY_CATEGORY: Record<ToolCategory, RegisteredToolMeta['qaProfile']> = {
