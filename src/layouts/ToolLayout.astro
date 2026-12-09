@@ -104,6 +104,14 @@ const related = getRelated(meta.slug);
       </section>
     )}
 
+    {meta.slug === 'jsonpath-explorer' && (
+      <section class="tool-guide-link card" aria-labelledby="jsonpath-guide-title">
+        <h2 id="jsonpath-guide-title" data-lang-fa="راهنمای جامع JSONPath و فیلتر داده‌های تو‌در‌تو" data-lang-en="JSONPath Query and Filtering Guide">راهنمای جامع JSONPath و فیلتر داده‌های تو‌در‌تو</h2>
+        <p data-lang-fa="نحو مسیرها، انتخابگرها، wildcard، جست‌وجوی بازگشتی و فیلتر آرایه‌ها را با مثال‌های عملی بیاموزید." data-lang-en="Learn path syntax, selectors, wildcards, recursive descent, and array filters with practical examples.">نحو مسیرها، انتخابگرها، wildcard، جست‌وجوی بازگشتی و فیلتر آرایه‌ها را با مثال‌های عملی بیاموزید.</p>
+        <a href={base + 'blog/jsonpath-explorer-guide/'} data-lang-fa="مطالعه راهنمای JSONPath" data-lang-en="Read the JSONPath guide">مطالعه راهنمای JSONPath</a>
+      </section>
+    )}
+
     <ToolFAQ toolSlug={meta.slug} toolName={meta.name.fa} />
 
     {related.length > 0 && (

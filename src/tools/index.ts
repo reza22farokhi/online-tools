@@ -60,6 +60,7 @@ import InvoiceGeneratorTool from './calc/invoice-generator/Tool.astro';
 import LoanCalculatorTool from './calc/loan-calculator/Tool.astro';
 import IPv4SubnetCalculatorTool from './code/ipv4-subnet-calculator/Tool.astro';
 import AiWebsiteDesignerTool from './code/ai-website-designer/Tool.astro';
+import JsonPathExplorerTool from './code/jsonpath-explorer/Tool.astro';
 export const toolComponents: Record<string, AstroComponentFactory> = {
   'word-counter': WordCounterTool, 'case-converter': CaseConverterTool,
   'remove-extra-spaces': RemoveExtraSpacesTool, 'line-sorter': LineSorterTool,
@@ -84,6 +85,6 @@ export const toolComponents: Record<string, AstroComponentFactory> = {
   'csv-json-converter': CsvJsonTool, 'csv-analyzer': CsvAnalyzerTool, 'text-diff': TextDiffTool,
   'persian-text-refiner': PersianTextRefinerTool,
   'video-converter': VideoConverterTool, 'sql-formatter': SqlFormatterTool,
-  'cron-expression-builder': CronExpressionBuilderTool, 'text-to-speech': TextToSpeechTool, 'url-parser': UrlParserTool, 'invoice-generator': InvoiceGeneratorTool, 'loan-calculator': LoanCalculatorTool, 'ipv4-subnet-calculator': IPv4SubnetCalculatorTool, 'ai-website-designer': AiWebsiteDesignerTool
+  'cron-expression-builder': CronExpressionBuilderTool, 'text-to-speech': TextToSpeechTool, 'url-parser': UrlParserTool, 'invoice-generator': InvoiceGeneratorTool, 'loan-calculator': LoanCalculatorTool, 'ipv4-subnet-calculator': IPv4SubnetCalculatorTool, 'ai-website-designer': AiWebsiteDesignerTool, 'jsonpath-explorer': JsonPathExplorerTool
 };
 export function getToolComponent(slug: string): AstroComponentFactory | null { return toolComponents[slug] ?? null; }
