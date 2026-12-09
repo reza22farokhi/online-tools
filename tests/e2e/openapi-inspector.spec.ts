@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('OpenAPI Inspector', () => {
   test('inspects YAML and lists endpoints with response codes', async ({ page }) => {
     await page.goto('/tools/openapi-inspector/');
+    await page.locator('#oa-example').click();
     await page.locator('#oa-inspect').click();
     await expect(page.locator('#oa-results')).toBeVisible();
     await expect(page.locator('#oa-operations tr')).toHaveCount(2);
