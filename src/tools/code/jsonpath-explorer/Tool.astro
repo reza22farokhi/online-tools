@@ -1,0 +1,87 @@
+<div class="jsonpath-tool">
+  <label for="jp-json"><strong data-lang-fa="داده JSON" data-lang-en="JSON document">داده JSON</strong></label>
+  <textarea id="jp-json" class="input jp-editor" rows="12" spellcheck="false" dir="ltr">&#123;
+  "store": &#123;
+    "book": [
+      &#123; "category": "fiction", "title": "The Hobbit", "price": 12.99 &#125;,
+      &#123; "category": "fiction", "title": "Dune", "price": 9.5 &#125;,
+      &#123; "category": "tech", "title": "Clean Code", "price": 32 &#125;
+    ],
+    "owner": &#123; "name": "Alex" &#125;
+  &#125;
+&#125;</textarea>
+  <label for="jp-query"><strong data-lang-fa="عبارت JSONPath" data-lang-en="JSONPath expression">عبارت JSONPath</strong></label>
+  <div class="jp-query-row"><input id="jp-query" class="input" dir="ltr" value="$.store.book[*].title" autocomplete="off" spellcheck="false"><button class="btn btn-primary" id="jp-run" type="button" data-lang-fa="اجرای پرس‌وجو" data-lang-en="Run query">اجرای پرس‌وجو</button></div>
+  <div class="jp-examples">
+    <button class="btn jp-example" data-query="$.store.book[*].title" type="button">همه عنوان‌ها</button>
+    <button class="btn jp-example" data-query="$..price" type="button">جست‌وجوی بازگشتی قیمت</button>
+    <button class="btn jp-example" data-query="$.store.book[?(@.price &lt; 10)]" type="button">قیمت کمتر از ۱۰</button>
+    <button class="btn jp-example" data-query="$.store.book[0]" type="button">عضو اول</button>
+  </div>
+  <p id="jp-error" class="jp-error" role="alert" hidden></p>
+  <section id="jp-results" aria-live="polite">
+    <div class="jp-result-head"><h2 data-lang-fa="نتایج" data-lang-en="Results">نتایج</h2><span id="jp-count">۰ نتیجه</span></div>
+    <div id="jp-output" class="jp-output"></div>
+  </section>
+  <p class="jp-note" data-lang-fa="پردازش فقط در مرورگر انجام می‌شود. برای جلوگیری از مصرف بیش از حد حافظه، حجم ورودی به ۱ مگابایت و تعداد نتایج به ۱۰۰۰ مورد محدود است." data-lang-en="Processing stays in your browser. Input is limited to 1 MB and results to 1,000 items to protect memory and responsiveness.">پردازش فقط در مرورگر انجام می‌شود. برای جلوگیری از مصرف بیش از حد حافظه، حجم ورودی به ۱ مگابایت و تعداد نتایج به ۱۰۰۰ مورد محدود است.</p>
+</div>
+<script>
+  import { evaluateJsonPath } from './engine';
+  const jsonInput = document.querySelector<HTMLTextAreaElement>('#jp-json');
+  const queryInput = document.querySelector<HTMLInputElement>('#jp-query');
+  const output = document.querySelector<HTMLDivElement>('#jp-output');
+  const error = document.querySelector<HTMLParagraphElement>('#jp-error');
+  const count = document.querySelector<HTMLSpanElement>('#jp-count');
+  const english = document.documentElement.lang === 'en';
+  const run = () => {
+    try {
+      const source = jsonInput?.value ?? '';
+      if (new Blob([source]).size > 1024 * 1024) throw new Error(english ? 'JSON input exceeds the 1 MB limit.' : 'حجم JSON از محدودیت ۱ مگابایت بیشتر است.');
+      const documentValue: unknown = JSON.parse(source);
+      const matches = evaluateJsonPath(documentValue, queryInput?.value ?? '');
+      if (output) {
+        output.replaceChildren();
+        matches.forEach((match, index) => {
+          const card = document.createElement('article');
+          card.className = 'jp-match';
+          const path = document.createElement('code');
+          path.textContent = match.path;
+          const pre = document.createElement('pre');
+          pre.textContent = JSON.stringify(match.value, null, 2);
+          const title = document.createElement('span');
+          title.textContent = (english ? 'Match ' : 'نتیجه ') + (index + 1);
+          card.append(title, path, pre);
+          output.append(card);
+        });
+      }
+      if (count) count.textContent = english ? matches.length + ' matches' : matches.length.toLocaleString('fa-IR') + ' نتیجه';
+      if (error) error.hidden = true;
+    } catch (reason) {
+      if (output) output.replaceChildren();
+      if (count) count.textContent = english ? '0 matches' : '۰ نتیجه';
+      if (error) { error.textContent = reason instanceof Error ? reason.message : (english ? 'Unable to run query.' : 'اجرای عبارت ناموفق بود.'); error.hidden = false; }
+    }
+  };
+  document.querySelector('#jp-run')?.addEventListener('click', run);
+  queryInput?.addEventListener('keydown', event => { if (event.key === 'Enter') run(); });
+  document.querySelectorAll<HTMLButtonElement>('.jp-example').forEach(button => button.addEventListener('click', () => { if (queryInput) queryInput.value = button.dataset.query ?? '$'; run(); }));
+  run();
+</script>
+<style>
+.jsonpath-tool{display:flex;flex-direction:column;gap:var(--space-3)}
+.jp-editor{width:100%;min-height:14rem;direction:ltr;text-align:left;font-family:var(--font-mono);resize:vertical}
+.jp-query-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-2)}
+.jp-query-row input{direction:ltr;text-align:left;font-family:var(--font-mono)}
+.jp-examples{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.jp-example{font-size:.82rem}
+.jp-result-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.jp-result-head h2{margin:0}
+.jp-output{display:grid;gap:var(--space-2)}
+.jp-match{display:grid;gap:.5rem;padding:1rem;border:1px solid var(--color-border);border-radius:var(--radius-md);min-width:0}
+.jp-match code{direction:ltr;text-align:left;overflow-wrap:anywhere;color:var(--color-primary)}
+.jp-match pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;max-height:18rem;overflow:auto}
+.jp-match>span{font-size:.8rem;color:var(--color-text-muted)}
+.jp-error{color:var(--color-danger);margin:0}
+.jp-note{font-size:.84rem;color:var(--color-text-muted)}
+@media(max-width:520px){.jp-query-row{grid-template-columns:1fr}.jp-examples .btn{flex:1 1 40%}}
+</style>
