@@ -104,6 +104,14 @@ const related = getRelated(meta.slug);
       </section>
     )}
 
+    {meta.slug === 'json-schema-generator' && (
+      <section class="tool-guide-link card" aria-labelledby="json-schema-guide-title">
+        <h2 id="json-schema-guide-title" data-lang-fa="راهنمای تولید JSON Schema از نمونه داده" data-lang-en="JSON Schema Generation Guide">راهنمای تولید JSON Schema از نمونه داده</h2>
+        <p data-lang-fa="تشخیص نوع داده، فیلدهای الزامی و اختیاری، آرایه‌ها، Enum و استاندارد Draft 2020-12 را بیاموزید." data-lang-en="Learn type inference, required and optional fields, arrays, enums, and the Draft 2020-12 standard.">تشخیص نوع داده، فیلدهای الزامی و اختیاری، آرایه‌ها، Enum و استاندارد Draft 2020-12 را بیاموزید.</p>
+        <a href={base + 'blog/json-schema-generator-guide/'} data-lang-fa="مطالعه راهنمای JSON Schema" data-lang-en="Read the JSON Schema guide">مطالعه راهنمای JSON Schema</a>
+      </section>
+    )}
+
     {meta.slug === 'openapi-inspector' && (
       <section class="tool-guide-link card" aria-labelledby="openapi-guide-title">
         <h2 id="openapi-guide-title" data-lang-fa="راهنمای بررسی و اعتبارسنجی OpenAPI" data-lang-en="OpenAPI Inspection and Validation Guide">راهنمای بررسی و اعتبارسنجی OpenAPI</h2>

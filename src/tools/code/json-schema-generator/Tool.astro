@@ -1,0 +1,93 @@
+---
+---
+<div class="jsg-tool">
+  <label for="jsg-input"><strong data-lang-fa="نمونه JSON یا آرایه‌ای از نمونه‌ها" data-lang-en="JSON sample or an array of samples">نمونه JSON یا آرایه‌ای از نمونه‌ها</strong></label>
+  <textarea id="jsg-input" class="textarea jsg-area" rows="12" maxlength="1048576" spellcheck="false" dir="ltr" aria-describedby="jsg-privacy" placeholder='[{"id":1,"name":"Ada"},{"id":2,"active":true}]'></textarea>
+  <div class="jsg-options">
+    <label class="jsg-check"><input id="jsg-enums" type="checkbox"><span data-lang-fa="تشخیص Enum برای آرایه مقادیر ساده" data-lang-en="Infer enums for primitive arrays">تشخیص Enum برای آرایه مقادیر ساده</span></label>
+    <label class="jsg-check"><input id="jsg-additional" type="checkbox"><span data-lang-fa="ممنوع‌کردن ویژگی‌های اضافی" data-lang-en="Disallow additional properties">ممنوع‌کردن ویژگی‌های اضافی</span></label>
+  </div>
+  <div class="jsg-actions">
+    <button class="btn btn-primary" id="jsg-generate" type="button" data-lang-fa="تولید JSON Schema" data-lang-en="Generate JSON Schema">تولید JSON Schema</button>
+    <button class="btn" id="jsg-sample" type="button" data-lang-fa="بارگذاری نمونه" data-lang-en="Load sample">بارگذاری نمونه</button>
+    <button class="btn" id="jsg-clear" type="button" data-lang-fa="پاک‌کردن" data-lang-en="Clear">پاک‌کردن</button>
+    <button class="btn" id="jsg-copy" type="button" disabled data-lang-fa="کپی Schema" data-lang-en="Copy schema">کپی Schema</button>
+    <button class="btn" id="jsg-download" type="button" disabled data-lang-fa="دانلود فایل JSON" data-lang-en="Download JSON file">دانلود فایل JSON</button>
+  </div>
+  <p id="jsg-error" class="jsg-error" role="alert" hidden></p>
+  <div class="jsg-result-head"><strong data-lang-fa="JSON Schema تولیدشده · Draft 2020-12" data-lang-en="Generated JSON Schema · Draft 2020-12">JSON Schema تولیدشده · Draft 2020-12</strong><span id="jsg-status" aria-live="polite"></span></div>
+  <pre class="jsg-result" dir="ltr"><code id="jsg-output"></code></pre>
+  <p id="jsg-privacy" class="jsg-privacy" data-lang-fa="حریم خصوصی: تولید Schema کاملاً در مرورگر انجام می‌شود؛ نمونه JSON شما آپلود یا ذخیره نمی‌شود." data-lang-en="Privacy: schema generation runs entirely in your browser. Your JSON sample is never uploaded or stored.">حریم خصوصی: تولید Schema کاملاً در مرورگر انجام می‌شود؛ نمونه JSON شما آپلود یا ذخیره نمی‌شود.</p>
+</div>
+<script>
+  import { generateJsonSchema } from './engine';
+  import { copyText, toast } from '../../../lib/ui';
+  const byId = (id: string) => document.getElementById(id);
+  const input = byId('jsg-input') as HTMLTextAreaElement;
+  const output = byId('jsg-output') as HTMLElement;
+  const error = byId('jsg-error') as HTMLParagraphElement;
+  const copy = byId('jsg-copy') as HTMLButtonElement;
+  const download = byId('jsg-download') as HTMLButtonElement;
+  const status = byId('jsg-status') as HTMLSpanElement;
+  const english = () => document.documentElement.lang === 'en';
+  const sample = JSON.stringify([
+    { id: 101, name: 'Ada Lovelace', role: 'admin', active: true, profile: { city: 'London' } },
+    { id: 102, name: 'Grace Hopper', role: 'editor', active: false, profile: { city: 'New York' }, lastLogin: null }
+  ], null, 2);
+  let generated = '';
+  function generate() {
+    error.hidden = true;
+    try {
+      const result = generateJsonSchema(input.value, {
+        inferEnums: (byId('jsg-enums') as HTMLInputElement).checked,
+        additionalProperties: (byId('jsg-additional') as HTMLInputElement).checked ? false : undefined
+      });
+      generated = result.json;
+      output.textContent = generated;
+      copy.disabled = false;
+      download.disabled = false;
+      status.textContent = english() ? 'Schema generated' : 'Schema ساخته شد';
+    } catch (e) {
+      generated = '';
+      output.textContent = '';
+      copy.disabled = true;
+      download.disabled = true;
+      status.textContent = '';
+      const message = e instanceof Error ? e.message : '';
+      error.textContent = english()
+        ? (message.includes('1 MB') ? 'Input exceeds the 1 MB limit.' : message.includes('nesting') ? 'The JSON nesting depth exceeds the safe limit.' : message.includes('processing limit') ? 'The JSON structure is too complex to process safely.' : 'Invalid JSON. Check the input syntax.')
+        : (message.includes('1 MB') ? 'حجم ورودی از سقف ۱ مگابایت بیشتر است.' : message.includes('nesting') ? 'عمق تو‌در‌تویی JSON از حد ایمن بیشتر است.' : message.includes('processing limit') ? 'ساختار JSON بیش از حد پیچیده است.' : 'JSON معتبر نیست؛ نحو ورودی را بررسی کنید.');
+      error.hidden = false;
+    }
+  }
+  byId('jsg-generate')?.addEventListener('click', generate);
+  byId('jsg-sample')?.addEventListener('click', () => { input.value = sample; generate(); });
+  byId('jsg-clear')?.addEventListener('click', () => { input.value = ''; output.textContent = ''; generated = ''; error.hidden = true; status.textContent = ''; copy.disabled = true; download.disabled = true; input.focus(); });
+  ['jsg-enums', 'jsg-additional'].forEach(id => byId(id)?.addEventListener('change', () => { if (input.value.trim()) generate(); }));
+  copy.addEventListener('click', async () => {
+    const ok = await copyText(generated);
+    toast(ok ? (english() ? 'Schema copied.' : 'Schema کپی شد.') : (english() ? 'Copy failed.' : 'کپی انجام نشد.'), ok ? 'success' : 'error');
+  });
+  download.addEventListener('click', () => {
+    if (!generated) return;
+    const url = URL.createObjectURL(new Blob([generated], { type: 'application/schema+json' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'schema.json';
+    anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  input.value = sample;
+  generate();
+</script>
+<style>
+  .jsg-tool { display:flex; flex-direction:column; gap:var(--space-3); }
+  .jsg-area,.jsg-result { font-family:var(--font-mono); direction:ltr; text-align:left; font-size:.88rem; }
+  .jsg-options,.jsg-actions { display:flex; flex-wrap:wrap; gap:var(--space-3); align-items:center; }
+  .jsg-check { display:flex; align-items:center; gap:var(--space-2); }
+  .jsg-result-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-2); }
+  #jsg-status { color:var(--color-success-text); font-size:.85rem; }
+  .jsg-error { color:var(--color-danger); padding:var(--space-2); border:1px solid var(--color-danger); border-radius:var(--radius-md); overflow-wrap:anywhere; }
+  .jsg-result { min-height:180px; max-height:480px; overflow:auto; padding:var(--space-3); background:var(--color-surface-2); border:1px solid var(--color-border); border-radius:var(--radius-md); white-space:pre; }
+  .jsg-privacy { color:var(--color-text-muted); font-size:.82rem; margin:0; }
+</style>
