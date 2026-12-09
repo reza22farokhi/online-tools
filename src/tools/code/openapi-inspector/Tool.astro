@@ -1,0 +1,53 @@
+<div class="openapi-tool">
+  <div class="oa-toolbar">
+    <label for="oa-source"><strong data-lang-fa="مشخصات OpenAPI (JSON)" data-lang-en="OpenAPI specification (JSON)">مشخصات OpenAPI (JSON)</strong></label>
+    <div class="oa-actions"><button class="btn" id="oa-example" type="button" data-lang-fa="بارگذاری نمونه" data-lang-en="Load example">بارگذاری نمونه</button><button class="btn btn-primary" id="oa-inspect" type="button" data-lang-fa="بررسی سند" data-lang-en="Inspect specification">بررسی سند</button></div>
+  </div>
+  <textarea id="oa-source" class="input oa-editor" rows="18" spellcheck="false" dir="ltr" aria-describedby="oa-privacy">&#123;
+  &quot;openapi&quot;: &quot;3.1.0&quot;,
+  &quot;info&quot;: &#123; &quot;title&quot;: &quot;Pet Store API&quot;, &quot;version&quot;: &quot;1.0.0&quot; &#125;,
+  &quot;servers&quot;: [&#123; &quot;url&quot;: &quot;https://api.example.com&quot; &#125;],
+  &quot;paths&quot;: &#123;
+    &quot;/pets&quot;: &#123; &quot;get&quot;: &#123; &quot;summary&quot;: &quot;List pets&quot;, &quot;responses&quot;: &#123; &quot;200&quot;: &#123; &quot;description&quot;: &quot;OK&quot; &#125; &#125; &#125; &#125;
+  &#125;
+&#125;</textarea>
+  <p id="oa-error" class="oa-error" role="alert" hidden></p>
+  <section id="oa-results" aria-live="polite" hidden>
+    <div class="oa-summary" id="oa-summary"></div>
+    <div class="oa-section-head"><h2 data-lang-fa="عملیات API" data-lang-en="API operations">عملیات API</h2><span id="oa-count"></span></div>
+    <div class="oa-table-wrap"><table class="oa-table"><thead><tr><th data-lang-fa="متد" data-lang-en="Method">متد</th><th data-lang-fa="مسیر" data-lang-en="Path">مسیر</th><th data-lang-fa="عنوان" data-lang-en="Summary">عنوان</th><th data-lang-fa="پاسخ‌ها" data-lang-en="Responses">پاسخ‌ها</th></tr></thead><tbody id="oa-operations"></tbody></table></div>
+    <div class="oa-section-head"><h2 data-lang-fa="یافته‌ها" data-lang-en="Findings">یافته‌ها</h2><span id="oa-issue-count"></span></div>
+    <ul id="oa-issues" class="oa-issues"></ul>
+    <div class="oa-actions"><button class="btn" id="oa-copy" type="button" data-lang-fa="کپی گزارش" data-lang-en="Copy report">کپی گزارش</button><button class="btn" id="oa-download" type="button" data-lang-fa="دانلود گزارش JSON" data-lang-en="Download JSON report">دانلود گزارش JSON</button></div>
+  </section>
+  <p id="oa-privacy" class="oa-note" data-lang-fa="پردازش کاملاً محلی است؛ هیچ درخواست شبکه‌ای برای ارسال سند انجام نمی‌شود. حداکثر اندازه ورودی ۱ مگابایت است. این ابزار بررسی ساختاری اولیه انجام می‌دهد و جایگزین اعتبارسنجی کامل استاندارد OpenAPI نیست." data-lang-en="Processing is entirely local; your specification is never sent over the network. Input is limited to 1 MB. This is a structural inspection, not a complete formal OpenAPI conformance validator.">پردازش کاملاً محلی است؛ هیچ درخواست شبکه‌ای برای ارسال سند انجام نمی‌شود. حداکثر اندازه ورودی ۱ مگابایت است. این ابزار بررسی ساختاری اولیه انجام می‌دهد و جایگزین اعتبارسنجی کامل استاندارد OpenAPI نیست.</p>
+</div>
+<script>
+  import { inspectOpenApi } from './engine';
+  const source = document.querySelector<HTMLTextAreaElement>('#oa-source');
+  const error = document.querySelector<HTMLParagraphElement>('#oa-error');
+  const results = document.querySelector<HTMLElement>('#oa-results');
+  const summary = document.querySelector<HTMLElement>('#oa-summary');
+  const operations = document.querySelector<HTMLTableSectionElement>('#oa-operations');
+  const issues = document.querySelector<HTMLUListElement>('#oa-issues');
+  const english = document.documentElement.lang === 'en';
+  let latestReport: ReturnType<typeof inspectOpenApi> | null = null;
+  const example = JSON.stringify({ openapi: '3.1.0', info: { title: 'Pet Store API', version: '1.0.0' }, servers: [{ url: 'https://api.example.com' }], paths: { '/pets': { get: { summary: 'List pets', operationId: 'listPets', tags: ['Pets'], responses: { '200': { description: 'A list of pets' } } } }, '/pets/{petId}': { get: { summary: 'Get a pet', parameters: [{ name: 'petId', in: 'path', required: true, schema: { type: 'string' } }], responses: { '200': { description: 'A pet' } } } } } }, null, 2);
+  const inspect = () => {
+    const report = inspectOpenApi(source?.value ?? ''); latestReport = report;
+    if (error) error.hidden = true;
+    if (results) results.hidden = false;
+    if (summary) { summary.replaceChildren(); const title = document.createElement('strong'); title.textContent = report.title || (english ? 'Untitled API' : 'API بدون عنوان'); const detail = document.createElement('span'); detail.textContent = `${report.version || '—'} · ${report.apiVersion || '—'} · ${report.serverCount} ${english ? 'servers' : 'سرور'}`; const status = document.createElement('span'); status.className = report.valid ? 'oa-valid' : 'oa-invalid'; status.textContent = report.valid ? (english ? 'Structure looks valid' : 'ساختار پایه معتبر است') : (english ? 'Issues found' : 'خطاهای ساختاری یافت شد'); summary.append(title, detail, status); }
+    if (operations) { operations.replaceChildren(); report.operations.forEach(operation => { const row = document.createElement('tr'); const method = document.createElement('td'); const badge = document.createElement('span'); badge.className = 'oa-method'; badge.textContent = operation.method; method.append(badge); const path = document.createElement('td'); const code = document.createElement('code'); code.textContent = operation.path; path.append(code); const text = document.createElement('td'); text.textContent = operation.summary || operation.operationId || '—'; const responses = document.createElement('td'); responses.textContent = operation.responses.join(', ') || '—'; row.append(method, path, text, responses); operations.append(row); }); }
+    if (issues) { issues.replaceChildren(); if (!report.issues.length) { const li = document.createElement('li'); li.textContent = english ? 'No structural issues detected.' : 'خطای ساختاری شناسایی نشد.'; issues.append(li); } report.issues.forEach(issue => { const li = document.createElement('li'); li.className = issue.severity === 'error' ? 'oa-issue-error' : 'oa-issue-warning'; const strong = document.createElement('strong'); strong.textContent = `${issue.severity.toUpperCase()} · ${issue.code}`; const message = document.createElement('span'); message.textContent = `${issue.message}${issue.location ? ` (${issue.location})` : ''}`; li.append(strong, message); issues.append(li); }); }
+    const count = document.querySelector('#oa-count'); if (count) count.textContent = `${report.operations.length} ${english ? 'operations' : 'عملیات'}`;
+    const issueCount = document.querySelector('#oa-issue-count'); if (issueCount) issueCount.textContent = `${report.issues.length} ${english ? 'findings' : 'یافته'}`;
+  };
+  document.querySelector('#oa-inspect')?.addEventListener('click', inspect);
+  document.querySelector('#oa-example')?.addEventListener('click', () => { if (source) source.value = example; inspect(); });
+  document.querySelector('#oa-copy')?.addEventListener('click', async () => { if (latestReport) await navigator.clipboard.writeText(JSON.stringify(latestReport, null, 2)); });
+  document.querySelector('#oa-download')?.addEventListener('click', () => { if (!latestReport) return; const blob = new Blob([JSON.stringify(latestReport, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'openapi-inspection-report.json'; anchor.click(); URL.revokeObjectURL(url); });
+</script>
+<style>
+.openapi-tool{display:grid;gap:var(--space-3)}.oa-toolbar,.oa-actions,.oa-section-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}.oa-editor{width:100%;min-height:22rem;direction:ltr;text-align:left;font-family:var(--font-mono);font-size:.88rem;resize:vertical;white-space:pre;tab-size:2}.oa-summary{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;padding:1rem;border:1px solid var(--color-border);border-radius:var(--radius-md)}.oa-summary span{font-size:.85rem;color:var(--color-text-muted)}.oa-valid{color:var(--color-success)!important}.oa-invalid,.oa-error,.oa-issue-error strong{color:var(--color-danger)!important}.oa-section-head h2{margin:0}.oa-table-wrap{overflow:auto}.oa-table{width:100%;border-collapse:collapse;font-size:.9rem}.oa-table th,.oa-table td{padding:.7rem;text-align:start;border-bottom:1px solid var(--color-border);vertical-align:top}.oa-table code{direction:ltr;display:inline-block;text-align:left;overflow-wrap:anywhere}.oa-method{display:inline-block;padding:.15rem .45rem;border-radius:.3rem;background:var(--color-surface-secondary);font:600 .75rem var(--font-mono)}.oa-issues{display:grid;gap:.5rem;padding-inline-start:1.25rem}.oa-issues li{display:grid;gap:.2rem}.oa-issues strong{font-size:.78rem}.oa-issues span{font-size:.9rem}.oa-issue-warning strong{color:var(--color-warning)}.oa-note{font-size:.84rem;color:var(--color-text-muted);margin:0}.oa-error{margin:0}@media(max-width:600px){.oa-toolbar{align-items:stretch;flex-direction:column}.oa-actions .btn{flex:1}}
+</style>

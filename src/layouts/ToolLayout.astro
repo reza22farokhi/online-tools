@@ -104,6 +104,14 @@ const related = getRelated(meta.slug);
       </section>
     )}
 
+    {meta.slug === 'openapi-inspector' && (
+      <section class="tool-guide-link card" aria-labelledby="openapi-guide-title">
+        <h2 id="openapi-guide-title" data-lang-fa="راهنمای بررسی و اعتبارسنجی OpenAPI" data-lang-en="OpenAPI Inspection and Validation Guide">راهنمای بررسی و اعتبارسنجی OpenAPI</h2>
+        <p data-lang-fa="ساختار سند، مسیرها، متدهای HTTP، پارامترها و محدودیت‌های اعتبارسنجی OpenAPI 3 را بیاموزید." data-lang-en="Learn the document structure, endpoints, HTTP methods, parameters, and validation scope of OpenAPI 3.">ساختار سند، مسیرها، متدهای HTTP، پارامترها و محدودیت‌های اعتبارسنجی OpenAPI 3 را بیاموزید.</p>
+        <a href={base + 'blog/openapi-inspector-guide/'} data-lang-fa="مطالعه راهنمای OpenAPI" data-lang-en="Read the OpenAPI guide">مطالعه راهنمای OpenAPI</a>
+      </section>
+    )}
+
     {meta.slug === 'jsonpath-explorer' && (
       <section class="tool-guide-link card" aria-labelledby="jsonpath-guide-title">
         <h2 id="jsonpath-guide-title" data-lang-fa="راهنمای جامع JSONPath و فیلتر داده‌های تو‌در‌تو" data-lang-en="JSONPath Query and Filtering Guide">راهنمای جامع JSONPath و فیلتر داده‌های تو‌در‌تو</h2>
